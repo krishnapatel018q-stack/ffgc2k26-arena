@@ -247,17 +247,20 @@ function safeProfile(m, detailed=false) {
   }
   const now=new Date();
   const performance=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-(5-i),1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {month:d.toLocaleDateString('en-IN',{month:'short'}),score:evaluated.filter(x=>String(x.at||'').slice(0,7)===key && visibleEvents.some(e=>e.id===x.eventId)).reduce((sum,x)=>sum+x.score,0)};});
+  const taskStats=pr.taskStats||{played:0,won:0};
+  const played=Math.max(0,Number(taskStats.played)||0), won=Math.max(0,Number(taskStats.won)||0);
   const publicProfile={
     id:m.id,name:m.name,rank,points:Number(m.points)||0,photo:pr.photo||'',banner:pr.banner||'',theme:pr.theme||'royal',
+    taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},
     bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',team:team?.name||'',captain:team?.captainId===m.id,
     achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility||'public',
-    eventStats:{eventsJoined:visibleEvents.length,evaluatedTasks:evaluated.filter(x=>visibleEvents.some(e=>e.id===x.eventId)).length},performance
+    eventStats:{eventsJoined:visibleEvents.length}
   };
   if (!detailed) return publicProfile;
   const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
   return {...publicProfile,achievements:pr.achievements||[],records:pr.records||[],
     bioRequest:pr.bioRequest?{status:pr.bioRequest.status||'pending',text:pr.bioRequest.text||'',submittedAt:pr.bioRequest.submittedAt||'',reason:pr.bioRequest.reason||''}:null,
-    privateStats:{notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id).slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
+    privateStats:{taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id).slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
       recentEvaluations:evaluated.sort((x,y)=>new Date(y.at||0)-new Date(x.at||0)).slice(0,12),pointsHistory:pointsHistory.slice(-30).reverse()}
   };
 }
@@ -266,7 +269,7 @@ function teamView(t) {
   return {id:t.id,name:t.name,captainId:t.captainId||'',captain:db.members.find(m=>m.id===t.captainId)?.name||'',members:ms.map(m=>({id:m.id,name:m.name})),memberPoints:ms.reduce((sum,m)=>sum+m.points,0),competitionPoints:t.competitionPoints||0};
 }
 function photoValid(v) {
-  return v === '' || (typeof v==='string' && v.length<=65000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+  return v === '' || (typeof v==='string' && v.length<=450000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
 }
 function ranked() {
   return [...db.members]
@@ -468,7 +471,7 @@ async function api(req, res, url) {
 
       for await (const c of req) {
         size += c.length;
-        if (size > (url.pathname === '/api/voice/admin' ? 64 * 1024 * 1024 : url.pathname.startsWith('/api/confession/media') ? 11 * 1024 * 1024 : url.pathname.startsWith('/api/eventverse/') ? 220000 : 100000)) throw Error('Payload too large');
+        if (size > (url.pathname === '/api/voice/admin' ? 64 * 1024 * 1024 : url.pathname.startsWith('/api/confession/media') ? 11 * 1024 * 1024 : url.pathname.startsWith('/api/eventverse/') ? 220000 : url.pathname.startsWith('/api/member/profile') ? 1100000 : 100000)) throw Error('Payload too large');
         chunks.push(c);
       }
 
@@ -1093,21 +1096,30 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, deduction: record, points: member.points });
   }
 
+  if (route === '/api/member/profile/bio-request' && req.method === 'POST') {
+    const m=memberSession(req);
+    if (!m) return bad(res,'Member login required',401);
+    m.profile ||= {};
+    const bio=String(b.bio??'').trim();
+    if (bio.length>250) return bad(res,'Bio must be 250 characters or fewer.');
+    if (m.profile.bioRequest?.status==='pending') return bad(res,'A bio request is already waiting for God Admin approval.',409);
+    if (bio===(m.profile.bio||'')) return bad(res,'This is already your approved bio. Make a change before submitting.');
+    m.profile.bioRequest={id:crypto.randomUUID(),text:bio,status:'pending',submittedAt:new Date().toISOString(),reason:''};
+    log('Member bio approval requested',m.name);
+    await save();
+    return send(res,200,{ok:true,status:'pending'});
+  }
   if (route === '/api/member/profile' && req.method === 'POST') {
     const m=memberSession(req);
     if (!m) return bad(res,'Member login required',401);
     m.profile ||= {};
-    const bio=String(b.bio??m.profile.bio??'').trim();
-    if (bio.length>250 || (b.photo!==undefined && !photoValid(b.photo)) || (b.banner!==undefined && !photoValid(b.banner)) || !['royal','obsidian','violet','emerald'].includes(b.theme||m.profile.theme||'royal')) return bad(res,'Invalid profile details. Bio limit is 250 characters.');
-    const bioChanged=bio!==(m.profile.bio||'');
-    if (bioChanged && m.profile.bioRequest?.status==='pending') return bad(res,'A bio request is already waiting for God Admin approval.',409);
+    if ((b.photo!==undefined && !photoValid(b.photo)) || (b.banner!==undefined && !photoValid(b.banner)) || (b.theme!==undefined && !['royal','obsidian','violet','emerald'].includes(b.theme))) return bad(res,'Invalid profile appearance. Please use a JPG, PNG or WEBP image.');
     if (b.photo!==undefined) m.profile.photo=b.photo;
     if (b.banner!==undefined) m.profile.banner=b.banner;
     if (b.theme!==undefined) m.profile.theme=b.theme;
-    if (bioChanged) m.profile.bioRequest={id:crypto.randomUUID(),text:bio,status:'pending',submittedAt:new Date().toISOString(),reason:''};
-    log('Member profile customization submitted',m.name);
+    log('Member profile appearance updated',m.name);
     await save();
-    return send(res,200,{ok:true,bioStatus:m.profile.bioRequest?.status||'approved'});
+    return send(res,200,{ok:true});
   }
   if (route === '/api/profile/public' && req.method === 'GET') {
     const m=db.members.find(x=>x.id===url.searchParams.get('id'));
@@ -1238,6 +1250,10 @@ async function api(req, res, url) {
       m.profile.photo='';
     } else if (b.action==='clear-banner') {
       m.profile.banner='';
+    } else if (b.action==='task-stats') {
+      const played=Number(b.played), won=Number(b.won), winRate=Number(b.winRate);
+      if (!Number.isSafeInteger(played) || !Number.isSafeInteger(won) || played<0 || won<0 || played>1000000 || won>played || !Number.isFinite(winRate) || winRate<0 || winRate>100) return bad(res,'Invalid task statistics. Wins cannot exceed tasks played and win rate must be 0–100.');
+      m.profile.taskStats={played,won,winRate:Math.round(winRate*10)/10};
     } else if (b.action==='joining-date') {
       const value=String(b.joiningDate||'');
       if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value+'T00:00:00Z')) || new Date(value+'T00:00:00Z').toISOString().slice(0,10)!==value)) return bad(res,'Enter a valid joining date');
