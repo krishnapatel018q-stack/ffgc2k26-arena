@@ -880,10 +880,12 @@
         <h3 id="v5WelcomeName"></h3>
 
         <p>YOUR ARENA · YOUR IDENTITY · YOUR LEGACY</p>
+        <small class="v5-profile20-tag">MEMBER PROFILE 2.0 · YOUR JOURNEY, IN ONE PLACE</small>
 
-        <button id="v5Enter" type="button">
-          ENTER MY ARENA ↗
-        </button>
+        <div class="v5-welcome-actions">
+          <button id="v5Enter" type="button">ENTER MY ARENA ↗</button>
+          <button id="v5OpenProfile" type="button" class="v5-profile20-open">VIEW MY PROFILE 2.0</button>
+        </div>
       </div>
       `
     );
@@ -899,8 +901,12 @@
     }
 
     $("v5Enter").addEventListener("click", close);
+    $("v5OpenProfile")?.addEventListener("click", () => {
+      close();
+      openRoute("profile");
+    });
 
-    setTimeout(close, 9000);
+    setTimeout(close, 12000);
   }
 
   async function syncMember(welcome = false) {
