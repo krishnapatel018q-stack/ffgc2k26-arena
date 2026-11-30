@@ -296,6 +296,7 @@ function ensureDailyCheckIns() {
   db.dailyCheckIns ||= { startDate: '', records: [], deductions: [] };
   db.dailyCheckIns.records ||= [];
   db.dailyCheckIns.deductions ||= [];
+  db.dailyCheckIns.dismissed ||= [];
   if (!db.dailyCheckIns.startDate) db.dailyCheckIns.startDate = indiaDateString();
   return db.dailyCheckIns;
 }
@@ -312,7 +313,8 @@ function dailyCheckInPending() {
       if (date < memberStart) continue;
       const checked = data.records.some(r => r.memberId === member.id && r.date === date);
       const processed = data.deductions.some(r => r.memberId === member.id && r.date === date);
-      if (!checked && !processed) pending.push({ memberId: member.id, memberName: member.name, date, points: 50 });
+      const dismissed = data.dismissed.some(r => r.memberId === member.id && r.date === date);
+      if (!checked && !processed && !dismissed) pending.push({ memberId: member.id, memberName: member.name, date, points: 50 });
     }
   }
   return pending;
@@ -1038,6 +1040,20 @@ async function api(req, res, url) {
     const data = ensureDailyCheckIns();
     await save();
     return send(res, 200, { pending: dailyCheckInPending(), deductions: data.deductions.slice(-100).reverse(), startDate: data.startDate });
+  }
+  if (route === '/api/checkin/admin/clear' && req.method === 'POST') {
+    if (!admin) return bad(res, 'Admin authentication required', 401);
+    const data = ensureDailyCheckIns();
+    const pending = dailyCheckInPending();
+    const dismissedAt = new Date().toISOString();
+    for (const item of pending) {
+      if (!data.dismissed.some(r => r.memberId === item.memberId && r.date === item.date)) {
+        data.dismissed.push({ memberId: item.memberId, memberName: item.memberName, date: item.date, at: dismissedAt, by: ADMIN_USER });
+      }
+    }
+    log('Daily check-in list cleared', pending.length + ' pending entries dismissed; no points deducted');
+    await save();
+    return send(res, 200, { ok: true, cleared: pending.length, pointsChanged: false });
   }
   if (route === '/api/checkin/admin' && req.method === 'POST') {
     if (!admin) return bad(res, 'Admin authentication required', 401);
