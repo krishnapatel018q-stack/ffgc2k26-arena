@@ -112,7 +112,7 @@ async function load() {
   } else {
     db = value;
     db.chamber ||= {sessions:[],activeId:null}; db.teams ||= []; db.spotlight ||= []; db.supportMessages ||= []; db.auctionHouse ||= {cycleStart:Date.now(), auctions:[], inventory:[], enabled:true}; db.dailyCheckIns ||= {startDate:'', records:[], deductions:[]}; db.confessionRoom ||= {active:null}; db.eventverse ||= {events:[],teams:[],templates:[],notifications:[],history:[]};
-    for (const m of db.members) m.profile ||= {};
+    for (const m of db.members) { m.profile ||= {}; m.profile.pointsHistory ||= []; }
   }
 }
 
@@ -239,7 +239,27 @@ function safeProfile(m, detailed=false) {
   const pr=m.profile||{};
   const team=db.teams.find(t => t.members?.includes(m.id));
   const rank=ranked().find(x=>x.id===m.id)?.rank;
-  return {id:m.id,name:m.name,rank,points:m.points,photo:pr.photo||'',bio:pr.bio||'',title:pr.title||'',team:team?.name||'',captain:team?.captainId===m.id,achievements:detailed?(pr.achievements||[]):(pr.achievements||[]).filter(x=>x.public),records:detailed?(pr.records||[]):(pr.records||[]).filter(x=>x.public),visibility:pr.visibility||'private'};
+  const events=(db.eventverse?.events||[]).filter(e=>(e.participants||[]).includes(m.id));
+  const visibleEvents=detailed?events:events.filter(e=>e.visibility!=='invite' && e.status!=='draft');
+  const evaluated=[];
+  for (const event of events) for (const task of (event.tasks||[])) for (const sub of (task.submissions||[])) {
+    if (sub.memberId===m.id && sub.evaluation?.status==='evaluated') evaluated.push({eventId:event.id,eventTitle:event.title,taskTitle:task.title,score:Number(sub.evaluation.score)||0,at:sub.evaluation.at||sub.at||'',status:sub.evaluation.status});
+  }
+  const now=new Date();
+  const performance=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-(5-i),1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {month:d.toLocaleDateString('en-IN',{month:'short'}),score:evaluated.filter(x=>String(x.at||'').slice(0,7)===key && visibleEvents.some(e=>e.id===x.eventId)).reduce((sum,x)=>sum+x.score,0)};});
+  const publicProfile={
+    id:m.id,name:m.name,rank,points:Number(m.points)||0,photo:pr.photo||'',banner:pr.banner||'',theme:pr.theme||'royal',
+    bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',team:team?.name||'',captain:team?.captainId===m.id,
+    achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility||'public',
+    eventStats:{eventsJoined:visibleEvents.length,evaluatedTasks:evaluated.filter(x=>visibleEvents.some(e=>e.id===x.eventId)).length},performance
+  };
+  if (!detailed) return publicProfile;
+  const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
+  return {...publicProfile,achievements:pr.achievements||[],records:pr.records||[],
+    bioRequest:pr.bioRequest?{status:pr.bioRequest.status||'pending',text:pr.bioRequest.text||'',submittedAt:pr.bioRequest.submittedAt||'',reason:pr.bioRequest.reason||''}:null,
+    privateStats:{notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id).slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
+      recentEvaluations:evaluated.sort((x,y)=>new Date(y.at||0)-new Date(x.at||0)).slice(0,12),pointsHistory:pointsHistory.slice(-30).reverse()}
+  };
 }
 function teamView(t) {
   const ms=(t.members||[]).map(id=>db.members.find(m=>m.id===id)).filter(Boolean);
@@ -349,7 +369,7 @@ function publicData(admin) {
       })),
     teams: locked ? [] : db.teams.map(teamView).sort((a,b)=>b.competitionPoints-a.competitionPoints),
     spotlight: locked ? [] : db.spotlight.filter(x=>!x.expires || new Date(x.expires).getTime()>Date.now()).sort((a,b)=>a.order-b.order).map(x=>({id:x.id,title:x.title,description:x.description,theme:x.theme,member:safeProfile(db.members.find(m=>m.id===x.memberId)||{id:'',name:'Former member',points:0,profile:{}},false)})),
-    publicProfiles: locked ? [] : db.members.filter(m=>m.profile?.visibility==='public').map(m=>safeProfile(m,false)),
+    publicProfiles: locked ? [] : db.members.filter(m=>(m.profile?.visibility||'public')==='public').map(m=>safeProfile(m,false)),
     admin
   };
 }
@@ -1063,6 +1083,9 @@ async function api(req, res, url) {
     const pending = dailyCheckInPending().some(x => x.memberId === b.memberId && x.date === b.date);
     if (!pending) return bad(res, 'This missed check-in is already completed or is not pending', 409);
     member.points = Number(member.points || 0) - 50;
+    member.profile ||= {};
+    member.profile.pointsHistory ||= [];
+    member.profile.pointsHistory.push({delta:-50,reason:'Daily check-in penalty · missed '+b.date,at:new Date().toISOString(),balance:member.points});
     const record = { memberId: member.id, memberName: member.name, date: b.date, points: 50, at: new Date().toISOString(), by: ADMIN_USER };
     data.deductions.push(record);
     log('Daily check-in penalty', member.name + ' · -50 points · missed ' + b.date);
@@ -1073,17 +1096,22 @@ async function api(req, res, url) {
   if (route === '/api/member/profile' && req.method === 'POST') {
     const m=memberSession(req);
     if (!m) return bad(res,'Member login required',401);
-    if (!required(b.bio||' ',500) || !photoValid(b.photo)) return bad(res,'Invalid bio or photo');
     m.profile ||= {};
-    m.profile.bio=String(b.bio||'').trim();
-    m.profile.photo=b.photo;
-    log('Member profile edited',m.name);
+    const bio=String(b.bio??m.profile.bio??'').trim();
+    if (bio.length>250 || (b.photo!==undefined && !photoValid(b.photo)) || (b.banner!==undefined && !photoValid(b.banner)) || !['royal','obsidian','violet','emerald'].includes(b.theme||m.profile.theme||'royal')) return bad(res,'Invalid profile details. Bio limit is 250 characters.');
+    const bioChanged=bio!==(m.profile.bio||'');
+    if (bioChanged && m.profile.bioRequest?.status==='pending') return bad(res,'A bio request is already waiting for God Admin approval.',409);
+    if (b.photo!==undefined) m.profile.photo=b.photo;
+    if (b.banner!==undefined) m.profile.banner=b.banner;
+    if (b.theme!==undefined) m.profile.theme=b.theme;
+    if (bioChanged) m.profile.bioRequest={id:crypto.randomUUID(),text:bio,status:'pending',submittedAt:new Date().toISOString(),reason:''};
+    log('Member profile customization submitted',m.name);
     await save();
-    return send(res,200,{ok:true});
+    return send(res,200,{ok:true,bioStatus:m.profile.bioRequest?.status||'approved'});
   }
   if (route === '/api/profile/public' && req.method === 'GET') {
     const m=db.members.find(x=>x.id===url.searchParams.get('id'));
-    if (!m || m.profile?.visibility!=='public' || db.settings.siteMode!=='public') return bad(res,'Profile is private',403);
+    if (!m || (m.profile?.visibility||'public')!=='public' || db.settings.siteMode!=='public') return bad(res,'Profile is private',403);
     return send(res,200,{profile:safeProfile(m,false)});
   }
 
@@ -1204,8 +1232,23 @@ async function api(req, res, url) {
     if (!m) return bad(res,'Member not found');
     m.profile ||= {};
     if (b.action==='settings') {
-      if (!['public','private'].includes(b.visibility) || typeof b.title!=='string' || b.title.length>100) return bad(res,'Invalid profile settings');
-      m.profile.visibility=b.visibility; m.profile.title=b.title.trim();
+      if (!['public','private'].includes(b.visibility) || typeof b.title!=='string' || b.title.length>100 || typeof (b.adminRemarks||'')!=='string' || String(b.adminRemarks||'').length>1000) return bad(res,'Invalid profile settings');
+      m.profile.visibility=b.visibility; m.profile.title=b.title.trim(); m.profile.adminRemarks=String(b.adminRemarks||'').trim();
+    } else if (b.action==='clear-photo') {
+      m.profile.photo='';
+    } else if (b.action==='clear-banner') {
+      m.profile.banner='';
+    } else if (b.action==='joining-date') {
+      const value=String(b.joiningDate||'');
+      if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value+'T00:00:00Z')) || new Date(value+'T00:00:00Z').toISOString().slice(0,10)!==value)) return bad(res,'Enter a valid joining date');
+      m.profile.joiningDate=value;
+    } else if (b.action==='approve-bio' || b.action==='reject-bio') {
+      const request=m.profile.bioRequest;
+      if (!request || request.status!=='pending') return bad(res,'No pending bio request for this member',409);
+      if (b.action==='approve-bio') { m.profile.bio=String(request.text||'').slice(0,250); request.status='approved'; request.approvedAt=new Date().toISOString(); request.reason=''; }
+      else { request.status='rejected'; request.rejectedAt=new Date().toISOString(); request.reason=String(b.reason||'').trim().slice(0,250); }
+      db.eventverse ||= {events:[],teams:[],templates:[],notifications:[],history:[]}; db.eventverse.notifications ||= [];
+      db.eventverse.notifications.unshift({id:crypto.randomUUID(),memberId:m.id,title:b.action==='approve-bio'?'Bio approved':'Bio rejected',body:b.action==='approve-bio'?'Your new bio is now visible on your profile.':(request.reason||'Please submit a revised bio.'),at:new Date().toISOString(),read:false});
     } else if (b.action==='add-record') {
       if (!['achievements','records'].includes(b.kind) || !required(b.title,120) || typeof b.description!=='string' || b.description.length>500) return bad(res,'Invalid record');
       m.profile[b.kind] ||= [];
@@ -1354,6 +1397,9 @@ async function api(req, res, url) {
     }
 
     m.points += delta;
+    m.profile ||= {};
+    m.profile.pointsHistory ||= [];
+    m.profile.pointsHistory.push({delta,reason:'God Admin adjustment',at:new Date().toISOString(),balance:m.points});
 
     log(
       'Points adjusted',
