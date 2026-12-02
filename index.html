@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFGC2K26 | The Official Arena</title>
+
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/arena4.css">
+<link rel="stylesheet" href="/royale.css">
+<link rel="stylesheet" href="/member5.css?v=profile20-20261130">
+<link rel="stylesheet" href="/royale6.css?v=6.0">
+<link rel="stylesheet" href="/auction.css">
+<link rel="stylesheet" href="/chamber.css">
+<link rel="stylesheet" href="/confession.css?v=20261122-admin-fix1">
+<link rel="stylesheet" href="/elimination.css">
+<link rel="stylesheet" href="/obsidian.css?v=spotlight-expand-fix-20261121">
+<link rel="stylesheet" href="/eventverse.css?v=1">
+
+<style>
+#eventverseOverlay{position:fixed;inset:0;z-index:2147483001;background:#080b12;color:#f4f1e8;display:none;flex-direction:column;overflow:auto}
+#eventverseOverlay.is-open{display:flex}body.eventverse-open{overflow:hidden}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="/">✦ FFGC<span>2K26</span></a>
+
+  <nav>
+    <a href="#leaderboard">Leaderboard</a>
+    <a href="#tasks">Challenges</a>
+    <a href="#polls">Voting Arena</a>
+
+    <button
+      type="button"
+      class="ghost"
+      id="openEventverse"
+    >
+      ✦ FFGC Eventverse
+    </button>
+
+    <button
+      type="button"
+      class="ghost"
+      id="adminBtn"
+    >
+      👑 GOD ADMIN
+    </button>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">
+    ✦ THE OFFICIAL COMPETITION PLATFORM
+  </div>
+
+  <h1>THE OFFICIAL<br><em>ARENA.</em></h1>
+
+  <p>
+    Every point matters. Every vote counts.
+    Every rank is earned.
+  </p>
+
+  <div class="heroActions">
+    <a class="primary" href="#leaderboard">
+      Explore Leaderboard ↗
+    </a>
+
+    <a class="secondary" href="#polls">
+      Enter Voting Arena →
+    </a>
+  </div>
+
+  <div class="stats" id="stats"></div>
+</section>
+
+<section id="spotlightSection" class="panel hidden">
+  <div class="sectionHeading">
+    <div>
+      <small>✦ THE HALL OF SPOTLIGHT</small>
+      <h2>Hall of Spotlight</h2>
+    </div>
+  </div>
+
+  <div id="spotlightCards" class="spotlightTrack"></div>
+</section>
+
+<div id="lock" class="hidden lock"></div>
+
+<div id="publicContent">
+
+<section id="leaderboard" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>01 / THE RANKINGS</small>
+      <h2>Live Leaderboard</h2>
+    </div>
+
+    <span class="badge">● LIVE STANDINGS</span>
+  </div>
+
+  <div id="podium" class="podium"></div>
+
+  <div class="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>RANK</th>
+          <th>COMPETITOR</th>
+          <th>TOTAL POINTS</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+
+      <tbody id="leaderRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="teams" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>02 / TEAM BATTLES</small>
+      <h2>Team Leaderboard</h2>
+    </div>
+  </div>
+
+  <div id="teamCards" class="cards"></div>
+</section>
+
+<section id="tasks" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>03 / THE CHALLENGES</small>
+      <h2>Current Tasks</h2>
+    </div>
+  </div>
+
+  <div id="taskCards" class="cards"></div>
+</section>
+
+<section id="polls" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>04 / MAKE YOUR VOICE COUNT</small>
+      <h2>Voting Arena</h2>
+    </div>
+  </div>
+
+  <div id="pollCards" class="cards"></div>
+</section>
+
+<section id="announcements" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>05 / OFFICIAL UPDATES</small>
+      <h2>Announcements</h2>
+    </div>
+  </div>
+
+  <div id="newsCards" class="cards"></div>
+</section>
+
+</div>
+
+<section id="decisionChamber" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>⚖️ PRIVATE NEGOTIATION</small>
+      <h2>Decision Chamber</h2>
+    </div>
+
+    <span class="badge">OFFICIAL NOMINATIONS</span>
+  </div>
+
+  <p class="muted">
+    Only invited members may enter.
+    God Admin can monitor chamber messages.
+    Others see the names and timer only.
+  </p>
+
+  <div id="chamberPublic"></div>
+  <div id="chamberPrivate"></div>
+</section>
+
+<section id="confessionRoom" class="panel">
+  <div class="sectionHeading"><div><small>👑 PRIVATE LIVE SESSION</small><h2>Confession Room</h2></div><span class="badge">INVITE ONLY</span></div>
+  <p class="muted">Only selected members can enter after verifying their Private ID. Messages are visible only to verified participants and God Admin.</p>
+  <div id="confessionPublic"></div><div id="confessionPrivate"></div>
+</section>
+
+<section id="auctionHouse" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>✦ COINS / LIVE BIDDING</small>
+      <h2>🔨 Auction House</h2>
+    </div>
+
+    <span class="badge">LIVE MARKET</span>
+  </div>
+
+  <p class="muted">
+    Each 10-day cycle grants 1,000 coins.
+    Highest bids temporarily lock coins.
+    Rewards are subject to official rules.
+  </p>
+
+  <div id="auctionWallet"></div>
+  <div id="auctionCards" class="cards"></div>
+
+  <h3>🎁 My Rewards</h3>
+  <div id="auctionMyRewards" class="cards"></div>
+
+  <h3>📜 My Requests</h3>
+  <div id="auctionMyRequests"></div>
+</section>
+
+<section id="eliminationArena" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>⚔️ OFFICIAL ELIMINATION</small>
+      <h2>Elimination Arena</h2>
+    </div>
+  </div>
+
+  <p class="muted">
+    Vote with your correct private member ID.
+    Every registered member may vote once.
+    Self-voting is not allowed.
+  </p>
+
+  <div id="eliminationPublicList"></div>
+</section>
+
+<section id="myProfile" class="panel">
+  <div class="sectionHeading">
+    <div>
+      <small>MEMBER ACCESS / PRIVATE</small>
+      <h2>Member Profile 2.0</h2>
+    </div>
+  </div>
+
+  <form id="memberLoginForm" class="form">
+    <input
+      name="code"
+      type="password"
+      placeholder="Your existing private member ID"
+      required
+      autocomplete="off"
+    >
+
+    <button>Unlock My Profile</button>
+  </form>
+
+  <div id="memberProfileView" class="hidden"></div>
+</section>
+
+<section id="supportMember" class="panel hidden">
+  <div class="sectionHeading">
+    <div>
+      <small>PRIVATE MEMBER ASSISTANCE</small>
+      <h2>🛡️ FFGC2K26 SUPPORT</h2>
+    </div>
+  </div>
+
+  <p class="muted">
+    Only you and Support can see this chat.
+    Each message expires after 24 hours.
+  </p>
+
+  <div id="supportMemberMessages" class="supportChat"></div>
+
+  <form id="supportMemberForm" class="form">
+    <textarea
+      name="text"
+      maxlength="1500"
+      placeholder="Type your message to Support..."
+      required
+    ></textarea>
+
+    <button>Send to Support ↗</button>
+  </form>
+</section>
+
+<!-- GOD ADMIN CONTROL CENTER -->
+
+<section id="admin" class="panel hidden">
+
+  <div class="sectionHeading">
+    <div>
+      <small>PRIVATE / AUTHORIZED ACCESS</small>
+      <h2>👑 Control Center</h2>
+    </div>
+
+    <button class="ghost" id="logout">
+      Log out
+    </button>
+  </div>
+
+  <div id="loginBox">
+    <form id="loginForm" class="form">
+      <input
+        name="username"
+        placeholder="Admin username"
+        required
+        autocomplete="username"
+      >
+
+      <input
+        name="password"
+        type="password"
+        placeholder="Admin password"
+        required
+        autocomplete="current-password"
+      >
+
+      <button class="primary">Secure Login</button>
+    </form>
+  </div>
+
+  <div id="dashboard" class="hidden">
+
+    <div class="adminCard confession-launch-card" style="margin-bottom:18px">
+      <div class="confession-launch-copy">
+        <h3>💬 Confession Room</h3>
+        <p>Dedicated private room controls — invitations, participants, chat and permissions.</p>
+      </div>
+      <button type="button" id="openConfessionAdmin" class="primary">Open Confession Room Control ↗</button>
+    </div>
+
+    <section id="confessionAdminDedicated" class="hidden" aria-label="Confession Room Control">
+      <div class="adminCard confession-dedicated-head">
+        <div>
+          <p class="confession-kicker">GOD ADMIN • PRIVATE CONTROL</p>
+          <h2>💬 Confession Room Control</h2>
+          <p>Manage room access, invited members, moderation and messages from this separate panel.</p>
+        </div>
+        <button type="button" id="backFromConfessionAdmin" class="ghost">← Back to Admin Panel</button>
+      </div>
+      <div class="adminCard" id="confessionAdmin"></div>
+    </section>
+
+    <div class="adminCard eventverse-admin-launch" style="margin-bottom:18px">
+      <div><h3>✦ Event Management</h3><p class="muted">Create events, manage personal and team tasks, review submissions, evaluate members and publish results.</p></div>
+      <button type="button" class="primary" id="openEventverseAdmin">Open Event Management ↗</button>
+    </div>
+
+    <div class="adminGrid">
+
+      <div class="adminCard">
+        <h3>Website Access</h3>
+
+        <select id="siteMode">
+          <option value="public">Public / Online</option>
+          <option value="maintenance">Maintenance Mode</option>
+          <option value="private">Private / Locked</option>
+        </select>
+
+        <button id="saveMode">
+          Apply Website Mode
+        </button>
+      </div>
+
+      <div class="adminCard">
+        <h3>Add Member</h3>
+
+        <form id="memberForm" class="form">
+          <input
+            name="name"
+            placeholder="Member name"
+            required
+          >
+
+          <input
+            name="points"
+            type="number"
+            min="0"
+            placeholder="Starting points (0)"
+          >
+
+          <button>Add Member</button>
+        </form>
+      </div>
+
+      <div class="adminCard">
+        <h3>Publish Announcement</h3>
+
+        <form id="newsForm" class="form">
+          <input
+            name="title"
+            placeholder="Headline"
+            required
+          >
+
+          <textarea
+            name="body"
+            placeholder="Announcement (up to 20,000 characters)"
+            maxlength="20000"
+            required
+          ></textarea>
+
+          <button>Publish</button>
+        </form>
+      </div>
+
+      <div class="adminCard">
+        <h3>Publish / Update Task</h3>
+
+        <form id="taskForm" class="form">
+          <input
+            name="title"
+            placeholder="Task title"
+            required
+          >
+
+          <textarea
+            name="description"
+            placeholder="Task instructions"
+            required
+          ></textarea>
+
+          <input
+            name="reward"
+            placeholder="Reward (e.g. 500 points)"
+          >
+
+          <input
+            name="deadline"
+            placeholder="Deadline (e.g. Tonight 10 PM)"
+          >
+
+          <select name="status">
+            <option value="active">Active</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="closed">Closed</option>
+          </select>
+
+          <button>Save Task</button>
+        </form>
+      </div>
+
+      <div class="adminCard">
+        <h3>Create Poll</h3>
+
+        <form id="pollForm" class="form">
+          <input
+            name="title"
+            placeholder="Poll question / title"
+            required
+          >
+
+          <select name="type" id="pollType">
+            <option value="normal">Normal Poll</option>
+            <option value="nomination">Nomination Poll</option>
+          </select>
+
+          <textarea
+            name="choices"
+            placeholder="Normal poll options, one per line"
+          ></textarea>
+
+          <label>
+            Selections allowed per voter
+
+            <input
+              name="selectCount"
+              type="number"
+              min="1"
+              value="1"
+              required
+            >
+          </label>
+
+          <label class="check">
+            <input
+              name="resultsVisible"
+              type="checkbox"
+            >
+            Show results while open
+          </label>
+
+          <button>Create Draft Poll</button>
+        </form>
+      </div>
+
+    </div>
+
+    <h3 class="adminSub">📢 Announcement Controls</h3>
+    <div id="adminAnnouncements" class="adminList"></div>
+
+    <h3 class="adminSub">
+      🛡️ FFGC2K26 SUPPORT — PRIVATE INBOX
+    </h3>
+
+    <div class="adminCard">
+      <button
+        id="supportInboxRefresh"
+        type="button"
+      >
+        Refresh Inbox
+      </button>
+
+      <div id="supportInbox"></div>
+
+      <div id="supportAdminChat" class="hidden">
+        <h3 id="supportAdminTitle"></h3>
+        <div
+          id="supportAdminMessages"
+          class="supportChat"
+        ></div>
+
+        <form id="supportAdminForm" class="form">
+          <textarea
+            name="text"
+            maxlength="1500"
+            placeholder="Reply as FFGC2K26 SUPPORT"
+            required
+          ></textarea>
+
+          <button>Send Reply</button>
+        </form>
+      </div>
+    </div>
+
+    <h3 class="adminSub">
+      👤 Member Profile 2.0 Control
+    </h3>
+
+    <div class="adminCard">
+      <div id="bioApprovalQueue"></div>
+      <label>
+        Member
+        <select id="profileMember"></select>
+      </label>
+
+      <div id="profileEditor"></div>
+    </div>
+
+    <h3 class="adminSub">⚔️ Team Control Center</h3>
+
+    <div class="adminCard">
+      <form id="teamCreateForm" class="form">
+        <input
+          name="name"
+          placeholder="New team name"
+          required
+        >
+
+        <button>Create Team</button>
+      </form>
+    </div>
+
+    <div id="teamAdminList" class="adminList"></div>
+
+    <h3 class="adminSub">🌟 Hall of Spotlight</h3>
+
+    <div class="adminCard">
+      <form id="spotlightForm" class="form">
+
+        <label>
+          Member
+          <select
+            name="memberId"
+            id="spotlightMember"
+          ></select>
+        </label>
+
+        <input
+          name="title"
+          placeholder="Spotlight title / task winner"
+          required
+          maxlength="100"
+        >
+
+        <textarea
+          name="description"
+          placeholder="Achievement / announcement (up to 10,000 characters)"
+          maxlength="10000"
+        ></textarea>
+
+        <label>
+          Theme
+          <select name="theme">
+            <option value="gold">Golden Champion</option>
+            <option value="purple">Purple Legend</option>
+            <option value="red">Red Alert</option>
+            <option value="blue">Blue Icon</option>
+          </select>
+        </label>
+
+        <label>
+          Expiry (optional)
+          <input type="date" name="expires">
+        </label>
+
+        <button>Publish Spotlight</button>
+      </form>
+    </div>
+
+    <div id="spotlightAdminList" class="adminList"></div>
+
+    <h3 class="adminSub">
+      ⚖️ Decision Chamber Control
+    </h3>
+
+    <div
+      class="adminCard"
+      id="chamberAdmin"
+    ></div>
+
+    <h3 class="adminSub">
+      🔨 Auction House Control
+    </h3>
+
+    <div class="adminCard">
+
+      <form id="auctionCreate" class="form">
+        <input
+          name="title"
+          placeholder="Reward title"
+          maxlength="100"
+          required
+        >
+
+        <textarea
+          name="description"
+          placeholder="Reward rules / description"
+          maxlength="500"
+        ></textarea>
+
+        <label>
+          Rarity
+          <select name="rarity">
+            <option>common</option>
+            <option selected>rare</option>
+            <option>epic</option>
+            <option>legendary</option>
+          </select>
+        </label>
+
+        <label>
+          Starts
+          <input
+            type="datetime-local"
+            name="startAt"
+            required
+          >
+        </label>
+
+        <label>
+          Ends
+          <input
+            type="datetime-local"
+            name="endAt"
+            required
+          >
+        </label>
+
+        <label>
+          Starting bid
+          <input
+            type="number"
+            name="startingBid"
+            min="1"
+            max="1000"
+            value="100"
+            required
+          >
+        </label>
+
+        <label>
+          Minimum increment
+          <input
+            type="number"
+            name="minIncrement"
+            min="1"
+            max="1000"
+            value="10"
+            required
+          >
+        </label>
+
+        <button>Create Auction</button>
+      </form>
+
+      <div id="auctionAdminList"></div>
+
+      <h4>🔔 Reward Approval Requests</h4>
+      <div id="auctionRewardRequests"></div>
+
+      <div class="auctionSuggestions">
+        <h4>✨ Suggested Rewards — Admin Approval</h4>
+
+        <p class="muted">
+          Suggestions are never published automatically.
+          Review and edit before creating an auction.
+        </p>
+
+        <button
+          type="button"
+          id="auctionLoadSuggestions"
+        >
+          Show Suggestions
+        </button>
+
+        <div id="auctionSuggestionList"></div>
+      </div>
+
+    </div>
+
+    <h3 class="adminSub">Members &amp; Points</h3>
+    <div id="adminMembers" class="adminList"></div>
+
+    <h3 class="adminSub">
+      🔴 Elimination Poll Control
+    </h3>
+
+    <div
+      class="adminCard"
+      id="eliminationAdminPanel"
+    >
+      <p class="muted">
+        ⏳ Loading Elimination Poll creator…
+      </p>
+    </div>
+
+    <h3 class="adminSub">Poll Controls</h3>
+    <div id="adminPolls" class="adminList"></div>
+
+    <h3 class="adminSub">
+      👑 Nomination Control Center
+    </h3>
+
+    <p class="muted">
+      Close a nomination poll to set the automatic cutoff,
+      add rule-violation nominations and reveal results.
+    </p>
+
+    <div
+      id="nominationControls"
+      class="adminList"
+    ></div>
+
+    <h3 class="adminSub">📅 Daily Check-In Penalties</h3>
+    <div class="adminCard">
+      <p class="muted">Members who missed a check-in appear here from the following day. No points are deducted automatically.</p>
+      <button type="button" id="refreshCheckIns" class="ghost">Refresh Pending List</button>
+      <button type="button" id="clearCheckIns" class="danger">🗑️ Delete All Pending Entries</button>
+      <div id="checkInPendingList" class="adminList"></div>
+      <h4>Recent Manual Deductions</h4>
+      <div id="checkInHistory" class="adminList"></div>
+    </div>
+
+    <h3 class="adminSub">Task Controls</h3>
+    <div id="adminTasks" class="adminList"></div>
+
+    <h3 class="adminSub">Activity History</h3>
+    <div id="history" class="adminList"></div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  FFGC2K26 <span>✦</span> THE OFFICIAL ARENA
+  <small>BUILT FOR THE COMPETITION</small>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<!-- FFGC EVENTVERSE -->
+<div id="eventverseOverlay" role="dialog" aria-modal="true" aria-label="FFGC Eventverse">
+  <div class="ev-topbar"><div><small>FFGC2K26 • PERMANENT EVENT PLATFORM</small><h2>✦ FFGC EVENTVERSE</h2></div><button type="button" id="closeEventverse" class="ev-close">← Back to Arena</button></div>
+  <div id="eventverseApp" class="ev-shell"><div class="ev-loading">Loading Eventverse…</div></div>
+</div>
+
+<!-- MAIN APPLICATION SCRIPTS -->
+
+<script src="/app.js?v=profile20-20261130"></script>
+<script src="/auction.js"></script>
+<script src="/chamber.js"></script>
+<script src="/confession.js?v=20261122-admin-fix1"></script>
+<script src="/elimination.js?v=20261025-stability3"></script>
+<script src="/royale.js?v=checkin-tasks-nav-fix-20261121" defer></script>
+<script src="/member5.js?v=profile20-20261130" defer></script>
+<script src="/eventverse.js?v=7" defer></script>
+
+<!-- QUICK ACCESS CONTROLS -->
+
+<script>
+(function () {
+  const adminPanel = document.getElementById('admin');
+
+  function openAdmin() {
+    if (!adminPanel) return;
+
+    adminPanel.classList.remove('hidden');
+    adminPanel.classList.add('ffgcAdminVisible');
+
+    document.querySelector('[data-v5-route="profile"]')?.click();
+    adminPanel.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
+  document.addEventListener('click', function(event) {
+    if (event.target.closest('#ffgcProfileEventverse')) { document.getElementById('openEventverse')?.click(); }
+    if (event.target.closest('#ffgcProfileAdmin')) {
+      document.getElementById('adminBtn')?.click();
+      openAdmin();
+    }
+  });
+  if (location.hash === '#admin') openAdmin();
+})();
+</script>
+
+
+<style>
+  .confession-launch-card{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid rgba(164,116,255,.32);background:linear-gradient(125deg,rgba(85,47,145,.22),rgba(18,22,42,.96));}
+  .confession-launch-copy h3{margin:0 0 7px;font-size:1.12rem}
+  .confession-launch-copy p,.confession-dedicated-head p{margin:0;color:var(--muted,#aeb5c8);font-size:.9rem}
+  .royale-section.confession-admin-mode> :not(#confessionAdminDedicated){display:none!important}
+  .royale-section.confession-admin-mode>#confessionAdminDedicated{display:block!important}
+  .confession-dedicated-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+  .confession-dedicated-head h2{margin:4px 0 8px;font-size:1.35rem}
+  .confession-kicker{font-size:.7rem!important;letter-spacing:.16em;color:#c5a2ff!important;font-weight:800;margin:0!important}
+  @media(max-width:600px){.confession-launch-card,.confession-dedicated-head{align-items:stretch;flex-direction:column}.confession-launch-card button,.confession-dedicated-head button{width:100%}}
+</style>
+<script>
+(()=>{
+  const dashboard=document.getElementById('dashboard');
+  const open=document.getElementById('openConfessionAdmin');
+  const back=document.getElementById('backFromConfessionAdmin');
+  if(!dashboard||!open||!back)return;
+  open.addEventListener('click',()=>{
+    const area=open.closest('.royale-section') || dashboard;
+    area.classList.add('confession-admin-mode');
+    const dedicated=document.getElementById('confessionAdminDedicated');
+    dedicated?.classList.remove('hidden');
+    dedicated?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  back.addEventListener('click',()=>{
+    const area=back.closest('.royale-section') || dashboard;
+    area.classList.remove('confession-admin-mode');
+    document.getElementById('confessionAdminDedicated')?.classList.add('hidden');
+    area.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+</script>
+
+</body>
+</html>
