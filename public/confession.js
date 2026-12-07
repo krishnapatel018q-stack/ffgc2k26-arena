@@ -249,6 +249,7 @@ function renderAdmin() {
       if (!message) return;
       const buttons = [...af.querySelectorAll('button')];
       buttons.forEach(button => button.disabled = true);
+      document.activeElement?.blur();
       try {
         if (mode === 'voice') await api('tts', {text:message});
         else await api('admin-message', {text:message});
