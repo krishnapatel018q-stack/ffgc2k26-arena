@@ -253,8 +253,8 @@ function safeProfile(m, detailed=false) {
     id:m.id,name:m.name,rank,points:Number(m.points)||0,photo:pr.photo||'',banner:pr.banner||'',theme:pr.theme||'royal',
     taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},
     bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',team:team?.name||'',captain:team?.captainId===m.id,
-    achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility||'public',
-    eventStats:{eventsJoined:visibleEvents.length}
+    achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility==='private'?'private':'members',
+    performance,eventStats:{eventsJoined:visibleEvents.length}
   };
   if (!detailed) return publicProfile;
   const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
@@ -1144,8 +1144,11 @@ async function api(req, res, url) {
     return send(res,200,{ok:true});
   }
   if (route === '/api/profile/public' && req.method === 'GET') {
+    const viewer=memberSession(req);
+    if (!admin && !viewer) return bad(res,'Member login required to view profiles',401);
     const m=db.members.find(x=>x.id===url.searchParams.get('id'));
-    if (!m || (m.profile?.visibility||'public')!=='public' || db.settings.siteMode!=='public') return bad(res,'Profile is private',403);
+    if (!m) return bad(res,'Member not found',404);
+    if (m.profile?.visibility==='private' && !admin && viewer.id!==m.id) return bad(res,'This member profile is private',403);
     return send(res,200,{profile:safeProfile(m,false)});
   }
 
@@ -1266,7 +1269,7 @@ async function api(req, res, url) {
     if (!m) return bad(res,'Member not found');
     m.profile ||= {};
     if (b.action==='settings') {
-      if (!['public','private'].includes(b.visibility) || typeof b.title!=='string' || b.title.length>100 || typeof (b.adminRemarks||'')!=='string' || String(b.adminRemarks||'').length>1000) return bad(res,'Invalid profile settings');
+      if (!['members','private'].includes(b.visibility) || typeof b.title!=='string' || b.title.length>100 || typeof (b.adminRemarks||'')!=='string' || String(b.adminRemarks||'').length>1000) return bad(res,'Invalid profile settings');
       m.profile.visibility=b.visibility; m.profile.title=b.title.trim(); m.profile.adminRemarks=String(b.adminRemarks||'').trim();
     } else if (b.action==='clear-photo') {
       m.profile.photo='';
