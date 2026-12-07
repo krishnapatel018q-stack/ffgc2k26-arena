@@ -252,7 +252,7 @@ function safeProfile(m, detailed=false) {
   const publicProfile={
     id:m.id,name:m.name,rank,points:Number(m.points)||0,photo:pr.photo||'',banner:pr.banner||'',theme:pr.theme||'royal',
     taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},
-    bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',team:team?.name||'',captain:team?.captainId===m.id,
+    bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',position:pr.position||'',team:team?.name||'',captain:team?.captainId===m.id,
     achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility==='private'?'private':'members',
     performance,eventStats:{eventsJoined:visibleEvents.length}
   };
@@ -1288,7 +1288,7 @@ async function api(req, res, url) {
     m.profile ||= {};
     if (b.action==='settings') {
       if (!['members','private'].includes(b.visibility) || typeof b.title!=='string' || b.title.length>100 || typeof (b.adminRemarks||'')!=='string' || String(b.adminRemarks||'').length>1000) return bad(res,'Invalid profile settings');
-      m.profile.visibility=b.visibility; m.profile.title=b.title.trim(); m.profile.adminRemarks=String(b.adminRemarks||'').trim();
+      m.profile.visibility=b.visibility; m.profile.title=b.title.trim(); m.profile.position=String(b.position||'').trim().slice(0,60); m.profile.adminRemarks=String(b.adminRemarks||'').trim();
     } else if (b.action==='clear-photo') {
       m.profile.photo='';
     } else if (b.action==='clear-banner') {
