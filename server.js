@@ -66,6 +66,8 @@ const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
+const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'P1bg08DkjqiVEzOn76yG';
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error('Set SUPABASE_URL and SUPABASE_SECRET_KEY.');
@@ -655,6 +657,28 @@ async function api(req, res, url) {
   // CONFESSION ROOM — private multi-member live chat. God Admin identity is always FFGC.
   if(route.startsWith('/api/confession/')){
     const store=confessionStore(),room=store.active,member=memberSession(req);
+    if(route==='/api/confession/tts'&&req.method==='POST'){
+      if(!room||room.status!=='active')return bad(res,'No active Confession Room',403);
+      if(!admin&&(!member||!room.invited.includes(member.id)||room.removed.includes(member.id)||!room.verified?.[member.id]))return bad(res,'Confession Room access denied',403);
+      if(!ELEVENLABS_API_KEY)return bad(res,'ElevenLabs is not configured on the server',503);
+      if(!required(b.messageId,80))return bad(res,'Invalid confession message');
+      const message=room.messages.find(x=>x.id===b.messageId&&typeof x.text==='string'&&x.text.trim());
+      if(!message)return bad(res,'Message not found',404);
+      const speech=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ELEVENLABS_VOICE_ID),{
+        method:'POST',
+        headers:{'xi-api-key':ELEVENLABS_API_KEY,'Content-Type':'application/json','Accept':'audio/mpeg'},
+        body:JSON.stringify({text:message.text,model_id:'eleven_multilingual_v2'})
+      });
+      if(!speech.ok){
+        const detail=(await speech.text().catch(()=>'')).slice(0,240);
+        console.error('ElevenLabs TTS failed:',speech.status,detail);
+        return bad(res,'Voice generation failed. Please try again later.',502);
+      }
+      const audio=Buffer.from(await speech.arrayBuffer());
+      if(!audio.length)return bad(res,'Voice generation returned empty audio',502);
+      res.writeHead(200,{'Content-Type':'audio/mpeg','Content-Length':audio.length,'Cache-Control':'no-store, no-cache, must-revalidate, private','Pragma':'no-cache','X-Content-Type-Options':'nosniff','Content-Disposition':'inline'});
+      return res.end(audio);
+    }
     if(route==='/api/confession/state'&&req.method==='GET')return send(res,200,{admin,memberId:member?.id||null,room:confessionSafe(room,admin,member),members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
     if(route==='/api/confession/admin'&&req.method==='POST'){
       if(!admin)return bad(res,'God Admin required',403);
