@@ -863,50 +863,53 @@
 
   function showWelcome(name) {
     document.querySelector(".v5-welcome")?.remove();
-
-    const overlay = create(
-      "div",
-      "v5-welcome",
-      `
+    document.querySelector("#arenaWelcomeV2Style")?.remove();
+    const style=document.createElement("style");
+    style.id="arenaWelcomeV2Style";
+    style.textContent=`
+      .v5-welcome{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;padding:18px!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 0%,#263c67 0%,#0b1020 42%,#050711 100%)!important;backdrop-filter:blur(12px)!important}
+      .v5-welcome:before{content:"";position:absolute;width:min(90vw,620px);aspect-ratio:1;border:1px solid #c7a86b44;border-radius:50%;box-shadow:0 0 0 34px #c7a86b0a,0 0 0 88px #c7a86b08,0 0 90px #79dbe522;animation:arenaWelcomeOrbit 18s linear infinite}
+      .v5-welcome:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#b9d9ff0c 50%,transparent 65%);transform:translateX(-100%);animation:arenaWelcomeSweep 3.8s ease-in-out infinite}
+      .v5-welcome-box{position:relative;z-index:1;width:min(100%,560px)!important;padding:clamp(26px,6vw,54px)!important;text-align:left!important;border:1px solid #d4b97988!important;border-radius:26px!important;background:linear-gradient(145deg,#151f35f5,#0a1020f5)!important;box-shadow:0 30px 100px #000b,0 0 55px #5a8ab533!important;overflow:hidden!important;animation:arenaWelcomeIn .85s cubic-bezier(.16,.8,.2,1) both}
+      .v5-welcome-box:before{content:"FFGC / MEMBER ACCESS";display:block;color:#b9c9e5;font-size:9px;letter-spacing:3px;margin-bottom:25px}
+      .v5-welcome-box .v5-star{width:64px;height:64px;display:grid;place-items:center;border:1px solid #d7bb7a88;border-radius:18px;background:linear-gradient(145deg,#d4b36b22,#8fdcf011);font-size:32px;color:#f4d99d;animation:arenaWelcomePulse 3s ease-in-out infinite}
+      .v5-welcome-box>small{display:block;color:#91dce2!important;font-size:9px!important;letter-spacing:2px!important;margin:20px 0 10px!important}
+      .v5-welcome-box h2{font-size:clamp(34px,8vw,58px)!important;line-height:.98!important;letter-spacing:-1.8px!important;margin:8px 0 18px!important;color:#f4f6ff!important}
+      .v5-welcome-box h2 em{display:inline-block;margin-top:7px;color:#e5c783!important;font-style:normal!important}
+      .v5-welcome-box h3{font-size:clamp(23px,5vw,32px)!important;line-height:1.1!important;color:#fff!important;margin:18px 0 8px!important;overflow-wrap:anywhere}
+      .v5-welcome-box p{font-size:10px!important;line-height:1.7!important;color:#aab8d0!important;letter-spacing:1.2px!important}
+      .v5-welcome-box .v5-profile20-tag{display:block;padding:11px 13px;border:1px solid #7e96b744;border-radius:10px;background:#ffffff08;color:#c5d2e8!important;letter-spacing:1.4px!important}
+      .v5-welcome-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:23px!important}
+      .v5-welcome-box button{margin:0!important;min-height:48px;padding:13px 12px!important;border-radius:12px!important;font-size:10px!important;letter-spacing:.8px!important;font-weight:900!important}
+      .v5-welcome-box #v5Enter{background:linear-gradient(110deg,#d8bb7c,#f0dba8)!important;color:#111827!important}
+      .v5-welcome-box #v5OpenProfile{border:1px solid #7da7c9!important;background:#172b43!important;color:#d8efff!important}
+      @keyframes arenaWelcomeIn{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+      @keyframes arenaWelcomeOrbit{to{transform:rotate(360deg)}}
+      @keyframes arenaWelcomeSweep{0%,35%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+      @keyframes arenaWelcomePulse{50%{box-shadow:0 0 28px #d4b36b44;transform:translateY(-3px)}}
+      @media(max-width:440px){.v5-welcome-actions{grid-template-columns:1fr!important}.v5-welcome-box{padding:25px 20px!important}.v5-welcome-box h2{font-size:37px!important}}
+      @media(prefers-reduced-motion:reduce){.v5-welcome:before,.v5-welcome:after,.v5-welcome-box,.v5-star{animation:none!important}}
+    `;
+    document.head.appendChild(style);
+    const overlay=create("div","v5-welcome",`
       <div class="v5-welcome-box">
         <div class="v5-star">✦</div>
-        <small>IDENTITY VERIFIED / FFGC2K26</small>
-
-        <h2>
-          WELCOME TO<br>
-          <em>THE ARENA</em>
-        </h2>
-
+        <small>ACCESS GRANTED · MEMBER VERIFIED</small>
+        <h2>YOUR LEGACY<br><em>STARTS HERE.</em></h2>
         <h3 id="v5WelcomeName"></h3>
-
-        <p>YOUR ARENA · YOUR IDENTITY · YOUR LEGACY</p>
-        <small class="v5-profile20-tag">MEMBER PROFILE 2.0 · YOUR JOURNEY, IN ONE PLACE</small>
-
+        <p>THE ARENA REMEMBERS EVERY TASK, EVERY VICTORY AND EVERY MILESTONE.</p>
+        <small class="v5-profile20-tag">FFGC ARENA · YOUR IDENTITY · YOUR JOURNEY</small>
         <div class="v5-welcome-actions">
-          <button id="v5Enter" type="button">ENTER MY ARENA ↗</button>
-          <button id="v5OpenProfile" type="button" class="v5-profile20-open">VIEW MY PROFILE 2.0</button>
+          <button id="v5Enter" type="button">ENTER ARENA ↗</button>
+          <button id="v5OpenProfile" type="button">OPEN MY PROFILE</button>
         </div>
-      </div>
-      `
-    );
-
+      </div>`);
     document.body.appendChild(overlay);
-
-    $("v5WelcomeName").textContent = name;
-
-    function close() {
-      if (!overlay.isConnected) return;
-      overlay.classList.add("v5-exit");
-      setTimeout(() => overlay.remove(), 450);
-    }
-
-    $("v5Enter").addEventListener("click", close);
-    $("v5OpenProfile")?.addEventListener("click", () => {
-      close();
-      openRoute("profile");
-    });
-
-    setTimeout(close, 12000);
+    $("v5WelcomeName").textContent=name;
+    function close(){if(!overlay.isConnected)return;overlay.classList.add("v5-exit");setTimeout(()=>{overlay.remove();style.remove()},450);}
+    $("v5Enter").addEventListener("click",close);
+    $("v5OpenProfile")?.addEventListener("click",()=>{close();openRoute("profile")});
+    setTimeout(close,16000);
   }
 
   async function syncMember(welcome = false) {
