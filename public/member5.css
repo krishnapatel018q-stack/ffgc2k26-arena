@@ -11,3 +11,20 @@ body.v5-body{--v5-bg:#070b19;--v5-card:#121b31;--v5-border:#344366;--v5-cyan:#6d
 @media(max-width:650px){.profile20-banner{height:115px}.profile20-identity{padding:0 15px;gap:12px;margin-top:-38px}.profile20-avatar{width:86px;height:86px;border-radius:18px}.profile20-identity-copy h2{font-size:23px}.profile20-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 15px}.profile20-bio{padding:0 16px 17px}.profile20-queue-item{display:block}.profile20-queue-item>div:last-child{display:flex;gap:8px}.profile20-queue-item button{flex:1}.profile20-row{align-items:flex-start;flex-direction:column}.v5-welcome-actions{display:grid}.v5-welcome-actions button{width:100%}}
 
 .profile20-chart{height:125px;display:flex;align-items:end;gap:12px;padding:12px 4px;border-bottom:1px solid #71809a55}.profile20-chart-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.profile20-chart-bar{width:min(100%,34px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f0d49b,#8d6c3d);box-shadow:0 0 16px #c79c5833}.profile20-chart-col small{font-size:10px;color:#9cabc5}.profile20-admin-media{margin:12px 0}.profile20-admin-media button{margin:4px 5px 4px 0}
+
+/* Compact member profile layout */
+.profile20-card{margin:8px 0 12px;border-radius:16px;box-shadow:0 10px 26px #0004}
+.profile20-banner{height:76px}
+.profile20-identity{gap:12px;padding:0 16px;margin-top:-30px}
+.profile20-avatar{width:72px;height:72px;border-width:3px;border-radius:16px}
+.profile20-avatar-empty{font-size:28px}
+.profile20-identity-copy{padding-bottom:4px}
+.profile20-identity-copy small{font-size:9px;letter-spacing:1.2px}
+.profile20-identity-copy h2{font-size:clamp(20px,3vw,27px);margin:3px 0}
+.profile20-meta{font-size:10px;line-height:1.35}
+.profile20-bio{padding:0 16px 11px;margin:8px 0 0;font-size:12px;line-height:1.45}
+.profile20-stat-grid{gap:7px;padding:0 12px 12px}
+.profile20-stat-grid>div{padding:8px;border-radius:10px}
+.profile20-stat-grid strong{font-size:clamp(14px,2vw,19px)}
+.profile20-stat-grid small{font-size:8px;margin-top:3px;letter-spacing:.6px}
+@media(max-width:650px){.profile20-banner{height:58px}.profile20-identity{padding:0 12px;gap:9px;margin-top:-25px}.profile20-avatar{width:60px;height:60px;border-radius:13px}.profile20-identity-copy h2{font-size:19px}.profile20-bio{padding:0 12px 9px;margin-top:6px}.profile20-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px}}
