@@ -258,8 +258,9 @@ function safeProfile(m, detailed=false) {
   };
   if (!detailed) return publicProfile;
   const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
+  const requestView=(r,kind)=>r?{id:r.id,status:r.status||'pending',text:r.text||'',value:kind==='bio'?'':(r.value||''),submittedAt:r.submittedAt||'',reason:r.reason||''}:null;
   return {...publicProfile,achievements:pr.achievements||[],records:pr.records||[],
-    bioRequest:pr.bioRequest?{status:pr.bioRequest.status||'pending',text:pr.bioRequest.text||'',submittedAt:pr.bioRequest.submittedAt||'',reason:pr.bioRequest.reason||''}:null,
+    bioRequest:requestView(pr.bioRequest,'bio'),photoRequest:requestView(pr.photoRequest,'photo'),bannerRequest:requestView(pr.bannerRequest,'banner'),
     privateStats:{taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id&&n.title!=='Task evaluated').slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
       recentEvaluations:evaluated.sort((x,y)=>new Date(y.at||0)-new Date(x.at||0)).slice(0,12),pointsHistory:pointsHistory.slice(-30).reverse()}
   };
@@ -1118,13 +1119,33 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, deduction: record, points: member.points });
   }
 
+  if (route === '/api/member/profile/request' && req.method === 'POST') {
+    const m=memberSession(req);
+    if (!m) return bad(res,'Member login required',401);
+    m.profile ||= {};
+    const kind=String(b.kind||'');
+    if (!['photo','banner','bio'].includes(kind)) return bad(res,'Invalid profile request type');
+    const current=m.profile[kind+'Request'];
+    if (kind==='bio') {
+      const value=String(b.value??'').trim();
+      if (value.length>250) return bad(res,'Bio must be 250 characters or fewer.');
+      if (value===(m.profile.bio||'')) return bad(res,'This is already your approved bio. Make a change before submitting.');
+      m.profile.bioRequest={id:crypto.randomUUID(),text:value,status:'pending',submittedAt:new Date().toISOString(),reason:''};
+    } else {
+      const value=b.value;
+      if (!photoValid(value) || !value) return bad(res,'Choose a valid JPG, PNG or WEBP image.');
+      m.profile[kind+'Request']={id:crypto.randomUUID(),value,status:'pending',submittedAt:new Date().toISOString(),reason:''};
+    }
+    log('Member profile '+kind+' approval requested',m.name);
+    await save();
+    return send(res,200,{ok:true,status:'pending',kind});
+  }
   if (route === '/api/member/profile/bio-request' && req.method === 'POST') {
     const m=memberSession(req);
     if (!m) return bad(res,'Member login required',401);
     m.profile ||= {};
     const bio=String(b.bio??'').trim();
     if (bio.length>250) return bad(res,'Bio must be 250 characters or fewer.');
-    if (m.profile.bioRequest?.status==='pending') return bad(res,'A bio request is already waiting for God Admin approval.',409);
     if (bio===(m.profile.bio||'')) return bad(res,'This is already your approved bio. Make a change before submitting.');
     m.profile.bioRequest={id:crypto.randomUUID(),text:bio,status:'pending',submittedAt:new Date().toISOString(),reason:''};
     log('Member bio approval requested',m.name);
@@ -1135,11 +1156,8 @@ async function api(req, res, url) {
     const m=memberSession(req);
     if (!m) return bad(res,'Member login required',401);
     m.profile ||= {};
-    if ((b.photo!==undefined && !photoValid(b.photo)) || (b.banner!==undefined && !photoValid(b.banner)) || (b.theme!==undefined && !['royal','obsidian','violet','emerald'].includes(b.theme))) return bad(res,'Invalid profile appearance. Please use a JPG, PNG or WEBP image.');
-    if (b.photo!==undefined) m.profile.photo=b.photo;
-    if (b.banner!==undefined) m.profile.banner=b.banner;
+    if (b.theme!==undefined && !['royal','obsidian','violet','emerald'].includes(b.theme)) return bad(res,'Invalid profile theme.');
     if (b.theme!==undefined) m.profile.theme=b.theme;
-    log('Member profile appearance updated',m.name);
     await save();
     return send(res,200,{ok:true});
   }
@@ -1283,13 +1301,15 @@ async function api(req, res, url) {
       const value=String(b.joiningDate||'');
       if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value+'T00:00:00Z')) || new Date(value+'T00:00:00Z').toISOString().slice(0,10)!==value)) return bad(res,'Enter a valid joining date');
       m.profile.joiningDate=value;
-    } else if (b.action==='approve-bio' || b.action==='reject-bio') {
-      const request=m.profile.bioRequest;
-      if (!request || request.status!=='pending') return bad(res,'No pending bio request for this member',409);
-      if (b.action==='approve-bio') { m.profile.bio=String(request.text||'').slice(0,250); request.status='approved'; request.approvedAt=new Date().toISOString(); request.reason=''; }
+    } else if (['approve-bio','reject-bio','approve-photo','reject-photo','approve-banner','reject-banner'].includes(b.action)) {
+      const kind=b.action.split('-')[1],request=m.profile[kind+'Request'];
+      if (!request || request.status!=='pending') return bad(res,'No pending '+kind+' request for this member',409);
+      const approve=b.action.startsWith('approve-');
+      if (approve) { m.profile[kind]=kind==='bio'?String(request.text||'').slice(0,250):request.value; request.status='approved'; request.approvedAt=new Date().toISOString(); request.reason=''; }
       else { request.status='rejected'; request.rejectedAt=new Date().toISOString(); request.reason=String(b.reason||'').trim().slice(0,250); }
       db.eventverse ||= {events:[],teams:[],templates:[],notifications:[],history:[]}; db.eventverse.notifications ||= [];
-      db.eventverse.notifications.unshift({id:crypto.randomUUID(),memberId:m.id,title:b.action==='approve-bio'?'Bio approved':'Bio rejected',body:b.action==='approve-bio'?'Your new bio is now visible on your profile.':(request.reason||'Please submit a revised bio.'),at:new Date().toISOString(),read:false});
+      const label=kind==='photo'?'profile picture':kind;
+      db.eventverse.notifications.unshift({id:crypto.randomUUID(),memberId:m.id,title:label+' request '+(approve?'approved':'rejected'),body:approve?'Your new '+label+' is now visible on your profile.':(request.reason||'Please submit a revised request.'),at:new Date().toISOString(),read:false});
     } else if (b.action==='add-record') {
       if (!['achievements','records'].includes(b.kind) || !required(b.title,120) || typeof b.description!=='string' || b.description.length>500) return bad(res,'Invalid record');
       m.profile[b.kind] ||= [];
