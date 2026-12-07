@@ -35,7 +35,6 @@ function chatMarkup(room) {
       <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official' : ''}">
         <b>${esc(m.name)}</b>
         ${m.text ? `<p>${esc(m.text)}</p>` : ''}
-        ${m.media?.kind === 'admin-voice' && m.isAdmin ? `<div class="cf-voice-note"><span>♫ GOD ADMIN • VOICE MESSAGE</span><audio controls preload="none" src="/api/confession/media?id=${encodeURIComponent(m.id)}"></audio></div>` : ''}
         ${m.media && m.media.kind !== 'admin-voice' ? `<img loading="lazy" src="/api/confession/media?id=${encodeURIComponent(m.id)}" alt="Shared image">` : ''}
         <small>${new Date(m.at).toLocaleTimeString()}</small>
       </article>
@@ -160,10 +159,7 @@ function renderAdmin() {
           <div class="cf-composer-label"><span>GOD ADMIN MESSAGE</span><small>Choose how members receive it</small></div>
           <form id="cfAdminSend" class="cf-send cf-admin-composer">
             <textarea name="text" maxlength="1500" placeholder="Write your message here..." required></textarea>
-            <div class="cf-send-choices">
-              <button type="submit" name="sendMode" value="text" class="cf-send-text">↗ Send as Text</button>
-              <button type="submit" name="sendMode" value="voice" class="cf-send-voice">♫ Send as Voice</button>
-            </div>
+            <button type="submit" class="cf-send-text">↗ Send Message</button>
           </form>
         </div>
 
@@ -244,20 +240,18 @@ function renderAdmin() {
       e.preventDefault();
 
       const message = af.elements.text.value.trim();
-      const mode = e.submitter?.value === 'voice' ? 'voice' : 'text';
       if (!message) return;
-      const buttons = [...af.querySelectorAll('button')];
-      buttons.forEach(button => button.disabled = true);
+      const button = af.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
       document.activeElement?.blur();
       try {
-        if (mode === 'voice') await api('tts', {text:message});
-        else await api('admin-message', {text:message});
+        await api('admin-message', {text:message});
         af.elements.text.value = '';
         await refresh();
       } catch (err) {
         say(err);
       } finally {
-        buttons.forEach(button => button.disabled = false);
+        if (button) button.disabled = false;
       }
     };
   }
