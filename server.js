@@ -260,7 +260,7 @@ function safeProfile(m, detailed=false) {
   const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
   return {...publicProfile,achievements:pr.achievements||[],records:pr.records||[],
     bioRequest:pr.bioRequest?{status:pr.bioRequest.status||'pending',text:pr.bioRequest.text||'',submittedAt:pr.bioRequest.submittedAt||'',reason:pr.bioRequest.reason||''}:null,
-    privateStats:{taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id).slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
+    privateStats:{taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id&&n.title!=='Task evaluated').slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:events.length,evaluatedTasks:evaluated.length,eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
       recentEvaluations:evaluated.sort((x,y)=>new Date(y.at||0)-new Date(x.at||0)).slice(0,12),pointsHistory:pointsHistory.slice(-30).reverse()}
   };
 }
@@ -981,6 +981,7 @@ async function api(req, res, url) {
       const mine=member?ev.events.filter(e=>(e.participants||[]).includes(member.id)).map(e=>eventView(e,false,member.id)):[];
       const publicEvents=ev.events.filter(e=>e.status!=='draft' || admin).map(e=>eventView(e,admin,member?.id||''));
       const myTeams=member?ev.teams.filter(t=>(t.memberIds||[]).includes(member.id)).map(t=>({...t,members:(t.memberIds||[]).map(id=>({id,name:db.members.find(m=>m.id===id)?.name||'Former member'}))})):[];
+      ev.notifications=ev.notifications.filter(n=>n.title!=='Task evaluated');
       const notifications=member?ev.notifications.filter(n=>n.memberId===member.id).slice(0,60):[];
       const history=admin?ev.history.filter(x=>Date.now()-new Date(x.at).getTime()<=7*86400000):undefined;
       const allEvents=admin?ev.events.map(e=>eventView(e,true,'')):publicEvents;
@@ -1015,7 +1016,6 @@ async function api(req, res, url) {
         const score=Math.max(0,Math.min(found.task.maxPoints,Number(b.score)||0));const before=sub.evaluation?{...sub.evaluation}:null;
         found.task.evaluations||=[];found.task.evaluations.unshift({at:stamp(),submissionId:sub.id,memberId:sub.memberId,previous:before,score,remarks:String(b.remarks||'').slice(0,1000),status:b.status==='revision'?'revision':'evaluated'});
         sub.evaluation={score,remarks:String(b.remarks||'').slice(0,1000),status:b.status==='revision'?'revision':'evaluated',at:stamp()};
-        if(sub.memberId)notify(sub.memberId,'Task evaluated',found.task.title+' · '+sub.evaluation.status+' · '+score+' points',found.event.id);
         audit('Submission evaluated',found.task.title+' · '+score+' points');await save();return send(res,200,{ok:true});
       }
       if(action==='create_team'){
