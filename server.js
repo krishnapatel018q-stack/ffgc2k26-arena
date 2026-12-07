@@ -66,8 +66,6 @@ const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
-const ELEVENLABS_VOICE_ID = 'onwK4e9ZLuTAKqWW03F9'; // Daniel — pre-made authoritative male voice
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error('Set SUPABASE_URL and SUPABASE_SECRET_KEY.');
@@ -662,35 +660,6 @@ async function api(req, res, url) {
   // CONFESSION ROOM — private multi-member live chat. God Admin identity is always FFGC.
   if(route.startsWith('/api/confession/')){
     const store=confessionStore(),room=store.active,member=memberSession(req);
-    if(route==='/api/confession/tts'&&req.method==='POST'){
-      if(!admin)return bad(res,'God Admin required',403);
-      if(!room||room.status!=='active')return bad(res,'No active Confession Room',403);
-      if(!ELEVENLABS_API_KEY)return bad(res,'ElevenLabs is not configured on the server',503);
-      if(!required(b.text,1500))return bad(res,'Enter a voice message');
-      if(room.messages.length>=500)return bad(res,'Session message limit reached');
-      const speech=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ELEVENLABS_VOICE_ID),{
-        method:'POST',
-        headers:{'xi-api-key':ELEVENLABS_API_KEY,'Content-Type':'application/json','Accept':'audio/mpeg'},
-        body:JSON.stringify({text:b.text.trim(),model_id:'eleven_multilingual_v2'})
-      });
-      if(!speech.ok){
-        const detail=(await speech.text().catch(()=> '')).slice(0,240);
-        console.error('ElevenLabs TTS failed:',speech.status,detail);
-        return bad(res,'Voice generation failed. Check the ElevenLabs server key and try again.',502);
-      }
-      const audio=Buffer.from(await speech.arrayBuffer());
-      if(!audio.length)return bad(res,'Voice generation returned empty audio',502);
-      await confessionEnsureBucket();
-      const objectPath=room.id+'/'+crypto.randomUUID()+'.mp3';
-      const upload=await fetch(SUPABASE_URL+'/storage/v1/object/ffgc2k26-confession/'+objectPath,{
-        method:'POST',
-        headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'audio/mpeg','x-upsert':'false'},
-        body:audio
-      });
-      if(!upload.ok)throw Error('Confession voice upload failed: '+(await upload.text().catch(()=> '')).slice(0,180));
-      room.messages.push({id:crypto.randomUUID(),memberId:null,name:'FFGC',text:'',media:{path:objectPath,type:'audio/mpeg',name:'God Admin voice message',kind:'admin-voice'},at:Date.now()});
-      await save();return send(res,200,{ok:true});
-    }
     if(route==='/api/confession/state'&&req.method==='GET')return send(res,200,{admin,memberId:member?.id||null,room:confessionSafe(room,admin,member),members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
     if(route==='/api/confession/admin'&&req.method==='POST'){
       if(!admin)return bad(res,'God Admin required',403);
