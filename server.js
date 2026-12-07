@@ -733,7 +733,20 @@ async function api(req, res, url) {
       if(!room||room.status!=='active'||!msg||(!admin&&(!member||!room.invited.includes(member.id)||room.removed.includes(member.id)||!room.verified[member.id])))return bad(res,'Media access denied',403);
       const file=await fetch(SUPABASE_URL+'/storage/v1/object/ffgc2k26-confession/'+msg.media.path,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
       if(!file.ok)return bad(res,'Media unavailable',404);
-      const bytes=Buffer.from(await file.arrayBuffer());res.writeHead(200,{'Content-Type':msg.media.type,'Content-Length':bytes.length,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});return res.end(bytes);
+      const bytes=Buffer.from(await file.arrayBuffer());
+      const range=req.headers.range;
+      const headers={'Content-Type':msg.media.type||'audio/mpeg','Accept-Ranges':'bytes','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+      if(range){
+        const match=/^bytes=(\\d*)-(\\d*)$/.exec(range);
+        if(!match)return res.writeHead(416,{'Content-Range':'bytes */'+bytes.length}).end();
+        let start=match[1]?Number(match[1]):Math.max(0,bytes.length-Number(match[2]||0));
+        let end=match[2]&&match[1]?Math.min(Number(match[2]),bytes.length-1):bytes.length-1;
+        if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>end||start>=bytes.length)return res.writeHead(416,{'Content-Range':'bytes */'+bytes.length}).end();
+        headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length;
+        headers['Content-Length']=end-start+1;
+        res.writeHead(206,headers);return res.end(bytes.subarray(start,end+1));
+      }
+      headers['Content-Length']=bytes.length;res.writeHead(200,headers);return res.end(bytes);
     }
     if(route==='/api/confession/media'&&req.method==='POST'){
       if(!room||room.status!=='active')return bad(res,'No active Confession Room');
