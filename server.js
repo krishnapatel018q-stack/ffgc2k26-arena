@@ -444,7 +444,7 @@ function confessionSafe(s,admin,member){
   const invited=s.invited.includes(member?.id);
   const canRead=admin||(invited&&s.verified?.[member.id]);
   const participants=s.invited.map(id=>({id:admin?id:undefined,isMe:!!member&&id===member.id,removed:s.removed.includes(id),name:db.members.find(m=>m.id===id)?.name||'Member',muted:!!s.muted[id],mediaAllowed:!!s.mediaAllowed[id],verified:!!s.verified[id]}));
-  const out={id:s.id,status:s.status,participants,createdAt:s.createdAt,canEnter:!!(invited&&!s.removed.includes(member?.id)),verified:!!(invited&&s.verified?.[member?.id]),removed:!!member&&s.removed.includes(member.id),messages:canRead?s.messages.map(m=>({id:m.id,name:m.name,text:m.text||'',media:m.media?{type:m.media.type,name:m.media.name}:null,at:m.at})):[]};
+  const out={id:s.id,status:s.status,participants,createdAt:s.createdAt,canEnter:!!(invited&&!s.removed.includes(member?.id)),verified:!!(invited&&s.verified?.[member?.id]),removed:!!member&&s.removed.includes(member.id),messages:canRead?s.messages.map(m=>({id:m.id,name:m.name,text:m.text||'',isAdmin:!m.memberId,isMe:!!member&&m.memberId===member.id,media:m.media?{type:m.media.type,name:m.media.name,kind:m.media.kind||'image'}:null,at:m.at})):[]};
   if(admin)out.admin={invited:s.invited,muted:s.muted,mediaAllowed:s.mediaAllowed,removed:s.removed};
   return out;
 }
@@ -457,10 +457,15 @@ async function confessionDeleteMedia(s){
 }
 async function confessionEnsureBucket(){
   const bucket='ffgc2k26-confession',h={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-  let r=await fetch(SUPABASE_URL+'/storage/v1/bucket',{method:'POST',headers:h,body:JSON.stringify({id:bucket,name:bucket,public:false,file_size_limit:8*1024*1024,allowed_mime_types:['image/jpeg','image/png','image/webp','image/gif']})});
-  if(r.ok||r.status===409)return;
+  const config={public:false,file_size_limit:8*1024*1024,allowed_mime_types:['image/jpeg','image/png','image/webp','image/gif','audio/mpeg']};
+  const r=await fetch(SUPABASE_URL+'/storage/v1/bucket',{method:'POST',headers:h,body:JSON.stringify({id:bucket,name:bucket,...config})});
+  if(r.ok)return;
   const detail=await r.text().catch(()=> '');
-  if(!/already exists|duplicate|409/i.test(detail))throw Error('Confession storage bucket setup failed: '+detail.slice(0,160));
+  let parsed={};try{parsed=JSON.parse(detail)}catch{}
+  const exists=r.status===409||parsed.statusCode==='409'||parsed.code==='BucketAlreadyExists'||/already exists|duplicate/i.test(detail);
+  if(!exists)throw Error('Confession storage bucket setup failed: '+detail.slice(0,160));
+  const update=await fetch(SUPABASE_URL+'/storage/v1/bucket/'+bucket,{method:'PUT',headers:h,body:JSON.stringify(config)});
+  if(!update.ok)throw Error('Confession storage bucket update failed: '+(await update.text().catch(()=> '')).slice(0,160));
 }
 
 async function api(req, res, url) {
@@ -658,26 +663,33 @@ async function api(req, res, url) {
   if(route.startsWith('/api/confession/')){
     const store=confessionStore(),room=store.active,member=memberSession(req);
     if(route==='/api/confession/tts'&&req.method==='POST'){
+      if(!admin)return bad(res,'God Admin required',403);
       if(!room||room.status!=='active')return bad(res,'No active Confession Room',403);
-      if(!admin&&(!member||!room.invited.includes(member.id)||room.removed.includes(member.id)||!room.verified?.[member.id]))return bad(res,'Confession Room access denied',403);
       if(!ELEVENLABS_API_KEY)return bad(res,'ElevenLabs is not configured on the server',503);
-      if(!required(b.messageId,80))return bad(res,'Invalid confession message');
-      const message=room.messages.find(x=>x.id===b.messageId&&typeof x.text==='string'&&x.text.trim());
-      if(!message)return bad(res,'Message not found',404);
+      if(!required(b.text,1500))return bad(res,'Enter a voice message');
+      if(room.messages.length>=500)return bad(res,'Session message limit reached');
       const speech=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(ELEVENLABS_VOICE_ID),{
         method:'POST',
         headers:{'xi-api-key':ELEVENLABS_API_KEY,'Content-Type':'application/json','Accept':'audio/mpeg'},
-        body:JSON.stringify({text:message.text,model_id:'eleven_multilingual_v2'})
+        body:JSON.stringify({text:b.text.trim(),model_id:'eleven_multilingual_v2'})
       });
       if(!speech.ok){
-        const detail=(await speech.text().catch(()=>'')).slice(0,240);
+        const detail=(await speech.text().catch(()=> '')).slice(0,240);
         console.error('ElevenLabs TTS failed:',speech.status,detail);
-        return bad(res,'Voice generation failed. Please try again later.',502);
+        return bad(res,'Voice generation failed. Check the ElevenLabs server key and try again.',502);
       }
       const audio=Buffer.from(await speech.arrayBuffer());
       if(!audio.length)return bad(res,'Voice generation returned empty audio',502);
-      res.writeHead(200,{'Content-Type':'audio/mpeg','Content-Length':audio.length,'Cache-Control':'no-store, no-cache, must-revalidate, private','Pragma':'no-cache','X-Content-Type-Options':'nosniff','Content-Disposition':'inline'});
-      return res.end(audio);
+      await confessionEnsureBucket();
+      const objectPath=room.id+'/'+crypto.randomUUID()+'.mp3';
+      const upload=await fetch(SUPABASE_URL+'/storage/v1/object/ffgc2k26-confession/'+objectPath,{
+        method:'POST',
+        headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'audio/mpeg','x-upsert':'false'},
+        body:audio
+      });
+      if(!upload.ok)throw Error('Confession voice upload failed: '+(await upload.text().catch(()=> '')).slice(0,180));
+      room.messages.push({id:crypto.randomUUID(),memberId:null,name:'FFGC',text:'',media:{path:objectPath,type:'audio/mpeg',name:'God Admin voice message',kind:'admin-voice'},at:Date.now()});
+      await save();return send(res,200,{ok:true});
     }
     if(route==='/api/confession/state'&&req.method==='GET')return send(res,200,{admin,memberId:member?.id||null,room:confessionSafe(room,admin,member),members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
     if(route==='/api/confession/admin'&&req.method==='POST'){
