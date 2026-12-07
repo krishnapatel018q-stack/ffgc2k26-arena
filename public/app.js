@@ -43,6 +43,7 @@ function profileMarkup(p,detailed){
   const ps=p.privateStats||{};
   out+=`<section class="profile20-private"><h3>PRIVATE PERFORMANCE</h3><div class="profile20-stat-grid"><div><strong>${Number(ps.eventsJoined||0)}</strong><small>EVENTS JOINED</small></div><div><strong>${Number(ps.evaluatedTasks||0)}</strong><small>EVENT SUBMISSIONS EVALUATED</small></div><div><strong>${Number(ps.eventPoints||0).toLocaleString('en-IN')}</strong><small>EVENT EVALUATION POINTS</small></div></div><h4>Recent Evaluations</h4>${(ps.recentEvaluations||[]).length?ps.recentEvaluations.map(x=>`<div class="profile20-row"><span><strong>${esc(x.taskTitle)}</strong><small>${esc(x.eventTitle)}</small></span><b>${Number(x.score||0)} pts</b></div>`).join(''):'<p class="muted">No evaluated submissions recorded yet.</p>'}<h4>Points Adjustment History</h4>${(ps.pointsHistory||[]).length?ps.pointsHistory.map(x=>`<div class="profile20-row"><span><strong>${esc(x.reason)}</strong><small>${x.at?new Date(x.at).toLocaleString('en-IN'):''}</small></span><b class="${Number(x.delta)<0?'negative':'positive'}">${Number(x.delta)>0?'+':''}${Number(x.delta)} · ${Number(x.balance).toLocaleString('en-IN')} total</b></div>`).join(''):'<p class="muted">New points adjustments will appear here. Older adjustments were not historically logged in this system.</p>'}<div class="profile20-bio-status"><strong>Bio status:</strong> ${esc(requestLabel)}${request?.status==='pending'?`<p>${esc(request.text||'')}</p>`:''}${request?.status==='rejected'&&request.reason?`<p>Admin note: ${esc(request.reason)}</p>`:''}</div></section>`;
  }
+ out=out.replace('</article>','<div class="profile30-hero-actions"><button type="button" class="profile30-share" data-profile-share="'+esc(p.id||'')+'">↗ SHARE PROFILE CARD</button><span>MEMBERS ONLY · VERIFIED PROFILE</span></div></article>');window.__profile30ShareData=window.__profile30ShareData||{};if(p.id)window.__profile30ShareData[p.id]=p;
  return out;
 }
 
@@ -59,14 +60,12 @@ function profile30Extras(p){
  const chart=Array.isArray(p.performance)?p.performance:[];
  const max=Math.max(1,...chart.map(x=>Number(x.score)||0));
  const chartHtml=chart.map(x=>'<div class="profile30-chart-col"><span style="height:'+Math.max(4,Math.round((Number(x.score)||0)/max*100))+'%"></span><small>'+esc(x.month)+'</small></div>').join('');
- window.__profile30ShareData=window.__profile30ShareData||{};if(p.id)window.__profile30ShareData[p.id]=p;
- return '<div class="profile30-hero-actions"><button type="button" class="profile30-share" data-profile-share="'+esc(p.id||'')+'">↗ SHARE PROFILE CARD</button><span>MEMBERS ONLY · VERIFIED PROFILE</span></div>'+
- '<section class="profile30-section"><div class="profile30-section-head"><div><small>UNLOCK YOUR LEGACY</small><h3>Achievements & Milestones</h3></div><span>✦ 02</span></div><div class="profile30-milestone-grid">'+badges.map(x=>'<div class="profile30-milestone '+(x[3]?'is-unlocked':'is-locked')+'"><span>'+x[0]+'</span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small><em>'+(x[3]?'UNLOCKED':'LOCKED')+'</em></div>').join('')+'</div></section>'+
+ return '<section class="profile30-section"><div class="profile30-section-head"><div><small>UNLOCK YOUR LEGACY</small><h3>Achievements & Milestones</h3></div><span>✦ 02</span></div><div class="profile30-milestone-grid">'+badges.map(x=>'<div class="profile30-milestone '+(x[3]?'is-unlocked':'is-locked')+'"><span>'+x[0]+'</span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small><em>'+(x[3]?'UNLOCKED':'LOCKED')+'</em></div>').join('')+'</div></section>'+
  (chart.length?'<section class="profile30-section"><div class="profile30-section-head"><div><small>RECENT EVENT ACTIVITY</small><h3>Performance Trend</h3></div><span>✦ 03</span></div><div class="profile30-chart">'+chartHtml+'</div></section>':'');
 }
 function applyProfile30Entrance(root){
  if(!root)return;let mode='none';
- try{if(!localStorage.getItem('ffgc_profile30_seen')){mode='cinematic';localStorage.setItem('ffgc_profile30_seen','1');}else if(!sessionStorage.getItem('ffgc_profile30_session')){mode='smart';sessionStorage.setItem('ffgc_profile30_session','1');}}catch(_){mode='smart'}
+ try{if(!localStorage.getItem('ffgc_profile30_seen')){mode='cinematic';localStorage.setItem('ffgc_profile30_seen','1');sessionStorage.setItem('ffgc_profile30_session','1');}else if(!sessionStorage.getItem('ffgc_profile30_session')){mode='smart';sessionStorage.setItem('ffgc_profile30_session','1');}}catch(_){mode='smart'}
  if(mode!=='none'){root.classList.add(mode==='cinematic'?'profile30-enter-cinematic':'profile30-enter-smart');root.addEventListener('animationend',()=>root.classList.remove('profile30-enter-cinematic','profile30-enter-smart'),{once:true});}
 }
 async function shareProfile30(id){
