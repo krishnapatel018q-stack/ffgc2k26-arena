@@ -82,7 +82,6 @@ function renderAdmin() {
   }
 
   const room = state.room;
-  if (!room) stopConfessionAudio();
   const members = state.members || [];
   let html = '';
 
@@ -354,7 +353,6 @@ function renderMember() {
   const room = state.room;
 
   if (!room) {
-    stopConfessionAudio();
     publicBox.innerHTML =
       '<div class="cf-empty">The Confession Room is currently closed.</div>';
     privateBox.innerHTML = '';
