@@ -10,61 +10,6 @@ let state = null;
 let busy = false;
 let lastError = '';
 
-let currentAudio = null;
-let currentAudioUrl = '';
-
-function stopConfessionAudio() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.src = '';
-    currentAudio = null;
-  }
-  if (currentAudioUrl) {
-    URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = '';
-  }
-}
-
-async function playConfessionAudio(messageId, button) {
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = 'Generating…';
-  try {
-    const response = await fetch('/api/confession/tts', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      credentials: 'same-origin',
-      cache: 'no-store',
-      body: JSON.stringify({messageId})
-    });
-    if (!response.ok) {
-      let detail = {};
-      try { detail = await response.json(); } catch {}
-      throw Error(detail.error || 'Voice generation failed (' + response.status + ')');
-    }
-    const blob = await response.blob();
-    stopConfessionAudio();
-    currentAudioUrl = URL.createObjectURL(blob);
-    currentAudio = new Audio(currentAudioUrl);
-    currentAudio.onended = stopConfessionAudio;
-    currentAudio.onerror = stopConfessionAudio;
-    await currentAudio.play();
-    button.textContent = '▶ Playing';
-  } catch (error) {
-    say(error);
-    button.textContent = original;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function bindConfessionAudio(root) {
-  root.querySelectorAll('[data-cf-tts]').forEach(button => {
-    button.onclick = () => playConfessionAudio(button.dataset.cfTts, button);
-  });
-}
-
-
 async function api(path, body) {
   const r = await fetch('/api/confession/' + path, {
     method: body ? 'POST' : 'GET',
@@ -87,15 +32,14 @@ function say(e) {
 function chatMarkup(room) {
   return `<div class="cf-chat" id="cfChat">
     ${(room.messages || []).map(m => `
-      <article class="cf-msg ${m.name === 'FFGC' ? 'cf-official' : ''}">
+      <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official' : ''}">
         <b>${esc(m.name)}</b>
-        ${m.text ? `<p>${esc(m.text)}</p><button type="button" class="cf-tts" data-cf-tts="${esc(m.id)}">▶ Listen</button>` : ''}
-        ${m.media ? `<img loading="lazy"
-          src="/api/confession/media?id=${encodeURIComponent(m.id)}"
-          alt="Shared image">` : ''}
+        ${m.text ? `<p>${esc(m.text)}</p>` : ''}
+        ${m.media?.kind === 'admin-voice' && m.isAdmin ? `<div class="cf-voice-note"><span>♫ GOD ADMIN • VOICE MESSAGE</span><audio controls preload="none" src="/api/confession/media?id=${encodeURIComponent(m.id)}"></audio></div>` : ''}
+        ${m.media && m.media.kind !== 'admin-voice' ? `<img loading="lazy" src="/api/confession/media?id=${encodeURIComponent(m.id)}" alt="Shared image">` : ''}
         <small>${new Date(m.at).toLocaleTimeString()}</small>
       </article>
-    `).join('') || '<p class="muted">No messages yet. Start the conversation.</p>'}
+    `).join('') || '<div class="cf-chat-empty">No messages yet. Start the conversation.</div>'}
   </div>`;
 }
 
@@ -213,13 +157,16 @@ function renderAdmin() {
           `).join('')}
         </div>
 
-        <form id="cfAdminSend" class="cf-send">
-          <input name="text"
-            maxlength="1500"
-            placeholder="Send message as FFGC"
-            required>
-          <button type="submit">Send as FFGC</button>
-        </form>
+        <div class="cf-composer-wrap">
+          <div class="cf-composer-label"><span>GOD ADMIN MESSAGE</span><small>Choose how members receive it</small></div>
+          <form id="cfAdminSend" class="cf-send cf-admin-composer">
+            <textarea name="text" maxlength="1500" placeholder="Write your message here..." required></textarea>
+            <div class="cf-send-choices">
+              <button type="submit" name="sendMode" value="text" class="cf-send-text">↗ Send as Text</button>
+              <button type="submit" name="sendMode" value="voice" class="cf-send-voice">♫ Send as Voice</button>
+            </div>
+          </form>
+        </div>
 
         <form id="cfAdminMedia" class="cf-send">
           <input type="file"
@@ -230,6 +177,7 @@ function renderAdmin() {
         </form>
 
         <div class="cf-admin-chat">
+          <div class="cf-chat-heading cf-admin-chat-heading"><div><span class="cf-chat-eyebrow">LIVE PRIVATE CHANNEL</span><h3>Session Conversation</h3><p>Messages from invited participants appear here.</p></div><span class="cf-connection">● LIVE</span></div>
           ${chatMarkup(room)}
         </div>
 
@@ -297,17 +245,19 @@ function renderAdmin() {
       e.preventDefault();
 
       const message = af.elements.text.value.trim();
+      const mode = e.submitter?.value === 'voice' ? 'voice' : 'text';
       if (!message) return;
-
-      document.activeElement?.blur();
-
+      const buttons = [...af.querySelectorAll('button')];
+      buttons.forEach(button => button.disabled = true);
       try {
-        await api('admin-message', {text: message});
-        // Clear the sent text before the refresh renderer preserves the draft.
+        if (mode === 'voice') await api('tts', {text:message});
+        else await api('admin-message', {text:message});
         af.elements.text.value = '';
         await refresh();
       } catch (err) {
         say(err);
+      } finally {
+        buttons.forEach(button => button.disabled = false);
       }
     };
   }
@@ -389,7 +339,6 @@ function renderAdmin() {
     };
   });
 
-  bindConfessionAudio(box);
   const chat = box.querySelector('#cfChat');
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
@@ -448,23 +397,23 @@ function renderMember() {
     const me = room.participants.find(p => p.isMe);
 
     privateBox.innerHTML = `
-      <div class="cf-card">
-        <div class="cf-head">
-          <b>Private Live Conversation</b>
-          <span>${me?.muted ? 'Muted by FFGC' : 'Connected'}</span>
+      <div class="cf-card cf-member-chat-card">
+        <div class="cf-chat-heading">
+          <div><span class="cf-chat-eyebrow">SECURE PRIVATE CHANNEL</span><h3>Confession Conversation</h3><p>Messages are visible only to invited members and God Admin.</p></div>
+          <span class="cf-connection">${me?.muted ? 'MUTED' : '● CONNECTED'}</span>
         </div>
 
         ${chatMarkup(room)}
 
         ${me?.muted
           ? '<p class="cf-muted">You are muted. You can still read messages.</p>'
-          : `<form id="cfSend" class="cf-send">
-               <input name="text"
-                 maxlength="1500"
-                 placeholder="Write a message..."
-                 required>
-               <button type="submit">Send</button>
-             </form>`}
+          : `<div class="cf-composer-wrap cf-member-composer">
+            <div class="cf-composer-label"><span>YOUR MESSAGE</span><small>Private conversation</small></div>
+            <form id="cfSend" class="cf-send">
+              <textarea name="text" maxlength="1500" placeholder="Type your message..." required></textarea>
+              <button type="submit">Send Message ↗</button>
+            </form>
+          </div>`}
 
         ${!me?.muted && me?.mediaAllowed
           ? `<form id="cfMedia" class="cf-send">
@@ -550,7 +499,6 @@ function renderMember() {
     };
   }
 
-  bindConfessionAudio(privateBox);
   const chat = $('cfChat');
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
