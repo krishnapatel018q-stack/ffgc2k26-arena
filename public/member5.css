@@ -129,3 +129,9 @@ body.v5-body{--v5-bg:#070b19;--v5-card:#121b31;--v5-border:#344366;--v5-cyan:#6d
 .profile30-hero-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:0 18px 18px!important;flex-wrap:wrap!important}
 .profile30-hero-actions>span{font-size:8px!important;letter-spacing:1px!important;color:#9caec8!important}
 @media(max-width:520px){.arena-profile-card .profile20-identity{gap:12px!important;padding:0 15px!important}.arena-profile-card .profile20-avatar{width:82px!important;height:82px!important;flex-basis:82px!important}.arena-profile-card .profile20-stat-grid{margin:0 10px 13px!important}.arena-profile-section{padding:15px!important}.arena-achievement-grid{gap:7px!important}.arena-achievement{padding:11px 9px!important}.arena-section-head{align-items:flex-start!important;flex-direction:column!important}.arena-toggle{align-self:flex-start!important}}
+
+
+/* Banner visibility fix: render the approved upload as a real image element so legacy !important backgrounds cannot cover it. */
+.arena-profile-card .profile20-banner{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(115deg,#4a3b63,#1b2945 55%,#0a1020)!important}
+.arena-profile-card .profile20-banner-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 42%!important;z-index:0!important}
+.arena-profile-card .profile20-banner::after{content:""!important;position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(90deg,#080d1b88,#080d1b22 58%,#080d1b55)!important;pointer-events:none!important}
