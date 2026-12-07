@@ -10,6 +10,61 @@ let state = null;
 let busy = false;
 let lastError = '';
 
+let currentAudio = null;
+let currentAudioUrl = '';
+
+function stopConfessionAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.src = '';
+    currentAudio = null;
+  }
+  if (currentAudioUrl) {
+    URL.revokeObjectURL(currentAudioUrl);
+    currentAudioUrl = '';
+  }
+}
+
+async function playConfessionAudio(messageId, button) {
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Generating…';
+  try {
+    const response = await fetch('/api/confession/tts', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: JSON.stringify({messageId})
+    });
+    if (!response.ok) {
+      let detail = {};
+      try { detail = await response.json(); } catch {}
+      throw Error(detail.error || 'Voice generation failed (' + response.status + ')');
+    }
+    const blob = await response.blob();
+    stopConfessionAudio();
+    currentAudioUrl = URL.createObjectURL(blob);
+    currentAudio = new Audio(currentAudioUrl);
+    currentAudio.onended = stopConfessionAudio;
+    currentAudio.onerror = stopConfessionAudio;
+    await currentAudio.play();
+    button.textContent = '▶ Playing';
+  } catch (error) {
+    say(error);
+    button.textContent = original;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function bindConfessionAudio(root) {
+  root.querySelectorAll('[data-cf-tts]').forEach(button => {
+    button.onclick = () => playConfessionAudio(button.dataset.cfTts, button);
+  });
+}
+
+
 async function api(path, body) {
   const r = await fetch('/api/confession/' + path, {
     method: body ? 'POST' : 'GET',
@@ -34,7 +89,7 @@ function chatMarkup(room) {
     ${(room.messages || []).map(m => `
       <article class="cf-msg ${m.name === 'FFGC' ? 'cf-official' : ''}">
         <b>${esc(m.name)}</b>
-        ${m.text ? `<p>${esc(m.text)}</p>` : ''}
+        ${m.text ? `<p>${esc(m.text)}</p><button type="button" class="cf-tts" data-cf-tts="${esc(m.id)}">▶ Listen</button>` : ''}
         ${m.media ? `<img loading="lazy"
           src="/api/confession/media?id=${encodeURIComponent(m.id)}"
           alt="Shared image">` : ''}
@@ -83,6 +138,7 @@ function renderAdmin() {
   }
 
   const room = state.room;
+  if (!room) stopConfessionAudio();
   const members = state.members || [];
   let html = '';
 
@@ -333,6 +389,7 @@ function renderAdmin() {
     };
   });
 
+  bindConfessionAudio(box);
   const chat = box.querySelector('#cfChat');
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
@@ -347,6 +404,7 @@ function renderMember() {
   const room = state.room;
 
   if (!room) {
+    stopConfessionAudio();
     publicBox.innerHTML =
       '<div class="cf-empty">The Confession Room is currently closed.</div>';
     privateBox.innerHTML = '';
@@ -492,6 +550,7 @@ function renderMember() {
     };
   }
 
+  bindConfessionAudio(privateBox);
   const chat = $('cfChat');
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
