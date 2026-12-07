@@ -67,7 +67,7 @@ const SUPABASE_URL =
 
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
-const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'P1bg08DkjqiVEzOn76yG';
+const ELEVENLABS_VOICE_ID = 'onwK4e9ZLuTAKqWW03F9'; // Daniel — pre-made authoritative male voice
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error('Set SUPABASE_URL and SUPABASE_SECRET_KEY.');
