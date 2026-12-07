@@ -25,17 +25,13 @@
 #confessionRoom .cf-send textarea{width:100%;min-height:84px;max-height:180px;resize:vertical;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(172,161,199,.24);border-radius:12px;background:#111626;color:#fff;font:inherit;line-height:1.5;outline:none}
 #confessionRoom .cf-send textarea:focus{border-color:#b89b61;box-shadow:0 0 0 3px rgba(184,155,97,.12)}
 #confessionRoom .cf-send button{align-self:flex-end;padding:11px 17px;border-radius:11px}
-#confessionRoom .cf-admin-composer .cf-send-choices{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-#confessionRoom .cf-admin-composer .cf-send-choices button{align-self:auto}
 #confessionRoom .cf-admin-composer .cf-send-text{background:linear-gradient(120deg,#a77a38,#e3c77f)}
-#confessionRoom .cf-admin-composer .cf-send-voice{background:linear-gradient(120deg,#57418d,#9e7be2);border-color:#b29ae7;color:#fff}
-#confessionRoom .cf-voice-note{margin-top:9px;padding:10px;border:1px solid rgba(223,190,120,.25);border-radius:12px;background:rgba(8,10,18,.32)}
-#confessionRoom .cf-voice-note span{display:block;margin-bottom:7px;color:#efd18d;font-size:9px;font-weight:900;letter-spacing:.12em}
-#confessionRoom .cf-voice-note audio{display:block;width:min(100%,340px);height:38px}
 #confessionRoom .cf-admin-chat{margin-top:17px;padding:14px;border:1px solid rgba(210,177,109,.18);border-radius:18px;background:rgba(8,11,21,.42)}
 #confessionRoom .cf-admin-chat .cf-chat{height:360px;max-height:360px}
 #confessionRoom .cf-admin-chat-heading{border-bottom:0;padding-bottom:12px}
 #confessionRoom .cf-member-chat-card{padding:clamp(14px,3vw,22px)}
 #confessionRoom .cf-member-chat-card .cf-chat{height:min(55vh,500px)}
 #confessionRoom .cf-card input:not([type=checkbox]){font:inherit}
-@media(max-width:520px){#confessionRoom .cf-msg{max-width:92%}#confessionRoom .cf-chat{padding:13px 9px;min-height:240px}#confessionRoom .cf-composer-label{flex-direction:column;gap:3px}#confessionRoom .cf-admin-composer .cf-send-choices{display:grid;grid-template-columns:1fr 1fr}#confessionRoom .cf-admin-composer .cf-send-choices button{width:100%;padding:10px 7px;font-size:12px}#confessionRoom .cf-chat-heading{flex-direction:column}#confessionRoom .cf-connection{align-self:flex-start}}
+
+
+@media(max-width:520px){#confessionRoom .cf-msg{max-width:92%}#confessionRoom .cf-chat{padding:13px 9px;min-height:240px}#confessionRoom .cf-composer-label{flex-direction:column;gap:3px}#confessionRoom .cf-chat-heading{flex-direction:column}#confessionRoom .cf-connection{align-self:flex-start}}
