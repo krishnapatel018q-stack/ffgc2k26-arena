@@ -135,3 +135,14 @@ body.v5-body{--v5-bg:#070b19;--v5-card:#121b31;--v5-border:#344366;--v5-cyan:#6d
 .arena-profile-card .profile20-banner{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(115deg,#4a3b63,#1b2945 55%,#0a1020)!important}
 .arena-profile-card .profile20-banner-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 42%!important;z-index:0!important}
 .arena-profile-card .profile20-banner::after{content:""!important;position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(90deg,#080d1b88,#080d1b22 58%,#080d1b55)!important;pointer-events:none!important}
+
+
+/* Dedicated profile request launcher and three-choice request center */
+.arena-request-center[hidden],.arena-request-form[hidden],.arena-request-options[hidden]{display:none!important}
+.arena-request-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:14px 0!important}
+.arena-request-option{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:9px!important;text-align:left!important;padding:15px!important;min-width:0!important;border:1px solid #c9aa6c66!important;border-radius:14px!important;background:linear-gradient(145deg,#1b2940,#0b1424)!important;color:#edf3ff!important}
+.arena-request-option>strong{font-size:11px!important;letter-spacing:.7px!important}
+.arena-request-option>span{font-size:10px!important;color:#b8c7dc!important;line-height:1.45!important}
+.arena-request-option .arena-request-status{width:100%!important;padding:8px!important}
+.arena-request-forms{display:grid!important;gap:10px!important;margin-top:12px!important}
+@media(max-width:600px){.arena-request-options{grid-template-columns:1fr!important}.arena-request-option{width:100%!important}.profile30-hero-actions [data-request-toggle]{width:100%!important}}
