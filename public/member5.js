@@ -944,15 +944,25 @@
       const playerRank = $("v5PlayerRank");
       const homeHero = document.querySelector(".home4-hero");
       const memberPhoto = String(profile.photo || "").trim();
-      const safeMemberPhoto = /^(https?:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(memberPhoto)
-        && memberPhoto.length <= 300000;
+      const safeMemberPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(memberPhoto)
+        && memberPhoto.length <= 450000;
 
       if (homeHero) {
+        let photoLayer = homeHero.querySelector(".home4-member-backdrop");
         if (safeMemberPhoto) {
-          homeHero.style.setProperty("--home4-member-photo", 'url("' + memberPhoto.replace(/["\\\n\r]/g, "") + '")');
+          if (!photoLayer) {
+            photoLayer = document.createElement("img");
+            photoLayer.className = "home4-member-backdrop";
+            photoLayer.alt = "";
+            photoLayer.setAttribute("aria-hidden", "true");
+            photoLayer.decoding = "async";
+            homeHero.insertBefore(photoLayer, homeHero.firstChild);
+          }
+          if (photoLayer.getAttribute("src") !== memberPhoto) photoLayer.src = memberPhoto;
+          photoLayer.hidden = false;
           homeHero.classList.add("has-member-photo");
         } else {
-          homeHero.style.removeProperty("--home4-member-photo");
+          photoLayer?.remove();
           homeHero.classList.remove("has-member-photo");
         }
       }
@@ -1433,7 +1443,7 @@
             "THE ARENA<br><em>IS YOURS.</em>";
         }
         const homeHero = document.querySelector(".home4-hero");
-        homeHero?.style.removeProperty("--home4-member-photo");
+        homeHero?.querySelector(".home4-member-backdrop")?.remove();
         homeHero?.classList.remove("has-member-photo");
       }
     });
