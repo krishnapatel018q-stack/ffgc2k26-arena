@@ -942,31 +942,6 @@
       const playerAvatar = $("v5PlayerAvatar");
       const playerPoints = $("v5PlayerPoints");
       const playerRank = $("v5PlayerRank");
-      const homeHero = document.querySelector(".home4-hero");
-      const memberPhoto = String(profile.photo || "").trim();
-      const safeMemberPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(memberPhoto)
-        && memberPhoto.length <= 450000;
-
-      if (homeHero) {
-        let photoLayer = homeHero.querySelector(".home4-member-backdrop");
-        if (safeMemberPhoto) {
-          if (!photoLayer) {
-            photoLayer = document.createElement("img");
-            photoLayer.className = "home4-member-backdrop";
-            photoLayer.alt = "";
-            photoLayer.setAttribute("aria-hidden", "true");
-            photoLayer.decoding = "async";
-            homeHero.insertBefore(photoLayer, homeHero.firstChild);
-          }
-          if (photoLayer.getAttribute("src") !== memberPhoto) photoLayer.src = memberPhoto;
-          photoLayer.hidden = false;
-          homeHero.classList.add("has-member-photo");
-        } else {
-          photoLayer?.remove();
-          homeHero.classList.remove("has-member-photo");
-        }
-      }
-
       if (heroTitle) {
         heroTitle.innerHTML =
           "WELCOME BACK,<br><em>" +
@@ -1442,9 +1417,6 @@
           $("v5HeroTitle").innerHTML =
             "THE ARENA<br><em>IS YOURS.</em>";
         }
-        const homeHero = document.querySelector(".home4-hero");
-        homeHero?.querySelector(".home4-member-backdrop")?.remove();
-        homeHero?.classList.remove("has-member-photo");
       }
     });
 
