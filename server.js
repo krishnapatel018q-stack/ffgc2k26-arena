@@ -440,7 +440,7 @@ function chamberView(s,admin,member){
 const confessionStreams = new Set();
 function confessionBroadcast(){
   for(const client of confessionStreams){
-    try{client.write('event: update\\ndata: '+Date.now()+'\\n\\n');}
+    try{client.write('event: update\ndata: '+Date.now()+'\n\n');}
     catch{confessionStreams.delete(client);}
   }
 }
@@ -673,7 +673,7 @@ async function api(req, res, url) {
       const allowed=admin||!!(member&&room&&room.status==='active'&&room.invited.includes(member.id)&&room.verified?.[member.id]&&!room.removed.includes(member.id));
       if(!allowed)return bad(res,'Confession Room access denied',403);
       res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
-      res.write('event: ready\\ndata: connected\\n\\n');confessionStreams.add(res);
+      res.write('event: ready\ndata: connected\n\n');confessionStreams.add(res);
       res.on('close',()=>confessionStreams.delete(res));return;
     }
     if(route==='/api/confession/state'&&req.method==='GET')return send(res,200,{admin,memberId:member?.id||null,room:confessionSafe(room,admin,member),members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
