@@ -134,3 +134,30 @@ body.v5-body .v5-bottom .v5-nav-btn.active{background:linear-gradient(135deg,#80
 body.v5-body .v5-bottom .v5-nav-btn{color:#cbbd9c!important}
 body.v5-body .v5-bottom .v5-nav-btn span{color:inherit!important}
 body.v5-body .v5-nav-btn:hover{background:#302311!important;border-color:#b99a5844!important}
+
+
+/* Logged-in member portrait as the home welcome hero backdrop */
+body.v5-body .home4-hero.has-member-photo {
+  background-image:
+    linear-gradient(90deg, rgba(7,7,12,.94) 0%, rgba(7,7,12,.78) 48%, rgba(7,7,12,.48) 100%),
+    linear-gradient(0deg, rgba(7,7,12,.58), rgba(7,7,12,.18)),
+    var(--home4-member-photo) !important;
+  background-size: cover !important;
+  background-position: center 38% !important;
+  background-repeat: no-repeat !important;
+}
+body.v5-body .home4-hero.has-member-photo .home4-hero-copy,
+body.v5-body .home4-hero.has-member-photo .home4-crest,
+body.v5-body .home4-hero.has-member-photo .home4-hero-foot {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  body.v5-body .home4-hero.has-member-photo {
+    background-position: center center !important;
+    background-image:
+      linear-gradient(90deg, rgba(7,7,12,.91), rgba(7,7,12,.62)),
+      linear-gradient(0deg, rgba(7,7,12,.52), rgba(7,7,12,.18)),
+      var(--home4-member-photo) !important;
+  }
+}
