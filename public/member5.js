@@ -1143,20 +1143,21 @@
         <span>◉</span><div><b>UNLOCK YOUR ARENA IDENTITY</b><p>Log in using your private member ID to activate your personalized dashboard.</p></div>
         <button type="button" data-v5-route="profile">LOGIN →</button>
       </div>
-      <section class="home4-hero">
-        <div class="home4-watermark" aria-hidden="true"><span>FFGC</span></div>
-        <div class="home4-hero-grid" aria-hidden="true"></div>
+      <section class="home4-hero home4-royal-reference">
         <div class="home4-hero-copy">
           <small class="home4-eyebrow">✦ THE OBSIDIAN ROYAL ARENA</small>
-          <h1 id="v5HeroTitle">YOUR LEGACY.<br><em>YOUR ARENA.</em></h1>
+          <h1 id="v5HeroTitle">WELCOME BACK,<br><em>MEMBER.</em></h1>
           <p>Every point builds your legacy. Every challenge moves your rank.</p>
           <div class="home4-hero-actions">
             <button type="button" data-v5-route="ranks">ENTER RANKINGS <b>↗</b></button>
             <button type="button" data-v5-route="events">EXPLORE EVENTS <b>→</b></button>
           </div>
         </div>
-        <div class="home4-crest" aria-hidden="true"><div class="home4-crest-ring"><small>EST. 2019</small><strong>F</strong><b>FGC</b><i>2K26</i></div><span class="home4-orbit orbit-a"></span><span class="home4-orbit orbit-b"></span></div>
-        <div class="home4-hero-foot"><span>✦ OFFICIAL MEMBER NETWORK</span><span>● ARENA ONLINE</span></div>
+        <div class="home4-signature-divider" aria-hidden="true"></div>
+        <div class="home4-signature-brand" aria-label="FFGC, established 2019, Royal Arena">
+          <strong>FFGC</strong>
+          <span>EST. 2019 · ROYAL ARENA</span>
+        </div>
       </section>
       <div class="v5-feature-heading home4-feature-heading">
         <small>✦ DISCOVER THE ARENA / SELECT YOUR DESTINATION</small>
