@@ -1,34 +1,46 @@
-#godAdminCommandCenter{--ga-bg:#090d18;--ga-panel:rgba(17,23,40,.88);--ga-line:rgba(148,164,205,.16);--ga-text:#f2f4ff;--ga-muted:#9ba8c4;margin-top:24px;color:var(--ga-text)}
+/* GOD ADMIN 3.1 — OBSIDIAN BLACK / REGAL GOLD */
+#godAdminCommandCenter{--ga-line:rgba(211,174,91,.22);--ga-gold:#d8b56b;--ga-muted:#a49a83;color:#f6f0df;margin:24px 0 8px;position:relative;isolation:isolate}
 #godAdminCommandCenter *{box-sizing:border-box}
-#godAdminCommandCenter .ga3-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:26px 28px;margin-bottom:18px;border:1px solid var(--ga-line);border-radius:22px;background:radial-gradient(ellipse at 85% 0%,rgba(113,83,210,.28),transparent 42%),linear-gradient(120deg,rgba(19,29,53,.98),rgba(10,14,27,.98));}
-#godAdminCommandCenter .ga3-heading span{font-size:.68rem;letter-spacing:.2em;color:#b8a5ff;font-weight:800}
-#godAdminCommandCenter .ga3-heading h2{font-size:clamp(1.55rem,4vw,2.5rem);margin:8px 0 5px;letter-spacing:-.04em}
+#godAdminCommandCenter:before{content:"";position:absolute;z-index:-1;inset:-10px;border-radius:30px;pointer-events:none;background:radial-gradient(ellipse at 78% 0%,rgba(183,139,54,.12),transparent 38%)}
+#godAdminCommandCenter .ga3-heading{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,3.4vw,38px);margin-bottom:18px;border:1px solid rgba(216,181,107,.3);border-radius:23px;background:linear-gradient(112deg,#19170f,#0d0d0a 54%,#211a0d);box-shadow:0 20px 60px #0008,inset 0 1px #ffffff0b}
+#godAdminCommandCenter .ga3-heading:after{content:"✦";position:absolute;right:7%;top:-65px;font-size:220px;line-height:1;color:rgba(232,196,117,.055);pointer-events:none}
+#godAdminCommandCenter .ga3-heading span{font-size:.65rem;letter-spacing:.24em;color:var(--ga-gold);font-weight:900}
+#godAdminCommandCenter .ga3-heading h2{font-size:clamp(1.8rem,4.5vw,3rem);line-height:1.02;margin:10px 0 8px;letter-spacing:-.055em;color:#fff6df}
 #godAdminCommandCenter .ga3-heading p,#godAdminCommandCenter .ga3-page-title p{margin:0;color:var(--ga-muted);font-size:.88rem}
-#godAdminCommandCenter .ga3-status{white-space:nowrap;border:1px solid rgba(102,224,188,.25);border-radius:30px;padding:9px 13px;color:#9cebd5;font-size:.65rem;letter-spacing:.12em}
-#godAdminCommandCenter .ga3-status i{display:inline-block;width:7px;height:7px;background:#62e0bd;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #62e0bd}
-#godAdminCommandCenter .ga3-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px;align-items:start}
-#godAdminCommandCenter .ga3-sidebar{position:sticky;top:16px;padding:14px;border:1px solid var(--ga-line);border-radius:20px;background:linear-gradient(180deg,rgba(18,25,44,.98),rgba(9,14,27,.98));min-height:520px;display:flex;flex-direction:column;gap:7px}
-#godAdminCommandCenter .ga3-nav-label{padding:10px 12px 8px;color:#7785a5;font-size:.62rem;letter-spacing:.18em;font-weight:800}
-#godAdminCommandCenter .ga3-nav{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#aeb9d3;font-weight:700;cursor:pointer;transition:.2s}
-#godAdminCommandCenter .ga3-nav b{width:23px;height:23px;display:grid;place-items:center;color:#b9a4ff;font-size:1rem}
-#godAdminCommandCenter .ga3-nav:hover{background:rgba(120,104,197,.12);color:white}
-#godAdminCommandCenter .ga3-nav.active{color:#fff;border-color:rgba(166,143,255,.32);background:linear-gradient(100deg,rgba(116,88,204,.27),rgba(64,91,154,.12));box-shadow:inset 3px 0 #b9a2ff}
-#godAdminCommandCenter .ga3-sidebar-foot{margin-top:auto;padding:18px 12px 8px;border-top:1px solid var(--ga-line);display:grid;gap:5px;font-weight:900;letter-spacing:.14em}
-#godAdminCommandCenter .ga3-sidebar-foot small{font-size:.58rem;color:#7f8ca8;font-weight:600}
-#godAdminCommandCenter .ga3-main{min-width:0;border:1px solid var(--ga-line);border-radius:20px;padding:20px;background:rgba(9,14,27,.68);min-height:520px}
-#godAdminCommandCenter .ga3-page{display:none}
-#godAdminCommandCenter .ga3-page.active{display:block;animation:ga3-in .25s ease both}
-#godAdminCommandCenter .ga3-page-title{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 18px;border-bottom:1px solid var(--ga-line);margin-bottom:18px}
-#godAdminCommandCenter .ga3-page-title small{font-size:.62rem;letter-spacing:.18em;color:#a998ed;font-weight:800}
-#godAdminCommandCenter .ga3-page-title h3{font-size:1.35rem;margin:6px 0}
-#godAdminCommandCenter .ga3-content{display:grid;gap:15px;min-width:0}
-#godAdminCommandCenter .ga3-content>.adminCard,#godAdminCommandCenter .ga3-content>.adminList,#godAdminCommandCenter .ga3-content>h3.adminSub{min-width:0}
-#godAdminCommandCenter .ga3-content>.adminCard{border:1px solid rgba(143,159,199,.17);border-radius:16px;background:linear-gradient(145deg,rgba(22,30,51,.94),rgba(12,18,33,.96));padding:18px}
-#godAdminCommandCenter .ga3-content>.adminSub{margin:10px 0 0;color:#d9dfff;font-size:.95rem}
+#godAdminCommandCenter .ga3-status{position:relative;z-index:1;white-space:nowrap;border:1px solid #d8b56b55;border-radius:30px;padding:10px 14px;background:#d8b56b0c;color:#e7d4a7;font-size:.62rem;font-weight:900;letter-spacing:.14em}
+#godAdminCommandCenter .ga3-status i{display:inline-block;width:7px;height:7px;background:#d8b56b;border-radius:50%;margin-right:8px;box-shadow:0 0 13px #d8b56b}
+#godAdminCommandCenter .ga3-layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:stretch}
+#godAdminCommandCenter .ga3-sidebar{position:sticky;top:14px;align-self:start;min-height:610px;padding:15px 12px;border:1px solid var(--ga-line);border-radius:20px;background:linear-gradient(180deg,#17160f,#0c0c09 80%);display:flex;flex-direction:column;gap:6px;box-shadow:0 16px 45px #0006}
+#godAdminCommandCenter .ga3-nav-label{padding:12px 13px 9px;color:#857958;font-size:.6rem;letter-spacing:.2em;font-weight:900}
+#godAdminCommandCenter .ga3-nav{width:100%;min-height:46px;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#b9b09b;font-size:.83rem;font-weight:750;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s}
+#godAdminCommandCenter .ga3-nav b{width:25px;height:25px;display:grid;place-items:center;border:1px solid #d8b56b30;border-radius:8px;color:var(--ga-gold);font-size:.95rem}
+#godAdminCommandCenter .ga3-nav:hover{background:#d8b56b0d;color:#fff3d3;border-color:#d8b56b22;transform:translateX(2px)}
+#godAdminCommandCenter .ga3-nav.active{color:#fff5d9;border-color:#d8b56b66;background:linear-gradient(100deg,#b88b3633,#b88b360b);box-shadow:inset 3px 0 var(--ga-gold),0 5px 20px #0004}
+#godAdminCommandCenter .ga3-sidebar-foot{margin-top:auto;padding:18px 13px 8px;border-top:1px solid var(--ga-line);display:grid;gap:5px;font-size:.9rem;font-weight:950;letter-spacing:.16em;color:#e6d2a1}
+#godAdminCommandCenter .ga3-sidebar-foot small{font-size:.57rem;color:#857958;font-weight:700;letter-spacing:.18em}
+#godAdminCommandCenter .ga3-main{min-width:0;min-height:610px;padding:clamp(13px,2vw,22px);border:1px solid var(--ga-line);border-radius:20px;background:linear-gradient(145deg,#11110df7,#080807fa);box-shadow:0 16px 50px #0006}
+#godAdminCommandCenter .ga3-page{display:none;min-width:0}
+#godAdminCommandCenter .ga3-page.active{display:block;animation:ga3-enter .3s ease both}
+#godAdminCommandCenter .ga3-page-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 3px 18px;border-bottom:1px solid var(--ga-line);margin-bottom:18px}
+#godAdminCommandCenter .ga3-page-title small{font-size:.61rem;letter-spacing:.2em;color:var(--ga-gold);font-weight:900}
+#godAdminCommandCenter .ga3-page-title h3{font-size:clamp(1.25rem,2.5vw,1.65rem);margin:7px 0 5px;color:#f7edcf;letter-spacing:-.025em}
+#godAdminCommandCenter .ga3-content{display:grid;gap:14px;min-width:0}
+#godAdminCommandCenter .ga3-content>.adminCard,#godAdminCommandCenter .ga3-content>.adminList{min-width:0}
+#godAdminCommandCenter .ga3-content>.adminCard{padding:clamp(15px,2.3vw,22px);border:1px solid #d8b56b2b;border-radius:16px;background:linear-gradient(145deg,#1c1a12f5,#0f0f0bfa);box-shadow:inset 0 1px #ffffff08,0 12px 34px #0004}
+#godAdminCommandCenter .ga3-content>.adminCard h3,#godAdminCommandCenter .ga3-content>.adminCard h4{color:#f0dfb5}
+#godAdminCommandCenter .ga3-content>.adminSub{display:flex;align-items:center;gap:10px;margin:12px 0 0;color:#e8d4a7;font-size:.95rem}
+#godAdminCommandCenter .ga3-content>.adminSub:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#d8b56b55,transparent)}
 #godAdminCommandCenter .ga3-content>.adminGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#godAdminCommandCenter .ga3-content .adminList{display:grid;gap:9px}
+#godAdminCommandCenter .ga3-content .adminRow{border:1px solid #d8b56b26;border-radius:12px;background:linear-gradient(100deg,#1c1a12,#11110d);padding:13px 14px}
+#godAdminCommandCenter .ga3-content .adminRow:hover{border-color:#d8b56b66;background:#211e14}
+#godAdminCommandCenter .ga3-content input,#godAdminCommandCenter .ga3-content textarea,#godAdminCommandCenter .ga3-content select{max-width:100%;border-color:#b99a5a55!important;background:#0b0b08!important;color:#f6f0df!important}
+#godAdminCommandCenter .ga3-content input:focus,#godAdminCommandCenter .ga3-content textarea:focus,#godAdminCommandCenter .ga3-content select:focus{border-color:var(--ga-gold)!important;box-shadow:0 0 0 3px #d8b56b18!important}
+#godAdminCommandCenter .ga3-content button.primary,#godAdminCommandCenter .ga3-content button:not(.ghost):not(.danger){background:linear-gradient(110deg,#b48a3e,#e1c47f);border:1px solid #f0d99c;color:#171208;font-weight:900;box-shadow:0 7px 20px #b48a3e20}
+#godAdminCommandCenter .ga3-content button.ghost{background:#ffffff06;border:1px solid #d8b56b44;color:#e9d9b3}
+#godAdminCommandCenter .ga3-content button.danger{background:#5a211c;border:1px solid #a94c3f;color:#ffe1d8}
 #godAdminCommandCenter .ga3-mobile-nav{display:none}
-#godAdminCommandCenter .ga3-content .adminList{display:grid;gap:10px}
-#godAdminCommandCenter .ga3-content input,#godAdminCommandCenter .ga3-content textarea,#godAdminCommandCenter .ga3-content select{max-width:100%}
-@keyframes ga3-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:850px){#godAdminCommandCenter .ga3-layout{grid-template-columns:1fr}#godAdminCommandCenter .ga3-sidebar{display:none}#godAdminCommandCenter .ga3-main{padding:14px}#godAdminCommandCenter .ga3-mobile-nav{display:flex;gap:7px;overflow-x:auto;padding:0 0 14px;margin-bottom:14px;scrollbar-width:thin}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav{width:auto;white-space:nowrap;padding:10px 13px;border:1px solid var(--ga-line);font-size:.76rem}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav b{display:none}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav.active{box-shadow:inset 0 -2px #b9a2ff}#godAdminCommandCenter .ga3-sidebar-foot{display:none}}
-@media(max-width:560px){#godAdminCommandCenter .ga3-heading{padding:20px 17px;align-items:flex-start;flex-direction:column}#godAdminCommandCenter .ga3-main{padding:10px;border-radius:15px}#godAdminCommandCenter .ga3-content>.adminCard{padding:13px}#godAdminCommandCenter .ga3-content>.adminGrid{grid-template-columns:1fr}}
+@keyframes ga3-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){#godAdminCommandCenter .ga3-layout{grid-template-columns:1fr}#godAdminCommandCenter .ga3-sidebar{display:none}#godAdminCommandCenter .ga3-main{min-height:0}#godAdminCommandCenter .ga3-mobile-nav{display:flex;gap:7px;overflow-x:auto;padding:0 0 13px;margin-bottom:13px;scrollbar-width:thin}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav{width:auto;min-height:38px;white-space:nowrap;padding:9px 12px;border:1px solid var(--ga-line);font-size:.73rem}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav b{display:none}#godAdminCommandCenter .ga3-mobile-nav .ga3-nav.active{box-shadow:inset 0 -2px var(--ga-gold)}}
+@media(max-width:560px){#godAdminCommandCenter .ga3-heading{padding:21px 17px;align-items:flex-start;flex-direction:column;border-radius:17px}#godAdminCommandCenter .ga3-heading:after{right:-5%;top:-22px;font-size:150px}#godAdminCommandCenter .ga3-main{padding:10px;border-radius:15px}#godAdminCommandCenter .ga3-content>.adminCard{padding:13px}#godAdminCommandCenter .ga3-content>.adminGrid{grid-template-columns:1fr}#godAdminCommandCenter .ga3-page-title{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){#godAdminCommandCenter .ga3-page.active{animation:none}#godAdminCommandCenter .ga3-nav{transition:none}}
