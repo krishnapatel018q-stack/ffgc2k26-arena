@@ -9,6 +9,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
 let state = null;
 let busy = false;
 let lastError = '';
+let replyTarget = null;
+let liveSource = null;
+let typingTimer = null;
 
 async function api(path, body) {
   const r = await fetch('/api/confession/' + path, {
@@ -30,16 +33,37 @@ function say(e) {
 }
 
 function chatMarkup(room) {
-  return `<div class="cf-chat" id="cfChat">
-    ${(room.messages || []).map(m => `
-      <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official' : ''}">
+  const pinned=(room.messages||[]).find(m=>m.pinned);
+  return `<div class="cf-chat-tools">
+    <input class="cf-chat-search" type="search" placeholder="Search this conversation…" aria-label="Search messages">
+    <span>${(room.messages||[]).length} messages</span>
+  </div>
+  ${pinned?`<div class="cf-pinned"><span>PINNED MESSAGE</span><b>${esc(pinned.text||'Image shared')}</b></div>`:''}
+  <div class="cf-chat" id="cfChat">
+    ${(room.messages || []).map(m => {
+      const reply=(room.messages||[]).find(x=>x.id===m.replyTo);
+      const reactions=Object.values(m.reactions||{}).reduce((a,e)=>(a[e]=(a[e]||0)+1,a),{});
+      return `
+      <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official' : ''}" data-message-id="${esc(m.id)}">
         <b>${esc(m.name)}</b>
+        ${reply?`<div class="cf-reply-preview"><strong>${esc(reply.name)}</strong><span>${esc(reply.text||'Image shared')}</span></div>`:''}
         ${m.text ? `<p>${esc(m.text)}</p>` : ''}
-        ${m.media && m.media.kind !== 'admin-voice' ? `<img loading="lazy" src="/api/confession/media?id=${encodeURIComponent(m.id)}" alt="Shared image">` : ''}
-        <small>${new Date(m.at).toLocaleTimeString()}</small>
-      </article>
-    `).join('') || '<div class="cf-chat-empty">No messages yet. Start the conversation.</div>'}
-  </div>`;
+        ${m.media ? `<img loading="lazy" src="/api/confession/media?id=${encodeURIComponent(m.id)}" alt="Shared image">` : ''}
+        <small>${new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}${m.edited?' · edited':''}${m.pinned?' · pinned':''}</small>
+        <div class="cf-message-actions">
+          <button type="button" data-msg-action="reply" data-id="${esc(m.id)}">↩ Reply</button>
+          <button type="button" data-msg-action="react" data-emoji="👍" data-id="${esc(m.id)}">👍</button>
+          <button type="button" data-msg-action="react" data-emoji="❤️" data-id="${esc(m.id)}">❤️</button>
+          <button type="button" data-msg-action="react" data-emoji="😂" data-id="${esc(m.id)}">😂</button>
+          ${m.isMe&&!m.media?`<button type="button" data-msg-action="edit" data-id="${esc(m.id)}">Edit</button>`:''}
+          ${(m.isMe||state?.admin)?`<button type="button" data-msg-action="delete" data-id="${esc(m.id)}">Delete</button>`:''}
+          ${state?.admin?`<button type="button" data-msg-action="${m.pinned?'unpin':'pin'}" data-id="${esc(m.id)}">${m.pinned?'Unpin':'Pin'}</button>`:''}
+        </div>
+        ${Object.keys(reactions).length?`<div class="cf-reactions">${Object.entries(reactions).map(([e,n])=>`<span>${e} ${n}</span>`).join('')}</div>`:''}
+      </article>`;
+    }).join('') || '<div class="cf-chat-empty">No messages yet. Start the conversation.</div>'}
+  </div>
+  ${room.typing?.length?`<div class="cf-typing">${esc(room.typing.join(', '))} typing…</div>`:''}`;
 }
 
 /* ADMIN PANEL */
@@ -158,7 +182,7 @@ function renderAdmin() {
         <div class="cf-composer-wrap">
           <div class="cf-composer-label"><span>GOD ADMIN MESSAGE</span><small>Choose how members receive it</small></div>
           <form id="cfAdminSend" class="cf-send cf-admin-composer">
-            <textarea name="text" maxlength="1500" placeholder="Write your message here..." required></textarea>
+            <div class="cf-replying" id="cfReplying" hidden></div><textarea name="text" maxlength="1500" placeholder="Write your message here..." required></textarea>
             <button type="submit" class="cf-send-text">↗ Send Message</button>
           </form>
         </div>
@@ -245,7 +269,8 @@ function renderAdmin() {
       if (button) button.disabled = true;
       document.activeElement?.blur();
       try {
-        await api('admin-message', {text:message});
+        await api('admin-message', {text:message,replyTo:replyTarget?.id||''});
+        replyTarget=null;
         af.elements.text.value = '';
         await refresh();
       } catch (err) {
@@ -403,7 +428,7 @@ function renderMember() {
           : `<div class="cf-composer-wrap cf-member-composer">
             <div class="cf-composer-label"><span>YOUR MESSAGE</span><small>Private conversation</small></div>
             <form id="cfSend" class="cf-send">
-              <textarea name="text" maxlength="1500" placeholder="Type your message..." required></textarea>
+              <div class="cf-replying" id="cfReplying" hidden></div><textarea name="text" maxlength="1500" placeholder="Type your message..." required></textarea>
               <button type="submit">Send Message ↗</button>
             </form>
           </div>`}
@@ -450,7 +475,8 @@ function renderMember() {
       document.activeElement?.blur();
 
       try {
-        await api('message', {text:message});
+        await api('message', {text:message,replyTo:replyTarget?.id||''});
+        replyTarget=null;
         await refresh();
       } catch (err) {
         say(err);
@@ -496,10 +522,31 @@ function renderMember() {
   if (chat) chat.scrollTop = chat.scrollHeight;
 }
 
+function bindMessageActions(root) {
+  root.querySelectorAll('.cf-chat-search').forEach(input=>{
+    input.oninput=()=>{const q=input.value.toLowerCase();root.querySelectorAll('.cf-msg').forEach(m=>m.hidden=!m.textContent.toLowerCase().includes(q));};
+  });
+  root.querySelectorAll('[data-msg-action]').forEach(btn=>btn.onclick=async()=>{
+    const action=btn.dataset.msgAction,id=btn.dataset.id;
+    if(action==='reply'){
+      const msg=state?.room?.messages?.find(x=>x.id===id);replyTarget=msg?{id:msg.id,name:msg.name,text:msg.text||'Image shared'}:null;
+      const area=root.querySelector('textarea[name="text"]');const banner=root.querySelector('#cfReplying');
+      if(banner&&replyTarget){banner.hidden=false;banner.textContent='Replying to '+replyTarget.name+': '+replyTarget.text;}
+      area?.focus();return;
+    }
+    const payload={action,id};if(action==='react')payload.emoji=btn.dataset.emoji;
+    if(action==='edit'){const current=state?.room?.messages?.find(x=>x.id===id);const value=prompt('Edit your message',current?.text||'');if(value===null)return;payload.text=value;}
+    if(action==='delete'&&!confirm('Delete this message?'))return;
+    try{await api('message-action',payload);await refresh();}catch(e){say(e);}
+  });
+}
+
 /* REFRESH */
 function render() {
   renderMember();
   renderAdmin();
+  bindMessageActions(document.getElementById('confessionRoom')||document);
+  bindMessageActions(document.getElementById('confessionAdmin')||document);
 }
 
 async function refresh() {
@@ -521,7 +568,22 @@ async function refresh() {
   }
 }
 
-refresh();
-setInterval(refresh, 2500);
+function connectLive(){
+  if(liveSource)return;
+  try{
+    liveSource=new EventSource('/api/confession/events');
+    liveSource.addEventListener('update',()=>refresh());
+    liveSource.onerror=()=>{liveSource?.close();liveSource=null;};
+  }catch{liveSource=null;}
+}
+refresh();connectLive();
+setInterval(()=>{if(!liveSource)connectLive();else refresh();},15000);
+document.addEventListener('input',e=>{
+  if(e.target.matches('#cfSend textarea')){
+    clearTimeout(typingTimer);
+    api('typing',{typing:true}).catch(()=>{});
+    typingTimer=setTimeout(()=>api('typing',{typing:false}).catch(()=>{}),1800);
+  }
+});
 
 })();

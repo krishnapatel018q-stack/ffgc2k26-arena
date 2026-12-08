@@ -35,3 +35,39 @@
 
 
 @media(max-width:520px){#confessionRoom .cf-msg{max-width:92%}#confessionRoom .cf-chat{padding:13px 9px;min-height:240px}#confessionRoom .cf-composer-label{flex-direction:column;gap:3px}#confessionRoom .cf-chat-heading{flex-direction:column}#confessionRoom .cf-connection{align-self:flex-start}}
+
+
+/* CONFESSION ROOM 2.0 — hybrid familiar chat + spacious royal styling */
+#confessionRoom .cf-card{border-radius:24px;background:linear-gradient(145deg,#17120d,#0b0907);border-color:#b38b4d55;box-shadow:0 24px 70px #0008,inset 0 1px #f7dfb51a}
+#confessionRoom .cf-chat{height:min(62vh,620px);max-height:620px;min-height:320px;padding:22px 18px;gap:17px;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#251d13,#090807 72%);border-color:#c29b5a33}
+#confessionRoom .cf-msg{max-width:min(78%,580px);padding:14px 16px;border-radius:18px 18px 18px 6px;background:linear-gradient(145deg,#292118,#1a150f);border-color:#c9a76b2b;box-shadow:0 8px 22px #0005;animation:cfMessageIn .22s ease-out}
+#confessionRoom .cf-msg.cf-mine{border-radius:18px 18px 6px 18px;background:linear-gradient(145deg,#44351e,#2b2114);border-color:#d5b36a66}
+#confessionRoom .cf-msg.cf-official{max-width:min(86%,640px);background:linear-gradient(145deg,#4b3820,#2a1e12);border-color:#d9b66d99}
+#confessionRoom .cf-msg>b{font-size:12px;color:#e3c47e}
+#confessionRoom .cf-msg.cf-mine>b{color:#f2d99d}
+#confessionRoom .cf-msg p{font-size:14px;line-height:1.7}
+#confessionRoom .cf-message-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;opacity:.82}
+#confessionRoom .cf-message-actions button{padding:5px 8px;border-radius:9px;background:#100d09;border:1px solid #b99a5838;color:#d8c69d;font-size:10px}
+#confessionRoom .cf-message-actions button:active{transform:scale(.96)}
+#confessionRoom .cf-reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#confessionRoom .cf-reactions span{padding:4px 8px;border-radius:20px;background:#0e0b08;border:1px solid #c5a05c55;font-size:11px}
+#confessionRoom .cf-reply-preview{display:grid;gap:3px;padding:8px 10px;margin:5px 0 9px;border-left:3px solid #d6b46c;background:#09080688;border-radius:0 8px 8px 0}
+#confessionRoom .cf-reply-preview strong{font-size:10px;color:#e4c57e}
+#confessionRoom .cf-reply-preview span{font-size:11px;color:#c7bda8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#confessionRoom .cf-chat-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;color:#a99877;font-size:10px}
+#confessionRoom .cf-chat-search{min-width:0;width:min(100%,330px);padding:9px 12px;border-radius:12px;border:1px solid #b99a5844;background:#0d0b08;color:#f5ead2}
+#confessionRoom .cf-pinned{display:grid;gap:4px;margin:0 0 10px;padding:10px 13px;border:1px solid #c5a05c66;border-radius:13px;background:#281e10}
+#confessionRoom .cf-pinned span{font-size:9px;letter-spacing:.16em;color:#e2bf71;font-weight:900}
+#confessionRoom .cf-pinned b{font-size:12px;color:#f1e2c2;overflow-wrap:anywhere}
+#confessionRoom .cf-typing{padding:8px 12px;color:#d9bb7c;font-size:11px}
+#confessionRoom .cf-replying{padding:8px 10px;margin-bottom:8px;border-left:3px solid #d7b66f;background:#2a2114;color:#e8d3a5;border-radius:0 9px 9px 0;font-size:11px}
+#confessionRoom .cf-chat-empty{padding:40px 18px}
+@keyframes cfMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){
+ #confessionRoom .cf-chat{height:58vh;min-height:290px;padding:16px 10px;gap:14px}
+ #confessionRoom .cf-msg{max-width:91%;padding:12px}
+ #confessionRoom .cf-message-actions{opacity:1}
+ #confessionRoom .cf-chat-tools{align-items:stretch;flex-direction:column}
+ #confessionRoom .cf-chat-search{width:100%;box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){#confessionRoom .cf-msg{animation:none}}

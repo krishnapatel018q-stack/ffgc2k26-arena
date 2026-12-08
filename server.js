@@ -436,6 +436,14 @@ function chamberView(s,admin,member){
   return base;
 }
 
+// Confession Room 2.0 live event stream. Only authenticated room viewers may subscribe.
+const confessionStreams = new Set();
+function confessionBroadcast(){
+  for(const client of confessionStreams){
+    try{client.write('event: update\\ndata: '+Date.now()+'\\n\\n');}
+    catch{confessionStreams.delete(client);}
+  }
+}
 // CONFESSION ROOM — isolated from Decision Chamber; only God Admin controls sessions.
 function confessionStore(){db.confessionRoom ||= {active:null};return db.confessionRoom;}
 function confessionSafe(s,admin,member){
@@ -443,7 +451,7 @@ function confessionSafe(s,admin,member){
   const invited=s.invited.includes(member?.id);
   const canRead=admin||(invited&&s.verified?.[member.id]);
   const participants=s.invited.map(id=>({id:admin?id:undefined,isMe:!!member&&id===member.id,removed:s.removed.includes(id),name:db.members.find(m=>m.id===id)?.name||'Member',muted:!!s.muted[id],mediaAllowed:!!s.mediaAllowed[id],verified:!!s.verified[id]}));
-  const out={id:s.id,status:s.status,participants,createdAt:s.createdAt,canEnter:!!(invited&&!s.removed.includes(member?.id)),verified:!!(invited&&s.verified?.[member?.id]),removed:!!member&&s.removed.includes(member.id),messages:canRead?s.messages.map(m=>({id:m.id,name:m.name,text:m.text||'',isAdmin:!m.memberId,isMe:!!member&&m.memberId===member.id,media:m.media?{type:m.media.type,name:m.media.name,kind:m.media.kind||'image'}:null,at:m.at})):[]};
+  const out={id:s.id,status:s.status,participants,createdAt:s.createdAt,canEnter:!!(invited&&!s.removed.includes(member?.id)),verified:!!(invited&&s.verified?.[member?.id]),removed:!!member&&s.removed.includes(member.id),messages:canRead?s.messages.map(m=>({id:m.id,name:m.name,text:m.text||'',isAdmin:!m.memberId,isMe:!!member&&m.memberId===member.id,media:m.media?{type:m.media.type,name:m.media.name,kind:'image'}:null,replyTo:m.replyTo||'',edited:!!m.editedAt,reactions:m.reactions||{},pinned:s.pinnedMessageId===m.id,at:m.at})):[],pinnedMessageId:s.pinnedMessageId||null,typing:canRead?Object.entries(s.typing||{}).filter(([id,at])=>id!==member?.id&&at&&Date.now()-at<5000).map(([id])=>db.members.find(m=>m.id===id)?.name||'Member'):[]};
   if(admin)out.admin={invited:s.invited,muted:s.muted,mediaAllowed:s.mediaAllowed,removed:s.removed};
   return out;
 }
@@ -456,7 +464,7 @@ async function confessionDeleteMedia(s){
 }
 async function confessionEnsureBucket(){
   const bucket='ffgc2k26-confession',h={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-  const config={public:false,file_size_limit:8*1024*1024,allowed_mime_types:['image/jpeg','image/png','image/webp','image/gif','audio/mpeg']};
+  const config={public:false,file_size_limit:8*1024*1024,allowed_mime_types:['image/jpeg','image/png','image/webp','image/gif']};
   const r=await fetch(SUPABASE_URL+'/storage/v1/bucket',{method:'POST',headers:h,body:JSON.stringify({id:bucket,name:bucket,...config})});
   if(r.ok)return;
   const detail=await r.text().catch(()=> '');
@@ -661,6 +669,13 @@ async function api(req, res, url) {
   // CONFESSION ROOM — private multi-member live chat. God Admin identity is always FFGC.
   if(route.startsWith('/api/confession/')){
     const store=confessionStore(),room=store.active,member=memberSession(req);
+    if(route==='/api/confession/events'&&req.method==='GET'){
+      const allowed=admin||!!(member&&room&&room.status==='active'&&room.invited.includes(member.id)&&room.verified?.[member.id]&&!room.removed.includes(member.id));
+      if(!allowed)return bad(res,'Confession Room access denied',403);
+      res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
+      res.write('event: ready\\ndata: connected\\n\\n');confessionStreams.add(res);
+      res.on('close',()=>confessionStreams.delete(res));return;
+    }
     if(route==='/api/confession/state'&&req.method==='GET')return send(res,200,{admin,memberId:member?.id||null,room:confessionSafe(room,admin,member),members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
     if(route==='/api/confession/admin'&&req.method==='POST'){
       if(!admin)return bad(res,'God Admin required',403);
@@ -668,8 +683,8 @@ async function api(req, res, url) {
         if(room&&room.status==='active')return bad(res,'Close the current Confession Room first');
         const ids=Array.isArray(b.memberIds)?[...new Set(b.memberIds)]:[];
         if(!ids.length||ids.length>30||ids.some(id=>!db.members.some(m=>m.id===id)))return bad(res,'Select between 1 and 30 valid members');
-        store.active={id:crypto.randomUUID(),status:'active',invited:ids,verified:{},muted:Object.fromEntries(ids.map(id=>[id,false])),mediaAllowed:Object.fromEntries(ids.map(id=>[id,false])),removed:[],messages:[],createdAt:Date.now()};
-        log('Confession Room opened',ids.map(chamberName).join(', '));await save();return send(res,200,{ok:true});
+        store.active={id:crypto.randomUUID(),status:'active',invited:ids,verified:{},muted:Object.fromEntries(ids.map(id=>[id,false])),mediaAllowed:Object.fromEntries(ids.map(id=>[id,false])),removed:[],messages:[],createdAt:Date.now(),pinnedMessageId:null,typing:{},lastSeen:{}};
+        log('Confession Room opened',ids.map(chamberName).join(', '));await save();confessionBroadcast();return send(res,200,{ok:true});
       }
       if(!room||room.status!=='active')return bad(res,'No active Confession Room');
       if(b.action==='mute'||b.action==='media'){
@@ -679,9 +694,9 @@ async function api(req, res, url) {
         const ids=Array.isArray(b.memberIds)?b.memberIds:[b.memberId];
         for(const id of ids)if(room.invited.includes(id)&&!room.removed.includes(id)){room.removed.push(id);delete room.verified[id];}
       }else if(b.action==='close'){
-        await confessionDeleteMedia(room);room.messages=[];room.status='closed';room.closedAt=Date.now();store.active=null;log('Confession Room closed','Session and chat/media cleanup requested');await save();return send(res,200,{ok:true});
+        await confessionDeleteMedia(room);room.messages=[];room.status='closed';room.closedAt=Date.now();store.active=null;log('Confession Room closed','Session and chat/media cleanup requested');await save();for(const client of confessionStreams){try{client.end();}catch{}}confessionStreams.clear();return send(res,200,{ok:true});
       }else return bad(res,'Unknown Confession Room action');
-      await save();return send(res,200,{ok:true});
+      await save();confessionBroadcast();return send(res,200,{ok:true});
     }
     if(route==='/api/confession/enter'&&req.method==='POST'){
       if(!member)return bad(res,'Member login required',401);
@@ -689,14 +704,14 @@ async function api(req, res, url) {
       if(!required(b.privateId,100))return bad(res,'Enter your Private ID');
       const verified=db.members.find(m=>m.id===member.id&&m.codeHash&&secureEq(m.codeHash,hash(String(b.privateId).trim().toUpperCase())));
       if(!verified)return bad(res,'Private ID does not match your logged-in account',403);
-      room.verified[member.id]=true;await save();return send(res,200,{ok:true});
+      room.verified[member.id]=true;room.lastSeen ||= {};room.lastSeen[member.id]=Date.now();await save();confessionBroadcast();return send(res,200,{ok:true});
     }
     if(route==='/api/confession/message'&&req.method==='POST'){
       if(!member||!room||room.status!=='active'||!room.invited.includes(member.id)||room.removed.includes(member.id)||!room.verified[member.id])return bad(res,'Confession Room access denied',403);
       if(room.muted[member.id])return bad(res,'You are muted by FFGC');
       if(!required(b.text,1500))return bad(res,'Enter a message');
       if(room.messages.length>=500)return bad(res,'Session message limit reached');
-      room.messages.push({id:crypto.randomUUID(),memberId:member.id,name:member.name,text:b.text.trim(),at:Date.now()});await save();return send(res,200,{ok:true});
+      room.messages.push({id:crypto.randomUUID(),memberId:member.id,name:member.name,text:b.text.trim(),replyTo:typeof b.replyTo==='string'?b.replyTo:'',at:Date.now()});await save();confessionBroadcast();return send(res,200,{ok:true});
     }
     if(route==='/api/confession/media'&&req.method==='GET'){
       const msg=room?.messages.find(x=>x.id===url.searchParams.get('id')&&x.media?.path);
@@ -705,7 +720,7 @@ async function api(req, res, url) {
       if(!file.ok)return bad(res,'Media unavailable',404);
       const bytes=Buffer.from(await file.arrayBuffer());
       const range=req.headers.range;
-      const headers={'Content-Type':msg.media.type||'audio/mpeg','Accept-Ranges':'bytes','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+      if(!/^image\/(jpeg|png|webp|gif)$/.test(msg.media.type||''))return bad(res,'Unsupported media type',415);const headers={'Content-Type':msg.media.type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
       if(range){
         const match=/^bytes=(\\d*)-(\\d*)$/.exec(range);
         if(!match)return res.writeHead(416,{'Content-Range':'bytes */'+bytes.length}).end();
@@ -729,11 +744,40 @@ async function api(req, res, url) {
       await confessionEnsureBucket();const ext=match[1].split('/')[1].replace('jpeg','jpg'),objectPath=room.id+'/'+crypto.randomUUID()+'.'+ext;
       const up=await fetch(SUPABASE_URL+'/storage/v1/object/ffgc2k26-confession/'+objectPath,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':match[1],'x-upsert':'false'},body:bytes});
       if(!up.ok)throw Error('Image upload failed: '+(await up.text()).slice(0,160));
-      room.messages.push({id:crypto.randomUUID(),memberId:admin?null:member.id,name:admin?'FFGC':member.name,text:'',media:{path:objectPath,type:match[1],name:String(b.name||'Image').slice(0,100)},at:Date.now()});await save();return send(res,200,{ok:true});
+      room.messages.push({id:crypto.randomUUID(),memberId:admin?null:member.id,name:admin?'God Admin':member.name,text:'',media:{path:objectPath,type:match[1],name:String(b.name||'Image').slice(0,100)},at:Date.now()});await save();confessionBroadcast();return send(res,200,{ok:true});
+    }
+    if(route==='/api/confession/message-action'&&req.method==='POST'){
+      const allowed=admin||!!(member&&room&&room.status==='active'&&room.invited.includes(member.id)&&room.verified?.[member.id]&&!room.removed.includes(member.id));
+      if(!allowed)return bad(res,'Confession Room access denied',403);
+      const msg=room?.messages.find(x=>x.id===b.id);if(!msg)return bad(res,'Message not found',404);
+      const actor=admin?'god-admin':member.id;
+      if(b.action==='edit'){
+        if(admin||msg.memberId!==member.id)return bad(res,'You can only edit your own message',403);
+        if(!required(b.text,1500)||msg.media)return bad(res,'This message cannot be edited');
+        msg.text=b.text.trim();msg.editedAt=Date.now();
+      }else if(b.action==='delete'){
+        if(!admin&&msg.memberId!==member.id)return bad(res,'You can only delete your own message',403);
+        if(msg.media?.path)await confessionDeleteMedia({messages:[msg]});
+        room.messages=room.messages.filter(x=>x.id!==msg.id);
+        if(room.pinnedMessageId===msg.id)room.pinnedMessageId=null;
+      }else if(b.action==='pin'||b.action==='unpin'){
+        if(!admin)return bad(res,'God Admin required',403);
+        room.pinnedMessageId=b.action==='pin'?msg.id:null;
+      }else if(b.action==='react'){
+        const emoji=['👍','❤️','😂','😮','👏','🔥'].includes(b.emoji)?b.emoji:'👍';
+        msg.reactions ||= {};
+        if(msg.reactions[actor]===emoji)delete msg.reactions[actor];else msg.reactions[actor]=emoji;
+      }else return bad(res,'Unknown message action');
+      await save();confessionBroadcast();return send(res,200,{ok:true});
+    }
+    if(route==='/api/confession/typing'&&req.method==='POST'){
+      if(!member||!room||room.status!=='active'||!room.invited.includes(member.id)||room.removed.includes(member.id)||!room.verified?.[member.id])return bad(res,'Confession Room access denied',403);
+      room.typing ||= {};room.typing[member.id]=b.typing===true?Date.now():0;
+      room.lastSeen ||= {};room.lastSeen[member.id]=Date.now();confessionBroadcast();return send(res,200,{ok:true});
     }
     if(route==='/api/confession/admin-message'&&req.method==='POST'){
       if(!admin)return bad(res,'God Admin required',403);if(!room||room.status!=='active'||!required(b.text,1500))return bad(res,'No active room or empty message');
-      room.messages.push({id:crypto.randomUUID(),memberId:null,name:'FFGC',text:b.text.trim(),at:Date.now()});await save();return send(res,200,{ok:true});
+      room.messages.push({id:crypto.randomUUID(),memberId:null,name:'God Admin',text:b.text.trim(),replyTo:typeof b.replyTo==='string'?b.replyTo:'',at:Date.now()});await save();confessionBroadcast();return send(res,200,{ok:true});
     }
     return bad(res,'Not found',404);
   }
