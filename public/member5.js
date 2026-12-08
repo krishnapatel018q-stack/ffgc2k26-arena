@@ -942,6 +942,20 @@
       const playerAvatar = $("v5PlayerAvatar");
       const playerPoints = $("v5PlayerPoints");
       const playerRank = $("v5PlayerRank");
+      const homeHero = document.querySelector(".home4-hero");
+      const memberPhoto = String(profile.photo || "").trim();
+      const safeMemberPhoto = /^(https?:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(memberPhoto)
+        && memberPhoto.length <= 300000;
+
+      if (homeHero) {
+        if (safeMemberPhoto) {
+          homeHero.style.setProperty("--home4-member-photo", 'url("' + memberPhoto.replace(/["\\\n\r]/g, "") + '")');
+          homeHero.classList.add("has-member-photo");
+        } else {
+          homeHero.style.removeProperty("--home4-member-photo");
+          homeHero.classList.remove("has-member-photo");
+        }
+      }
 
       if (heroTitle) {
         heroTitle.innerHTML =
@@ -1418,6 +1432,9 @@
           $("v5HeroTitle").innerHTML =
             "THE ARENA<br><em>IS YOURS.</em>";
         }
+        const homeHero = document.querySelector(".home4-hero");
+        homeHero?.style.removeProperty("--home4-member-photo");
+        homeHero?.classList.remove("has-member-photo");
       }
     });
 
