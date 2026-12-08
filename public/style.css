@@ -69,3 +69,35 @@
 .ranking20-table tbody tr:nth-child(1):hover td{background:linear-gradient(100deg,#392449 0%,#2b1b3b 58%,#1b1523 100%)!important}
 .ranking20-table tbody tr:nth-child(2):hover td,
 .ranking20-table tbody tr:nth-child(3):hover td{background:linear-gradient(100deg,#443821 0%,#382f1e 58%,#211d17 100%)!important}
+
+
+/* HALL OF SPOTLIGHT — THEME COLLECTION 2.0 */
+.spotlightCard{position:relative;isolation:isolate;overflow:hidden;min-height:245px;border-width:1px;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;background-size:cover}
+.spotlightCard:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.75;background:radial-gradient(circle at 92% 8%,var(--spot-glow, #ffffff22),transparent 34%),linear-gradient(130deg,transparent 35%,#0005)}
+.spotlightCard:after{content:"✦";position:absolute;z-index:0;right:17px;bottom:-38px;font-size:150px;line-height:1;color:var(--spot-mark,#ffffff0b);pointer-events:none;transform:rotate(-12deg);text-shadow:0 0 35px var(--spot-glow,#ffffff22)}
+.spotlightCard>*{position:relative;z-index:1}
+.spotlightCard:hover{transform:translateY(-5px);box-shadow:0 18px 42px #0008}
+.spotlightCard>small{display:inline-flex;align-items:center;gap:7px;font-size:9px;letter-spacing:2px;font-weight:900;padding:7px 10px;border:1px solid var(--spot-border,#ffffff35);border-radius:30px;background:#05070a45;color:var(--spot-text,#fff)}
+.spotlightCard h3{font-size:clamp(22px,4vw,29px);letter-spacing:-.5px;text-shadow:0 3px 18px #0009}
+.spotlightCard>strong{display:block;color:var(--spot-text,#fff);font-size:14px;line-height:1.45}
+.spotlightCard .spotlightDescription{position:relative;z-index:1;color:#fff;line-height:1.65}
+.spotlightCard.gold{--spot-glow:#ffd76b88;--spot-mark:#ffe8a01c;--spot-border:#f3d27a99;--spot-text:#ffe5a0;background:radial-gradient(ellipse at 85% 0%,#dba83b66,transparent 45%),linear-gradient(145deg,#614512,#21180f 78%)}
+.spotlightCard.purple{--spot-glow:#c18aff88;--spot-mark:#d9aaff20;--spot-border:#bd91f4aa;--spot-text:#e5c7ff;background:radial-gradient(ellipse at 85% 0%,#a76bdb66,transparent 48%),linear-gradient(145deg,#42215f,#171024 78%)}
+.spotlightCard.red{--spot-glow:#ff789288;--spot-mark:#ff9bac20;--spot-border:#ff8199aa;--spot-text:#ffc0cb;background:radial-gradient(ellipse at 85% 0%,#d9345e66,transparent 48%),linear-gradient(145deg,#641a32,#1c0c18 78%)}
+.spotlightCard.blue{--spot-glow:#65caff88;--spot-mark:#83d5ff20;--spot-border:#76cfffaa;--spot-text:#bceaff;background:radial-gradient(ellipse at 85% 0%,#287fc266,transparent 48%),linear-gradient(145deg,#123f63,#091522 78%)}
+.spotlightCard.obsidian{--spot-glow:#b6c4d888;--spot-mark:#c6d4e21a;--spot-border:#9caec4aa;--spot-text:#e1e9f4;background:radial-gradient(ellipse at 85% 0%,#71849d66,transparent 48%),linear-gradient(145deg,#293545,#090d14 78%)}
+.spotlightCard.royal{--spot-glow:#e4c16b88;--spot-mark:#f0d58a20;--spot-border:#d6b86aaa;--spot-text:#f5dda0;background:radial-gradient(ellipse at 85% 0%,#a9803d77,transparent 48%),linear-gradient(145deg,#382b17,#11131c 78%)}
+.spotlightCard.amethyst{--spot-glow:#df8cff88;--spot-mark:#edb5ff20;--spot-border:#d68bffaa;--spot-text:#f1caff;background:radial-gradient(ellipse at 85% 0%,#a34bc466,transparent 48%),linear-gradient(145deg,#51245f,#160d20 78%)}
+.spotlightCard.crimson{--spot-glow:#ff5e5e88;--spot-mark:#ff77771c;--spot-border:#ff6565aa;--spot-text:#ffb0a8;background:radial-gradient(ellipse at 85% 0%,#c51f2c77,transparent 48%),linear-gradient(145deg,#5d101d,#17090e 78%)}
+.spotlightCard.sapphire{--spot-glow:#579dff99;--spot-mark:#6fb0ff20;--spot-border:#69aaffaa;--spot-text:#b8d7ff;background:radial-gradient(ellipse at 85% 0%,#2358c977,transparent 48%),linear-gradient(145deg,#172e66,#080e20 78%)}
+.spotlightCard.emerald{--spot-glow:#5dffb288;--spot-mark:#75ffc21c;--spot-border:#64d9a4aa;--spot-text:#b9ffdc;background:radial-gradient(ellipse at 85% 0%,#16845d77,transparent 48%),linear-gradient(145deg,#104b3c,#071711 78%)}
+.spotlightCard.rose{--spot-glow:#ff9ec788;--spot-mark:#ffb5d11c;--spot-border:#f6a0c5aa;--spot-text:#ffd0e2;background:radial-gradient(ellipse at 85% 0%,#b94e7d77,transparent 48%),linear-gradient(145deg,#5a2946,#1b101b 78%)}
+.spotlightCard.ice{--spot-glow:#b3f5ff99;--spot-mark:#d5fbff20;--spot-border:#a7eaf3aa;--spot-text:#d5fbff;background:radial-gradient(ellipse at 85% 0%,#5ab9d277,transparent 48%),linear-gradient(145deg,#235568,#0b1924 78%)}
+.spotlightCard.neon{--spot-glow:#b5ff4388;--spot-mark:#d5ff6b20;--spot-border:#b7ef56aa;--spot-text:#e4ff9c;background:radial-gradient(ellipse at 85% 0%,#72bd2f77,transparent 48%),linear-gradient(145deg,#304d19,#10170a 78%)}
+.spotlightCard.bronze{--spot-glow:#e6a36e88;--spot-mark:#ffbf8b1c;--spot-border:#d79b6eaa;--spot-text:#f4c49b;background:radial-gradient(ellipse at 85% 0%,#a65c3277,transparent 48%),linear-gradient(145deg,#58351f,#1c120c 78%)}
+.spotlightCard.aurora{--spot-glow:#80ffe088;--spot-mark:#a0ffe01c;--spot-border:#84e9d2aa;--spot-text:#c4fff0;background:radial-gradient(ellipse at 15% 0%,#28a9a777,transparent 42%),radial-gradient(ellipse at 90% 10%,#8b57cf77,transparent 45%),linear-gradient(145deg,#123b46,#17102a 78%)}
+.spotlightCard.celestial{--spot-glow:#c7baff99;--spot-mark:#e0d7ff20;--spot-border:#c5b8ffaa;--spot-text:#e5ddff;background:radial-gradient(ellipse at 85% 0%,#8c79d677,transparent 48%),linear-gradient(145deg,#292b59,#101020 78%)}
+.spotlightCard.inferno{--spot-glow:#ff9a4d99;--spot-mark:#ffbd7020;--spot-border:#ff9c5eaa;--spot-text:#ffd0a0;background:radial-gradient(ellipse at 85% 0%,#ec572777,transparent 48%),linear-gradient(145deg,#672b13,#1d0c08 78%)}
+.spotlightCard.pearl{--spot-glow:#ffffffaa;--spot-mark:#ffffff25;--spot-border:#f4e9d6cc;--spot-text:#fff5e8;background:radial-gradient(ellipse at 85% 0%,#e8d9c777,transparent 48%),linear-gradient(145deg,#665b55,#211d22 78%)}
+@media(max-width:700px){.spotlightCard{flex-basis:min(310px,84vw);min-height:225px;padding:20px}.spotlightCard:after{font-size:120px}}
+@media(prefers-reduced-motion:reduce){.spotlightCard{transition:none}.spotlightCard:hover{transform:none}}
