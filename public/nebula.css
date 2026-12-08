@@ -135,3 +135,98 @@ body.v5-body .v5-bottom .v5-nav-btn{color:#cbbd9c!important}
 body.v5-body .v5-bottom .v5-nav-btn span{color:inherit!important}
 body.v5-body .v5-nav-btn:hover{background:#302311!important;border-color:#b99a5844!important}
 
+
+
+/* FFGC Royal Signature watermark — hero-only visual enhancement */
+body.v5-body .home4-hero {
+  background:
+    radial-gradient(ellipse at 82% 44%, rgba(174,132,53,.13), transparent 34%),
+    radial-gradient(ellipse at 16% 100%, rgba(113,74,137,.12), transparent 38%),
+    linear-gradient(125deg,#100b15 0%,#0b0910 55%,#15101a 100%) !important;
+  border-color: rgba(207,171,100,.62) !important;
+}
+body.v5-body .home4-hero .home4-watermark {
+  position:absolute;
+  z-index:0;
+  right:2.5%;
+  top:19%;
+  width:48%;
+  min-height:62%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  user-select:none;
+  overflow:hidden;
+  color:#d8b875;
+}
+body.v5-body .home4-hero .home4-watermark span {
+  position:relative;
+  z-index:1;
+  font-family:Georgia, "Times New Roman", serif;
+  font-size:clamp(4.2rem,15vw,11rem);
+  line-height:.85;
+  font-weight:700;
+  letter-spacing:-.09em;
+  white-space:nowrap;
+  opacity:.075;
+  -webkit-text-stroke:1px rgba(224,190,121,.28);
+  text-shadow:0 0 38px rgba(207,166,91,.12);
+}
+body.v5-body .home4-hero .home4-watermark::before {
+  content:"";
+  position:absolute;
+  width:min(82%,310px);
+  aspect-ratio:1;
+  border:1px solid rgba(211,177,111,.19);
+  border-radius:50%;
+  box-shadow:0 0 0 9px rgba(211,177,111,.025),0 0 0 22px rgba(211,177,111,.018),inset 0 0 45px rgba(211,177,111,.035);
+}
+body.v5-body .home4-hero .home4-watermark::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(112deg,transparent 35%,rgba(230,198,135,.11) 48%,transparent 61%);
+  transform:translateX(-120%);
+  animation:home4RoyalSweep 9s ease-in-out infinite;
+}
+body.v5-body .home4-hero .home4-watermark i {
+  position:relative;
+  z-index:1;
+  margin-top:14px;
+  font-style:normal;
+  font-size:9px;
+  letter-spacing:3px;
+  color:rgba(224,193,133,.32);
+}
+body.v5-body .home4-hero .home4-hero-copy,
+body.v5-body .home4-hero .home4-crest,
+body.v5-body .home4-hero .home4-hero-foot {
+  position:relative;
+  z-index:2;
+}
+body.v5-body .home4-hero .home4-crest { opacity:.94; }
+@keyframes home4RoyalSweep {
+  0%,58% { transform:translateX(-120%); opacity:0; }
+  66% { opacity:1; }
+  88%,100% { transform:translateX(120%); opacity:0; }
+}
+@media(max-width:600px) {
+  body.v5-body .home4-hero .home4-watermark {
+    right:-3%;
+    top:21%;
+    width:55%;
+    min-height:56%;
+  }
+  body.v5-body .home4-hero .home4-watermark span {
+    font-size:clamp(3.7rem,17vw,7rem);
+  }
+  body.v5-body .home4-hero .home4-watermark i {
+    font-size:7px;
+    letter-spacing:1.8px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.v5-body .home4-hero .home4-watermark::after { animation:none; }
+}
