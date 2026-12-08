@@ -1252,7 +1252,8 @@
       const stats = $("stats");
 
       if (stats) {
-        home.querySelector(".v5-hero").after(stats);
+        const homeHero = home.querySelector(".home4-hero");
+        if (homeHero) homeHero.after(stats);
       }
 
       originalHero.classList.add("v5-original-hero");
