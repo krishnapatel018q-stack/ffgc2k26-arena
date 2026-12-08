@@ -1,7 +1,7 @@
 (()=> {
   const dashboard=document.getElementById('dashboard');
-  if(!dashboard || dashboard.dataset.commandCenter==='3') return;
-  dashboard.dataset.commandCenter='3';
+  if(!dashboard || dashboard.dataset.commandCenter==='3.1') return;
+  dashboard.dataset.commandCenter='3.1';
   const shell=document.createElement('div');
   shell.id='godAdminCommandCenter';
   shell.innerHTML=`
@@ -49,7 +49,7 @@
   const headings=[...dashboard.querySelectorAll(':scope > h3.adminSub')];
   headings.forEach(h=>{
     let label=h.textContent.toLowerCase(),key='arena';
-    if(label.includes('member profile')) key='requests';
+    if(label.includes('member profile')) key='members';
     else if(label.includes('team control')||label.includes('members &')) key='members';
     else if(label.includes('task controls')) key='eventverse';
     else if(label.includes('announcement')||label.includes('support')||label.includes('activity')) key='activity';
