@@ -1830,6 +1830,7 @@ const allowedFiles = new Set([
   // Royale Arena 6
   'member5.js',
   'member5.css',
+  'home3.css',
   'royale6.css',
   'obsidian.css',
 
