@@ -513,7 +513,7 @@
       .v5-page-heading {
         padding: 35px;
         margin-bottom: 25px;
-        background: linear-gradient(120deg, #252b52, #131c33);
+        background: radial-gradient(ellipse at 85% 0%, #b18a3622, transparent 42%), linear-gradient(135deg, #211a10, #100d09 68%, #090806) !important;
         border: 1px solid #a3926a;
         border-radius: 25px;
       }
@@ -524,7 +524,7 @@
       }
 
       .v5-page-heading small {
-        color: #8cf8eb;
+        color: #e7ca86 !important;
         letter-spacing: 2px;
       }
 
