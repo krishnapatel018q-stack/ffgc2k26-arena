@@ -1,5 +1,5 @@
 /* Arena 4 visual enhancement; existing functional layouts remain intact. */
-:root{--arena-accent:#aa82ff;--arena-cyan:#54d9ff}
+:root{--arena-accent:#aa82ff;--arena-cyan:#e7c26c}
 html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 75% 0%,#221143 0%,transparent 45%),radial-gradient(ellipse at 0% 40%,#09213c 0%,transparent 48%),#080912;background-attachment:fixed}
 .hero{position:relative;isolation:isolate}.hero:before{content:"";position:absolute;inset:-1rem;z-index:-1;background:radial-gradient(circle at 70% 35%,#7845ed33,transparent 55%);pointer-events:none;animation:arenaGlow 8s ease-in-out infinite alternate}
 .panel{border:1px solid #9c72ff28;box-shadow:0 18px 48px #0005;transition:border-color .25s,transform .25s}.panel:hover{border-color:#9c72ff55}
