@@ -175,3 +175,38 @@ $('#supportInbox').onclick=e=>{let b=e.target.closest('[data-support-id]');if(b)
 $('#supportInboxRefresh').onclick=()=>run(loadSupportInbox);
 $('#supportAdminForm').onsubmit=e=>{e.preventDefault();run(async()=>{if(!supportSelectedMember)throw Error('Choose a member');await call('/api/support/send',{memberId:supportSelectedMember,text:e.target.elements.text.value});e.target.reset();await loadSupportInbox();toast('Support reply sent')})};
 setInterval(()=>{if(!$('#supportMember').classList.contains('hidden'))loadSupportMember();if(adminData&&!$('#dashboard').classList.contains('hidden'))loadSupportInbox()},12000);
+
+
+// Dedicated Add Record handler: capture the click before other dashboard handlers.
+document.addEventListener('click', async function(event) {
+  const button = event.target.closest('button[data-legacy="record-add"]');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  button.disabled = true;
+  const oldText = button.textContent;
+  button.textContent = 'Saving...';
+  try {
+    const memberId = document.querySelector('#profileMember')?.value;
+    const title = document.querySelector('#recordTitle')?.value?.trim();
+    const kind = document.querySelector('#recordKind')?.value;
+    const description = document.querySelector('#recordDesc')?.value || '';
+    const atDate = document.querySelector('#recordDate')?.value || '';
+    const isPublic = !!document.querySelector('#recordPublic')?.checked;
+    if (!memberId) throw new Error('Select a member first.');
+    if (!title) throw new Error('Enter the achievement / record title.');
+    if (!['achievements','records'].includes(kind)) throw new Error('Choose a valid record type.');
+    const result = await call('/api/profile/admin', {
+      action: 'add-record', memberId, kind, title, description, atDate, public: isPublic
+    });
+    await loadAdmin();
+    await refresh();
+    toast('Record saved successfully.');
+  } catch (error) {
+    toast('Record not saved: ' + (error?.message || 'Unknown error'));
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+}, true);
