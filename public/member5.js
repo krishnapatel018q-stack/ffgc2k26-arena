@@ -47,7 +47,7 @@
     style.textContent = `
       body.v5-body {
         background: #060917 !important;
-        color: #f4f6ff;
+        color: #fdfbf6;
       }
 
       .v5-shell {
@@ -59,7 +59,7 @@
       .v5-sidebar {
         background:
           linear-gradient(180deg, #141c39, #080d1d) !important;
-        border-right: 1px solid #7064b755;
+        border-right: 1px solid #b29c6955;
         padding: 28px 16px;
         position: sticky;
         top: 0;
@@ -83,14 +83,14 @@
         display: block;
         margin-top: 8px;
         font-size: 10px;
-        color: #9badd3;
+        color: #d0c19e;
         letter-spacing: 2px;
       }
 
       .v5-side-label {
         font-size: 10px;
         letter-spacing: 2px;
-        color: #9badd3;
+        color: #d0c19e;
         margin: 30px 8px 14px;
       }
 
@@ -107,7 +107,7 @@
         width: 100%;
         padding: 16px;
         background: transparent;
-        color: #bac8e4;
+        color: #e1d6bd;
         border: 1px solid transparent;
         border-radius: 14px;
         text-align: left;
@@ -132,10 +132,10 @@
       }
 
       .v5-nav-btn.active {
-        background: linear-gradient(110deg, #7555d7, #293b70);
+        background: linear-gradient(110deg, #cfad5d, #293b70);
         color: white;
-        border-color: #a58aff;
-        box-shadow: 0 8px 30px #7758dd44;
+        border-color: #efd59a;
+        box-shadow: 0 8px 30px #d5b26044;
       }
 
       .v5-work {
@@ -199,7 +199,7 @@
         padding: 45px;
         overflow: hidden;
         border-radius: 30px;
-        border: 1px solid #9380df;
+        border: 1px solid #d9c086;
         background:
           radial-gradient(circle at 80% 40%, #8855d999, transparent 43%),
           linear-gradient(120deg, #1d2850, #11162d 70%, #271a43);
@@ -213,7 +213,7 @@
         height: 360px;
         right: -90px;
         top: 25px;
-        border: 2px dashed #c9b9ff66;
+        border: 2px dashed #f5e6c366;
         border-radius: 50%;
         animation: royaleRotate 30s linear infinite;
       }
@@ -227,8 +227,8 @@
       .v5-kicker {
         display: inline-block;
         padding: 10px 14px;
-        background: #6953b344;
-        border: 1px solid #a18ee477;
+        background: #ad945944;
+        border: 1px solid #dfc89377;
         border-radius: 30px;
         color: #a4fff0;
         font-size: 10px;
@@ -254,7 +254,7 @@
       }
 
       .v5-hero p {
-        color: #c1cbe4;
+        color: #e2d9c3;
         font-size: 14px;
         letter-spacing: 1px;
       }
@@ -270,7 +270,7 @@
         padding: 15px 20px;
         border-radius: 12px;
         border: 1px solid #7ef6e9;
-        background: linear-gradient(90deg, #70f6e9, #a69cff);
+        background: linear-gradient(90deg, #70f6e9, #f1dcaa);
         color: #10152d;
         font-weight: 900;
         cursor: pointer;
@@ -331,7 +331,7 @@
         padding: 24px;
         margin: 25px 0;
         background: linear-gradient(110deg, #302652, #182944);
-        border: 1px solid #9b86eb;
+        border: 1px solid #e5ca8c;
         border-radius: 22px;
       }
 
@@ -371,7 +371,7 @@
 
       .v5-player-info span {
         font-size: 11px;
-        color: #a9b8d4;
+        color: #d1c6ac;
       }
 
       .v5-player-stat strong {
@@ -399,7 +399,7 @@
         margin: 25px 0;
         padding: 24px;
         background: #17243f;
-        border: 1px solid #506d96;
+        border: 1px solid #927f54;
         border-radius: 20px;
       }
 
@@ -421,7 +421,7 @@
       }
 
       .v5-login-note p {
-        color: #a9b8d5;
+        color: #d2c7ac;
         font-size: 12px;
       }
 
@@ -454,7 +454,7 @@
         align-items: flex-start;
         justify-content: space-between;
         padding: 23px;
-        border: 1px solid #6579a5;
+        border: 1px solid #a29168;
         border-radius: 20px;
         background:
           radial-gradient(circle at 100% 0%, #7c61bf55, transparent 55%),
@@ -514,7 +514,7 @@
         padding: 35px;
         margin-bottom: 25px;
         background: linear-gradient(120deg, #252b52, #131c33);
-        border: 1px solid #6867a6;
+        border: 1px solid #a3926a;
         border-radius: 25px;
       }
 
@@ -535,7 +535,7 @@
       }
 
       .v5-page-heading p {
-        color: #a8b9d5;
+        color: #d2c6ab;
       }
 
       .v5-route-hidden {
@@ -670,7 +670,7 @@
       }
 
       .v5-welcome-box p {
-        color: #aebbd7;
+        color: #d5cab0;
         font-size: 12px;
         letter-spacing: 1px;
       }
@@ -813,7 +813,7 @@
           justify-content: space-around;
           padding: 9px 5px max(9px, env(safe-area-inset-bottom));
           background: #0d1429f5;
-          border-top: 1px solid #8170c266;
+          border-top: 1px solid #bda77566;
           backdrop-filter: blur(18px);
         }
 
@@ -825,7 +825,7 @@
           padding: 7px 12px;
           border: 0;
           background: transparent;
-          color: #bac5df;
+          color: #ddd3bc;
           font-size: 11px;
           cursor: pointer;
         }
@@ -868,21 +868,21 @@
     style.id="arenaWelcomeV2Style";
     style.textContent=`
       .v5-welcome{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;padding:18px!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 0%,#263c67 0%,#0b1020 42%,#050711 100%)!important;backdrop-filter:blur(12px)!important}
-      .v5-welcome:before{content:"";position:absolute;width:min(90vw,620px);aspect-ratio:1;border:1px solid #c7a86b44;border-radius:50%;box-shadow:0 0 0 34px #c7a86b0a,0 0 0 88px #c7a86b08,0 0 90px #79dbe522;animation:arenaWelcomeOrbit 18s linear infinite}
-      .v5-welcome:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#b9d9ff0c 50%,transparent 65%);transform:translateX(-100%);animation:arenaWelcomeSweep 3.8s ease-in-out infinite}
-      .v5-welcome-box{position:relative;z-index:1;width:min(100%,560px)!important;padding:clamp(26px,6vw,54px)!important;text-align:left!important;border:1px solid #d4b97988!important;border-radius:26px!important;background:linear-gradient(145deg,#151f35f5,#0a1020f5)!important;box-shadow:0 30px 100px #000b,0 0 55px #5a8ab533!important;overflow:hidden!important;animation:arenaWelcomeIn .85s cubic-bezier(.16,.8,.2,1) both}
-      .v5-welcome-box:before{content:"FFGC / MEMBER ACCESS";display:block;color:#b9c9e5;font-size:9px;letter-spacing:3px;margin-bottom:25px}
-      .v5-welcome-box .v5-star{width:64px;height:64px;display:grid;place-items:center;border:1px solid #d7bb7a88;border-radius:18px;background:linear-gradient(145deg,#d4b36b22,#8fdcf011);font-size:32px;color:#f4d99d;animation:arenaWelcomePulse 3s ease-in-out infinite}
-      .v5-welcome-box>small{display:block;color:#91dce2!important;font-size:9px!important;letter-spacing:2px!important;margin:20px 0 10px!important}
-      .v5-welcome-box h2{font-size:clamp(34px,8vw,58px)!important;line-height:.98!important;letter-spacing:-1.8px!important;margin:8px 0 18px!important;color:#f4f6ff!important}
+      .v5-welcome:before{content:"";position:absolute;width:min(90vw,620px);aspect-ratio:1;border:1px solid #c7a86b44;border-radius:50%;box-shadow:0 0 0 34px #c7a86b0a,0 0 0 88px #c7a86b08,0 0 90px #dfc27f22;animation:arenaWelcomeOrbit 18s linear infinite}
+      .v5-welcome:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#f5e6c30c 50%,transparent 65%);transform:translateX(-100%);animation:arenaWelcomeSweep 3.8s ease-in-out infinite}
+      .v5-welcome-box{position:relative;z-index:1;width:min(100%,560px)!important;padding:clamp(26px,6vw,54px)!important;text-align:left!important;border:1px solid #d4b97988!important;border-radius:26px!important;background:linear-gradient(145deg,#151f35f5,#0a1020f5)!important;box-shadow:0 30px 100px #000b,0 0 55px #b0985f33!important;overflow:hidden!important;animation:arenaWelcomeIn .85s cubic-bezier(.16,.8,.2,1) both}
+      .v5-welcome-box:before{content:"FFGC / MEMBER ACCESS";display:block;color:#e2d7bc;font-size:9px;letter-spacing:3px;margin-bottom:25px}
+      .v5-welcome-box .v5-star{width:64px;height:64px;display:grid;place-items:center;border:1px solid #d7bb7a88;border-radius:18px;background:linear-gradient(145deg,#d4b36b22,#ead19511);font-size:32px;color:#f4d99d;animation:arenaWelcomePulse 3s ease-in-out infinite}
+      .v5-welcome-box>small{display:block;color:#ddc896!important;font-size:9px!important;letter-spacing:2px!important;margin:20px 0 10px!important}
+      .v5-welcome-box h2{font-size:clamp(34px,8vw,58px)!important;line-height:.98!important;letter-spacing:-1.8px!important;margin:8px 0 18px!important;color:#fdfbf6!important}
       .v5-welcome-box h2 em{display:inline-block;margin-top:7px;color:#e5c783!important;font-style:normal!important}
       .v5-welcome-box h3{font-size:clamp(23px,5vw,32px)!important;line-height:1.1!important;color:#fff!important;margin:18px 0 8px!important;overflow-wrap:anywhere}
-      .v5-welcome-box p{font-size:10px!important;line-height:1.7!important;color:#aab8d0!important;letter-spacing:1.2px!important}
-      .v5-welcome-box .v5-profile20-tag{display:block;padding:11px 13px;border:1px solid #7e96b744;border-radius:10px;background:#ffffff08;color:#c5d2e8!important;letter-spacing:1.4px!important}
+      .v5-welcome-box p{font-size:10px!important;line-height:1.7!important;color:#cec4ac!important;letter-spacing:1.2px!important}
+      .v5-welcome-box .v5-profile20-tag{display:block;padding:11px 13px;border:1px solid #b4a58144;border-radius:10px;background:#ffffff08;color:#e6ddc7!important;letter-spacing:1.4px!important}
       .v5-welcome-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:23px!important}
       .v5-welcome-box button{margin:0!important;min-height:48px;padding:13px 12px!important;border-radius:12px!important;font-size:10px!important;letter-spacing:.8px!important;font-weight:900!important}
       .v5-welcome-box #v5Enter{background:linear-gradient(110deg,#d8bb7c,#f0dba8)!important;color:#111827!important}
-      .v5-welcome-box #v5OpenProfile{border:1px solid #7da7c9!important;background:#172b43!important;color:#d8efff!important}
+      .v5-welcome-box #v5OpenProfile{border:1px solid #c4b082!important;background:#172b43!important;color:#faf1dd!important}
       @keyframes arenaWelcomeIn{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
       @keyframes arenaWelcomeOrbit{to{transform:rotate(360deg)}}
       @keyframes arenaWelcomeSweep{0%,35%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
