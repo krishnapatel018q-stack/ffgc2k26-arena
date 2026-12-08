@@ -93,32 +93,18 @@
 
 <div id="publicContent">
 
-<section id="leaderboard" class="panel">
-  <div class="sectionHeading">
-    <div>
-      <small>01 / THE RANKINGS</small>
-      <h2>Live Leaderboard</h2>
-    </div>
-
-    <span class="badge">● LIVE STANDINGS</span>
+<section id="leaderboard" class="panel ranking20-panel">
+  <div class="ranking20-topline"><span>FFGC • COMPETITIVE INTELLIGENCE</span><span class="ranking20-live"><i></i> LIVE STANDINGS</span></div>
+  <div class="ranking20-heading">
+    <div><small>01 / ROYAL SUPREMACY × CYBER NEXUS</small><h2>THE RANKING <em>CORE</em></h2><p>Every point has a history. Every position has to be earned.</p></div>
+    <div class="ranking20-season"><span>ARENA STATUS</span><strong>ACTIVE</strong><small>OFFICIAL POINTS TABLE</small></div>
   </div>
-
-  <div id="podium" class="podium"></div>
-
-  <div class="tableWrap">
-    <table>
-      <thead>
-        <tr>
-          <th>RANK</th>
-          <th>COMPETITOR</th>
-          <th>TOTAL POINTS</th>
-          <th>STATUS</th>
-        </tr>
-      </thead>
-
-      <tbody id="leaderRows"></tbody>
-    </table>
-  </div>
+  <div class="ranking20-metrics" id="rankingMetrics"></div>
+  <div class="ranking20-podium-wrap"><div class="ranking20-subhead"><span>THE ELITE THREE</span><small>TOP PERFORMERS</small></div><div id="podium" class="podium ranking20-podium"></div></div>
+  <div class="ranking20-list-head"><div><small>FULL COMPETITOR INDEX</small><h3>Official Leaderboard</h3></div><span class="ranking20-count" id="rankingCount"></span></div>
+  <div class="ranking20-tools"><input id="rankingSearch" type="search" placeholder="Search competitor..." aria-label="Search competitors"><select id="rankingTier" aria-label="Filter by rank tier"><option value="all">All competitors</option><option value="elite">Elite · Top 3</option><option value="rising">Rising · Top 10</option><option value="contender">Contenders</option></select></div>
+  <div class="ranking20-table-wrap"><table class="ranking20-table"><thead><tr><th>POSITION</th><th>COMPETITOR</th><th>OFFICIAL POINTS</th><th>TASKS WON</th><th>WIN RATE</th><th>CLASS</th></tr></thead><tbody id="leaderRows"></tbody></table></div>
+  <p class="ranking20-footnote">Official positions continue to follow the existing total-points system. Performance figures are displayed separately and do not silently alter earned points.</p>
 </section>
 
 <section id="teams" class="panel">
