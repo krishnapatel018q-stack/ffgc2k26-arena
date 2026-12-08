@@ -1,6 +1,6 @@
 /* NEBULA SOVEREIGN 5.0 — member-side visual system only.
    God Admin controls are deliberately excluded. */
-:root{--neb-bg:#050914;--neb-panel:#0c1528;--neb-panel2:#101d34;--neb-line:#263b5c;--neb-blue:#e7c26d;--neb-violet:#a78bfa;--neb-ice:#faf1de;--neb-muted:#c1b394;--neb-glow:rgba(70,170,255,.22)}
+:root{--neb-bg:#050914;--neb-panel:#0c1528;--neb-panel2:#101d34;--neb-line:#263b5c;--neb-blue:#e7c26d;--neb-violet:#a78bfa;--neb-ice:#faf1de;--neb-muted:#c1b394;--neb-glow:rgba(229,189,96,.22)}
 html{scroll-behavior:smooth}
 body.v5-body{background:radial-gradient(ellipse at 75% -8%,#293c8055,transparent 38%),radial-gradient(ellipse at 0% 55%,#075a7650,transparent 36%),#050914!important;color:#fcf8ed!important}
 body.v5-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.17;background-image:linear-gradient(#eed39412 1px,transparent 1px),linear-gradient(90deg,#eed39412 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(#000,transparent 90%);animation:nebulaGridDrift 55s linear infinite}
