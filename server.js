@@ -1313,7 +1313,7 @@ async function api(req, res, url) {
     } else if (b.action==='add-record') {
       if (!['achievements','records'].includes(b.kind) || !required(b.title,120) || typeof b.description!=='string' || b.description.length>500) return bad(res,'Invalid record');
       const date=String(b.atDate||'');
-      if (date && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(Date.parse(date+'T12:00:00.000Z')) || new Date(date+'T12:00:00.000Z').toISOString().slice(0,10)!==date)) return bad(res,'Enter a valid achievement date');
+      if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date+'T12:00:00.000Z')) || new Date(date+'T12:00:00.000Z').toISOString().slice(0,10)!==date)) return bad(res,'Enter a valid achievement date');
       const at=date?new Date(date+'T12:00:00.000Z').toISOString():new Date().toISOString();
       m.profile[b.kind] ||= [];
       m.profile[b.kind].unshift({id:crypto.randomUUID(),title:b.title.trim(),description:b.description.trim(),public:!!b.public,at});
