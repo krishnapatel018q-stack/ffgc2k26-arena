@@ -61,3 +61,11 @@
 
 /* Ranking 2.0: remove circular medal frame; use a clean standalone rank emblem. */
 .r20-medal-ring{display:none!important}.r20-medallion:before,.r20-medallion:after{display:none!important}.r20-medallion{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+
+/* Ranking 2.0 row hierarchy: #1 Midnight Gradient, #2-#3 Royal Gold, remaining rows unchanged. */
+.ranking20-table tbody tr:nth-child(1) td{background:linear-gradient(100deg,#30203f 0%,#241632 58%,#171321 100%)!important;border-bottom-color:#60427a!important}
+.ranking20-table tbody tr:nth-child(2) td,
+.ranking20-table tbody tr:nth-child(3) td{background:linear-gradient(100deg,#3a301f 0%,#30291b 58%,#1c1a17 100%)!important;border-bottom-color:#665332!important}
+.ranking20-table tbody tr:nth-child(1):hover td{background:linear-gradient(100deg,#392449 0%,#2b1b3b 58%,#1b1523 100%)!important}
+.ranking20-table tbody tr:nth-child(2):hover td,
+.ranking20-table tbody tr:nth-child(3):hover td{background:linear-gradient(100deg,#443821 0%,#382f1e 58%,#211d17 100%)!important}
