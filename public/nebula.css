@@ -112,3 +112,25 @@ body.v5-body .v5-original-hero{display:none!important}
 @media(max-width:900px){body.v5-body .v5-shell{grid-template-columns:1fr}body.v5-body .v5-sidebar{display:none}body.v5-body .v5-work{padding:0 18px 100px}body.v5-body .v5-top{min-height:68px;margin-bottom:18px}}
 @media(max-width:600px){body.v5-body .v5-work{padding:0 13px 95px}body.v5-body .home4-hero{min-height:0;padding:28px 19px 25px;border-radius:20px!important}body.v5-body .home4-hero h1{font-size:clamp(34px,10vw,52px)!important;line-height:1.02}body.v5-body .home4-crest{transform:scale(.78);transform-origin:center}body.v5-body .home4-hero-foot{font-size:8px;gap:9px}body.v5-body .home4-quick{gap:9px}body.v5-body .home4-tile{min-height:125px;padding:14px!important}body.v5-body .v5-page-heading h1{font-size:30px}body.v5-body #leaderboard,body.v5-body #teams,body.v5-body #tasks,body.v5-body #polls,body.v5-body #announcements,body.v5-body #decisionChamber,body.v5-body #confessionRoom,body.v5-body #auctionHouse,body.v5-body #eliminationArena,body.v5-body #myProfile,body.v5-body #supportMember,body.v5-body #spotlightSection{padding:16px!important;border-radius:17px!important}}
 @media(prefers-reduced-motion:reduce){body.v5-body:before,body.v5-body:after,body.v5-body .home4-hero,body.v5-body .home4-crest,body.v5-body .home4-orbit{animation:none!important}body.v5-body *,body.v5-body *:before,body.v5-body *:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* BLACK GOLD FINAL PASS — remove residual blue/cyan/purple from member experience */
+body.v5-body{background:radial-gradient(ellipse at 75% -8%,#8a68231c,transparent 38%),radial-gradient(ellipse at 0 55%,#8a682312,transparent 36%),#050505!important}
+body.v5-body:after{background:radial-gradient(ellipse at 25% 25%,#b48d3117,transparent 34%),radial-gradient(ellipse at 75% 65%,#b48d310c,transparent 32%)!important}
+body.v5-body .v5-page-heading{padding:clamp(24px,4vw,42px)!important;border:1px solid #b99a58!important;border-radius:22px!important;background:radial-gradient(ellipse at 85% 0%,#b18a3622,transparent 42%),linear-gradient(135deg,#211a10,#100d09 68%,#090806)!important;box-shadow:0 18px 48px #0008,inset 0 1px #f8e6bd18!important}
+body.v5-body .v5-page-heading small{color:#e7ca86!important}
+body.v5-body .v5-page-heading h1{color:#fff8e9!important}
+body.v5-body .v5-page-heading p{color:#c9b991!important}
+body.v5-body .v5-section.panel{background:linear-gradient(145deg,#19130d,#0d0b08)!important;border-color:#9a7b3f!important}
+body.v5-body .v5-section .sectionHeading{border-color:#b99a5844!important}
+body.v5-body .v5-section .sectionHeading small{color:#e5c477!important}
+body.v5-body #confessionRoom{background:linear-gradient(145deg,#1a120c,#0c0908)!important;border-color:#9c783c!important}
+body.v5-body #confessionRoom .cf-card{background:linear-gradient(145deg,#21180e,#100d09)!important;border-color:#b18a454d!important}
+body.v5-body #confessionRoom .cf-chat{background:radial-gradient(ellipse at top,#282014 0%,#100d09 68%)!important;border-color:#a88a5433!important}
+body.v5-body #confessionRoom .cf-msg{background:linear-gradient(145deg,#302315,#21180f)!important;border-color:#b18a4533!important}
+body.v5-body #confessionRoom .cf-msg.cf-mine{background:linear-gradient(145deg,#27301d,#171d12)!important;border-color:#91a65a55!important}
+body.v5-body .v5-bottom{background:rgba(12,9,6,.97)!important;border-top:1px solid #b99a5877!important}
+body.v5-body .v5-bottom .v5-nav-btn.active{background:linear-gradient(135deg,#806021,#3b2b12)!important;border:1px solid #d3b36a88!important;color:#fff4d6!important;box-shadow:0 6px 22px #b98b2b33!important}
+body.v5-body .v5-bottom .v5-nav-btn{color:#cbbd9c!important}
+body.v5-body .v5-bottom .v5-nav-btn span{color:inherit!important}
+body.v5-body .v5-nav-btn:hover{background:#302311!important;border-color:#b99a5844!important}
