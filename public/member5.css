@@ -146,3 +146,8 @@ body.v5-body{--v5-bg:#070b19;--v5-card:#121b31;--v5-border:#344366;--v5-cyan:#6d
 .arena-request-option .arena-request-status{width:100%!important;padding:8px!important}
 .arena-request-forms{display:grid!important;gap:10px!important;margin-top:12px!important}
 @media(max-width:600px){.arena-request-options{grid-template-columns:1fr!important}.arena-request-option{width:100%!important}.profile30-hero-actions [data-request-toggle]{width:100%!important}}
+
+/* Ranking names: remove the purple outlined/underlined link treatment; keep a refined royal hover. */
+.ranking20-table .ranking20-member.profile-name-link{display:inline-block!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;outline:none!important;box-shadow:none!important;text-decoration:none!important;text-decoration-line:none!important;color:#f1eee7!important;font-weight:850!important;letter-spacing:.15px!important;transition:color .18s ease,text-shadow .18s ease!important}
+.ranking20-table .ranking20-member.profile-name-link:hover{color:#f0d28c!important;text-shadow:0 0 16px #d9b45b35!important}
+.ranking20-table .ranking20-member.profile-name-link:focus-visible{outline:1px solid #c6a65d!important;outline-offset:4px!important;border-radius:3px!important}
