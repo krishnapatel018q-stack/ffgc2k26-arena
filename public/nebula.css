@@ -230,3 +230,155 @@ body.v5-body .home4-hero .home4-crest { opacity:.94; }
 @media(prefers-reduced-motion:reduce) {
   body.v5-body .home4-hero .home4-watermark::after { animation:none; }
 }
+
+
+/* ROYAL SIGNATURE — centered hero composition (mobile + desktop) */
+body.v5-body .home4-hero {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:420px !important;
+  padding:58px 30px 62px !important;
+  text-align:center !important;
+}
+body.v5-body .home4-hero .home4-hero-copy {
+  position:relative !important;
+  z-index:3 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  max-width:780px !important;
+  margin:0 auto !important;
+  text-align:center !important;
+}
+body.v5-body .home4-hero .home4-eyebrow {
+  display:block !important;
+  width:100% !important;
+  margin:0 auto 20px !important;
+  text-align:center !important;
+}
+body.v5-body .home4-hero h1 {
+  width:100% !important;
+  margin:0 auto 18px !important;
+  text-align:center !important;
+  font-size:clamp(42px,7vw,76px) !important;
+  line-height:.98 !important;
+  letter-spacing:-.045em !important;
+}
+body.v5-body .home4-hero p {
+  width:100% !important;
+  max-width:580px !important;
+  margin:0 auto 28px !important;
+  text-align:center !important;
+}
+body.v5-body .home4-hero .home4-hero-actions {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:14px !important;
+  width:100% !important;
+  margin:0 auto !important;
+}
+body.v5-body .home4-hero .home4-hero-actions button {
+  min-width:205px !important;
+  margin:0 !important;
+}
+body.v5-body .home4-hero .home4-watermark {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:1 !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+}
+body.v5-body .home4-hero .home4-watermark span {
+  font-size:clamp(110px,25vw,270px) !important;
+  letter-spacing:-.10em !important;
+  opacity:.055 !important;
+  -webkit-text-stroke:1px rgba(224,190,121,.38) !important;
+}
+body.v5-body .home4-hero .home4-watermark::before {
+  width:min(62%,440px) !important;
+  max-width:440px !important;
+}
+body.v5-body .home4-hero .home4-watermark::after {
+  z-index:2 !important;
+}
+body.v5-body .home4-hero .home4-crest {
+  position:absolute !important;
+  top:18px !important;
+  right:22px !important;
+  z-index:2 !important;
+  transform:scale(.62) !important;
+  transform-origin:top right !important;
+  opacity:.38 !important;
+  pointer-events:none !important;
+}
+body.v5-body .home4-hero .home4-hero-foot {
+  position:absolute !important;
+  left:30px !important;
+  right:30px !important;
+  bottom:17px !important;
+  z-index:3 !important;
+  display:flex !important;
+  justify-content:space-between !important;
+  text-align:left !important;
+}
+@media(max-width:600px) {
+  body.v5-body .home4-hero {
+    min-height:430px !important;
+    padding:64px 18px 66px !important;
+  }
+  body.v5-body .home4-hero .home4-hero-copy {
+    width:100% !important;
+    max-width:none !important;
+  }
+  body.v5-body .home4-hero .home4-eyebrow {
+    font-size:10px !important;
+    letter-spacing:2px !important;
+    margin-bottom:18px !important;
+  }
+  body.v5-body .home4-hero h1 {
+    font-size:clamp(39px,10.5vw,58px) !important;
+    line-height:1 !important;
+    text-align:center !important;
+  }
+  body.v5-body .home4-hero p {
+    max-width:340px !important;
+    font-size:14px !important;
+    line-height:1.7 !important;
+    margin-bottom:23px !important;
+  }
+  body.v5-body .home4-hero .home4-hero-actions {
+    flex-direction:column !important;
+    gap:11px !important;
+  }
+  body.v5-body .home4-hero .home4-hero-actions button {
+    width:min(100%,270px) !important;
+    min-width:0 !important;
+  }
+  body.v5-body .home4-hero .home4-crest {
+    top:12px !important;
+    right:12px !important;
+    transform:scale(.48) !important;
+    opacity:.22 !important;
+  }
+  body.v5-body .home4-hero .home4-hero-foot {
+    left:17px !important;
+    right:17px !important;
+    bottom:13px !important;
+    font-size:7px !important;
+    letter-spacing:.7px !important;
+  }
+  body.v5-body .home4-hero .home4-watermark span {
+    font-size:clamp(100px,29vw,190px) !important;
+  }
+}
