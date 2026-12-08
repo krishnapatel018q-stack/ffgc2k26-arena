@@ -1144,7 +1144,7 @@
         <button type="button" data-v5-route="profile">LOGIN →</button>
       </div>
       <section class="home4-hero">
-        <div class="home4-watermark" aria-hidden="true"><span>FFGC</span><i>EST. 2019 · ROYAL ARENA</i></div>
+        <div class="home4-watermark" aria-hidden="true"><span>FFGC</span></div>
         <div class="home4-hero-grid" aria-hidden="true"></div>
         <div class="home4-hero-copy">
           <small class="home4-eyebrow">✦ THE OBSIDIAN ROYAL ARENA</small>
