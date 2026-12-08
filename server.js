@@ -1312,8 +1312,11 @@ async function api(req, res, url) {
       db.eventverse.notifications.unshift({id:crypto.randomUUID(),memberId:m.id,title:label+' request '+(approve?'approved':'rejected'),body:approve?'Your new '+label+' is now visible on your profile.':(request.reason||'Please submit a revised request.'),at:new Date().toISOString(),read:false});
     } else if (b.action==='add-record') {
       if (!['achievements','records'].includes(b.kind) || !required(b.title,120) || typeof b.description!=='string' || b.description.length>500) return bad(res,'Invalid record');
+      const date=String(b.atDate||'');
+      if (date && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(Date.parse(date+'T12:00:00.000Z')) || new Date(date+'T12:00:00.000Z').toISOString().slice(0,10)!==date)) return bad(res,'Enter a valid achievement date');
+      const at=date?new Date(date+'T12:00:00.000Z').toISOString():new Date().toISOString();
       m.profile[b.kind] ||= [];
-      m.profile[b.kind].unshift({id:crypto.randomUUID(),title:b.title.trim(),description:b.description.trim(),public:!!b.public,at:new Date().toISOString()});
+      m.profile[b.kind].unshift({id:crypto.randomUUID(),title:b.title.trim(),description:b.description.trim(),public:!!b.public,at});
     } else if (b.action==='delete-record') {
       if (!['achievements','records'].includes(b.kind)) return bad(res,'Invalid record type');
       m.profile[b.kind]=(m.profile[b.kind]||[]).filter(x=>x.id!==b.recordId);
