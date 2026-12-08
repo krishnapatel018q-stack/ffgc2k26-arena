@@ -1122,104 +1122,48 @@
     const bottom = create("nav", "v5-bottom");
     bottom.setAttribute("aria-label", "Mobile navigation");
 
-    const home = create("div", "v5-home");
+    const home = create("div", "v5-home home4-home");
     home.id = "v5Home";
 
     home.innerHTML = `
-      <div class="v5-hero">
-        <div class="v5-hero-text">
-
-          <div class="v5-kicker">
-            ✦ THE NEXT GENERATION OF COMPETITION
-          </div>
-
-          <h1 id="v5HeroTitle">
-            THE ARENA<br>
-            <em>IS YOURS.</em>
-          </h1>
-
-          <p>YOUR ARENA. YOUR IDENTITY. YOUR LEGACY.</p>
-
-          <div class="v5-hero-actions">
-            <button type="button" data-v5-route="ranks">
-              EXPLORE RANKINGS ↗
-            </button>
-
-            <button type="button" data-v5-route="events">
-              ENTER EVENTS →
-            </button>
-          </div>
-        </div>
-
-        <div class="v5-crest">
-          <div class="v5-crest-inner">
-            ✦
-            <strong>FFGC<br>2K26</strong>
-            <small>THE LEGACY CONTINUES</small>
-          </div>
-        </div>
+      <div class="home4-identity">
+        <div class="home4-identity-kicker"><i></i> FFGC MEMBER IDENTITY <span>SEASON 2026</span></div>
       </div>
-
-      <div id="v5Player" class="v5-player" hidden>
-
-        <div class="v5-avatar" id="v5PlayerAvatar">
-          ✦
-        </div>
-
-        <div class="v5-player-info">
+      <div id="v5Player" class="v5-player home4-player" hidden>
+        <div class="v5-avatar home4-avatar" id="v5PlayerAvatar">✦</div>
+        <div class="v5-player-info home4-player-info">
           <small>VERIFIED ARENA MEMBER</small>
           <h2 id="v5PlayerName"></h2>
           <span>OFFICIAL PLAYER CARD</span>
         </div>
-
-        <div class="v5-player-stat">
-          <small>POINTS</small>
-          <strong id="v5PlayerPoints">0</strong>
-        </div>
-
-        <div class="v5-player-stat">
-          <small>RANK</small>
-          <strong id="v5PlayerRank">PLAYER</strong>
-        </div>
-
-        <button type="button" data-v5-route="profile">
-          VIEW PROFILE ↗
-        </button>
+        <div class="v5-player-stat home4-stat"><small>POINTS</small><strong id="v5PlayerPoints">0</strong></div>
+        <div class="v5-player-stat home4-stat"><small>RANK</small><strong id="v5PlayerRank">PLAYER</strong></div>
+        <button type="button" data-v5-route="profile">VIEW PROFILE ↗</button>
       </div>
-
-      <div id="v5LoginNotice" class="v5-login-note">
-        <span>◉</span>
-
-        <div>
-          <b>UNLOCK YOUR ARENA IDENTITY</b>
-          <p>
-            Log in using your private member ID to activate
-            your personalized dashboard.
-          </p>
-        </div>
-
-        <button type="button" data-v5-route="profile">
-          LOGIN →
-        </button>
+      <div id="v5LoginNotice" class="v5-login-note home4-login">
+        <span>◉</span><div><b>UNLOCK YOUR ARENA IDENTITY</b><p>Log in using your private member ID to activate your personalized dashboard.</p></div>
+        <button type="button" data-v5-route="profile">LOGIN →</button>
       </div>
-
-      <div class="v5-feature-heading">
-        <small>✦ DISCOVER THE ARENA</small>
+      <section class="home4-hero">
+        <div class="home4-hero-grid" aria-hidden="true"></div>
+        <div class="home4-hero-copy">
+          <small class="home4-eyebrow">✦ THE OBSIDIAN ROYAL ARENA</small>
+          <h1 id="v5HeroTitle">YOUR LEGACY.<br><em>YOUR ARENA.</em></h1>
+          <p>Every point builds your legacy. Every challenge moves your rank.</p>
+          <div class="home4-hero-actions">
+            <button type="button" data-v5-route="ranks">ENTER RANKINGS <b>↗</b></button>
+            <button type="button" data-v5-route="events">EXPLORE EVENTS <b>→</b></button>
+          </div>
+        </div>
+        <div class="home4-crest" aria-hidden="true"><div class="home4-crest-ring"><small>EST. 2019</small><strong>F</strong><b>FGC</b><i>2K26</i></div><span class="home4-orbit orbit-a"></span><span class="home4-orbit orbit-b"></span></div>
+        <div class="home4-hero-foot"><span>✦ OFFICIAL MEMBER NETWORK</span><span>● ARENA ONLINE</span></div>
+      </section>
+      <div class="v5-feature-heading home4-feature-heading">
+        <small>✦ DISCOVER THE ARENA / SELECT YOUR DESTINATION</small>
         <h2>CHOOSE YOUR BATTLEGROUND</h2>
       </div>
-
-      <div id="v5Quick" class="v5-quick"></div>
-
-      <div class="v5-endcard">
-        <span>✦</span>
-
-        <div>
-          <strong>GREATNESS IS EARNED.</strong>
-          <small>
-            FFGC2K26 — EVERY POINT COUNTS.
-          </small>
-        </div>
-      </div>
+      <div id="v5Quick" class="v5-quick home4-quick"></div>
+      <div class="v5-endcard home4-endcard"><span>✦</span><div><strong>GREATNESS IS EARNED.</strong><small>FFGC2K26 — EVERY POINT COUNTS.</small></div><b>✧</b></div>
     `;
 
     const heading = create(
@@ -1249,7 +1193,7 @@
       if (key !== "home") {
         const tile = create(
           "button",
-          "v5-tile",
+          "v5-tile home4-tile home4-tile-" + key,
           `
           <span>${icon}</span>
           <strong>${label}</strong>
@@ -1286,7 +1230,7 @@
     voiceMobileButton.dataset.v5Voice = "true";
     bottom.appendChild(voiceMobileButton);
 
-    const voiceTile = create("button", "v5-tile", "<span>◉</span><strong>Voice Center</strong><small>LISTEN ↗</small>");
+    const voiceTile = create("button", "v5-tile home4-tile home4-tile-voice", "<span>◉</span><strong>Voice Center</strong><small>LISTEN ↗</small>");
     voiceTile.type = "button";
     voiceTile.dataset.v5Voice = "true";
     home.querySelector("#v5Quick").appendChild(voiceTile);
