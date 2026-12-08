@@ -58,3 +58,6 @@
 
 @media(min-width:701px){.ranking20-champion.rank-1{order:2}.ranking20-champion.rank-2{order:1}.ranking20-champion.rank-3{order:3}}
 @media(max-width:700px){.ranking20-champion.rank-1{order:1}.ranking20-champion.rank-2{order:2}.ranking20-champion.rank-3{order:3}}
+
+/* Ranking 2.0: remove circular medal frame; use a clean standalone rank emblem. */
+.r20-medal-ring{display:none!important}.r20-medallion:before,.r20-medallion:after{display:none!important}.r20-medallion{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
