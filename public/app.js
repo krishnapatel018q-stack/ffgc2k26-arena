@@ -197,12 +197,16 @@ document.addEventListener('click', async function(event) {
     if (!memberId) throw new Error('Select a member first.');
     if (!title) throw new Error('Enter the achievement / record title.');
     if (!['achievements','records'].includes(kind)) throw new Error('Choose a valid record type.');
-    const result = await call('/api/profile/admin', {
+    await call('/api/profile/admin', {
       action: 'add-record', memberId, kind, title, description, atDate, public: isPublic
     });
-    await loadAdmin();
-    await refresh();
     toast('Record saved successfully.');
+    try {
+      await loadAdmin();
+      await refresh();
+    } catch (refreshError) {
+      toast('Record saved. Profile refresh failed: ' + (refreshError?.message || 'Reload the page.'));
+    }
   } catch (error) {
     toast('Record not saved: ' + (error?.message || 'Unknown error'));
   } finally {
