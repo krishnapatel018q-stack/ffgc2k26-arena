@@ -7,7 +7,7 @@
   --r6-purple: #a88aff;
   --r6-cyan: #72f7e8;
   --r6-gold: #f6d18b;
-  --r6-line: #52648a;
+  --r6-line: #887954;
 }
 
 body {
@@ -15,7 +15,7 @@ body {
     radial-gradient(ellipse at 85% 10%, #49318b55, transparent 35%),
     radial-gradient(ellipse at 10% 70%, #087f9550, transparent 38%),
     #060917 !important;
-  color: #f5f6ff !important;
+  color: #fefbf6 !important;
   font-family: Inter, system-ui, sans-serif !important;
   min-height: 100vh;
 }
@@ -44,7 +44,7 @@ body header,
   background: linear-gradient(
     160deg, #141c38f5, #090e20f9
   ) !important;
-  border-color: #7e6dc966 !important;
+  border-color: #c3ab7366 !important;
   box-shadow: 0 10px 45px #0005 !important;
   backdrop-filter: blur(20px);
 }
@@ -54,7 +54,7 @@ body header,
   color: #fff !important;
   font-weight: 950 !important;
   letter-spacing: 1px;
-  text-shadow: 0 0 25px #8a6dff66;
+  text-shadow: 0 0 25px #ebcb8166;
 }
 
 .logo span,
@@ -74,10 +74,10 @@ body header,
 
 .v5-nav-btn.active {
   background: linear-gradient(
-    100deg, #7255d9, #293a70
+    100deg, #d1ae5d, #293a70
   ) !important;
-  border: 1px solid #a995ff !important;
-  box-shadow: 0 8px 30px #795cff44;
+  border: 1px solid #f0d9a4 !important;
+  box-shadow: 0 8px 30px #e8c57344;
 }
 
 /* Main arena hero */
@@ -88,14 +88,14 @@ body header,
   min-height: 420px;
   background:
     radial-gradient(circle at 80% 40%, #8b59d977, transparent 40%),
-    radial-gradient(circle at 15% 85%, #22a8b544, transparent 45%),
+    radial-gradient(circle at 15% 85%, #ac852b44, transparent 45%),
     linear-gradient(125deg, #1d2851, #10162f 70%, #251a42)
     !important;
-  border: 1px solid #8f80e9 !important;
+  border: 1px solid #e3c786 !important;
   border-radius: 30px !important;
   box-shadow:
     0 25px 70px #0008,
-    0 0 60px #7755df30 !important;
+    0 0 60px #d7b25d30 !important;
 }
 
 .hero::before,
@@ -104,7 +104,7 @@ body header,
   position: absolute;
   width: 330px;
   height: 330px;
-  border: 2px dashed #c5b2ff66;
+  border: 2px dashed #f4e4bd66;
   border-radius: 50%;
   right: -75px;
   top: 20px;
@@ -139,10 +139,10 @@ body header,
 .panel,
 .v5-section.panel {
   background:
-    radial-gradient(circle at 100% 0%, #5d4a9930, transparent 45%),
+    radial-gradient(circle at 100% 0%, #947f4f30, transparent 45%),
     linear-gradient(145deg, #1b2948, #10192e)
     !important;
-  border: 1px solid #52658e !important;
+  border: 1px solid #8b7b55 !important;
   border-radius: 25px !important;
   box-shadow: 0 18px 55px #0005 !important;
   padding: clamp(20px, 3vw, 36px) !important;
@@ -171,10 +171,10 @@ body header,
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at top right, #7560bd44, transparent 55%),
+    radial-gradient(circle at top right, #b79f6644, transparent 55%),
     linear-gradient(145deg, #243455, #121e36)
     !important;
-  border: 1px solid #63769e !important;
+  border: 1px solid #9f8d62 !important;
   border-radius: 20px !important;
   box-shadow: 0 12px 35px #0004 !important;
   transition: transform .3s, box-shadow .3s !important;
@@ -185,7 +185,7 @@ body header,
   transform: translateY(-6px) !important;
   box-shadow:
     0 20px 45px #0008,
-    0 0 30px #8d75ff33 !important;
+    0 0 30px #ecce8833 !important;
 }
 
 .card::before {
@@ -209,7 +209,7 @@ body header,
   background: linear-gradient(
     145deg, #2b315b, #151e38
   ) !important;
-  border: 1px solid #8584c3 !important;
+  border: 1px solid #bfaf88 !important;
   border-radius: 22px !important;
   padding: 24px 12px !important;
   box-shadow: 0 14px 35px #0005;
@@ -226,7 +226,7 @@ body header,
 .tableWrap {
   border-radius: 17px;
   overflow-x: auto;
-  border: 1px solid #53698c;
+  border: 1px solid #8a7a55;
 }
 
 table {
@@ -251,7 +251,7 @@ tbody tr:nth-child(odd) {
 }
 
 tbody tr:hover {
-  background: #8370c522;
+  background: #c0a97522;
 }
 
 /* Auction House */
@@ -315,7 +315,7 @@ input,
 textarea,
 select {
   background: #111c33 !important;
-  border: 1px solid #5b6f97 !important;
+  border: 1px solid #96855c !important;
   color: #fff !important;
   border-radius: 12px !important;
 }
@@ -323,7 +323,7 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  outline: 2px solid #83eee7 !important;
+  outline: 2px solid #e8cb89 !important;
   outline-offset: 1px;
 }
 
@@ -342,7 +342,7 @@ button:hover,
 
 /* Profile */
 #myProfile {
-  border-color: #9682d9 !important;
+  border-color: #d4bd87 !important;
 }
 
 #memberLoginForm {
@@ -352,7 +352,7 @@ button:hover,
   background: linear-gradient(
     135deg, #29294c, #121c33
   );
-  border: 1px solid #8175ba;
+  border: 1px solid #b6a479;
   border-radius: 20px;
 }
 
