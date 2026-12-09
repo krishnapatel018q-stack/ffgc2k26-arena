@@ -10,7 +10,7 @@ const groups=[
 ['teams','⚔','Teams',[10,11,12]],
 ['spotlight','✦','Hall of Spotlight',[13,14,15]],
 ['chamber','⚖','Decision Chamber',[16,17]],
-['auction','◆','Auction House',[18,19]],
+['arcade','♟','Arcade Scorecards',[18,19]],
 ['leaderboard','♛','Leaderboard',[20,21]],
 ['elimination','●','Elimination',[22,23]],
 ['polls','☷','Polls & Nominations',[24,25,26,27,28]],
