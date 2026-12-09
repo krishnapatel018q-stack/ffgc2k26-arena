@@ -890,7 +890,7 @@ async function api(req, res, url) {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
       room.status='finished';
-      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins'};
+      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':(room.players.findIndex(p=>p.memberId===winnerId)===0?'White':'Black')+' Wins'};
       arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
       arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
       await save();
