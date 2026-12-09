@@ -885,7 +885,7 @@ async function api(req, res, url) {
     const board = () => db.members.map(viewCard).sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
-    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null});
+    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:r.game==='chess'&&r.status==='playing'?Number(r.turnStartedAt)||Date.now():null});
     const finishRoom = async (room,winnerId,isDraw=false) => {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
@@ -895,9 +895,21 @@ async function api(req, res, url) {
       arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
       await save();
     };
+    const expireChessTurn = async room => {
+      if(!room||room.game!=='chess'||room.status!=='playing')return false;
+      const started=Number(room.turnStartedAt)||Date.now();
+      if(Date.now()-started<30000)return false;
+      const turn=room.gameState?.turn==='b'?'b':'w';
+      const winner=room.players[turn==='w'?1:0];
+      if(!winner)return false;
+      await finishRoom(room,winner.memberId,false);
+      room.result.label=(turn==='w'?'White':'Black')+' Wins — opponent timed out';
+      return true;
+    };
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
+      if(current) await expireChessTurn(current);
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
@@ -915,7 +927,7 @@ async function api(req, res, url) {
       if (game==='ludo'&&(!Number.isInteger(capacity)||capacity<2||capacity>4)) return bad(res,'Ludo supports 2 to 4 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
-        players:[{memberId:member.id,name:member.name}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),gameState:null};
+        players:[{memberId:member.id,name:member.name}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
       arcadeRooms[roomIndex]=room;
       return send(res,200,{ok:true,room:roomPublic(room),code});
     }
@@ -929,7 +941,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess')room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -944,6 +956,7 @@ async function api(req, res, url) {
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
+      if(room.game==='chess'&&await expireChessTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);
       if(!['chess','ludo'].includes(room.game))return bad(res,'Unsupported game');
       // Ephemeral chess position only. Moves are accepted in strict alternating player order.
       if(room.game==='chess'){
@@ -954,6 +967,7 @@ async function api(req, res, url) {
         if(!b.state||typeof b.state.fen!=='string'||b.state.fen.length>200||Number(b.state.revision)!==Number(current.revision||0)+1)return bad(res,'Stale or invalid chess move',409);
         if(!/^[rnbqkpRNBQKP1-8/]+ [wb] (?:K?Q?k?q?|-)(?: [a-h][36]| -) \d+ \d+$/.test(b.state.fen))return bad(res,'Invalid chess position');
         room.gameState={fen:b.state.fen,pgn:String(b.state.pgn||'').slice(0,10000),turn:b.state.turn==='b'?'b':'w',revision:Number(b.state.revision)};
+        room.turnStartedAt=Date.now();
         let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
         if(verified.in_checkmate()){const color=verified.turn()==='w'?'b':'w';await finishRoom(room,room.players[color==='w'?0:1].memberId,false);}
         else if(verified.in_draw()||verified.in_stalemate())await finishRoom(room,'',true);
