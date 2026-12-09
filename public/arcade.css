@@ -19,3 +19,5 @@
 .arcade-ai-panel p{margin:0;text-align:center;color:#cfc2a5;font-size:12px}
 .arcade-ai-panel p b{color:#f6dc94}
 @media(max-height:620px){.arcade-room-live:has(.arcade-chess)>.arcade-chess{justify-content:flex-start}.arcade-chess{gap:6px}.arcade-chess-board{width:min(calc(100vw - 20px),calc(100dvh - 150px),620px)}.arcade-chess-square .piece{font-size:clamp(20px,6vh,40px)}}
+
+.arcade-chess-square.ai-best-square{box-shadow:inset 0 0 0 4px #31d17c!important;background:#237b4a!important}.arcade-chess-square.ai-best-square .piece{filter:drop-shadow(0 0 7px #55ff9a)}.arcade-ai-panel button:active{filter:brightness(1.12);transform:scale(.99)}
