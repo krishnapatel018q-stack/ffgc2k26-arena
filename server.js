@@ -988,7 +988,7 @@ async function api(req, res, url) {
 
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member && !(admin && b.revealNext===true)) return bad(res,'Member login required',401);
-      const room=(admin&&b.revealNext===true)?arcadeRooms.find(r=>r&&r.status==='playing'&&r.game==='colorsequence'):mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
+      const room=(admin&&b.revealNext===true)?arcadeRooms.find(r=>r&&r.id===String(b.roomId||'')&&r.status==='playing'&&r.game==='colorsequence'):mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
       if(admin&&b.revealNext===true){if(room.game!=='colorsequence')return bad(res,'No active Color Sequence match');const g=room.gameState;g.revealIndex=Math.max(0,Number(g.revealIndex)||0);g.revealedColors||=[];if(g.revealIndex>=g.sequence.length)return bad(res,'All lights have already been revealed',409);g.revealedColors.push(g.sequence[g.revealIndex]);g.revealIndex++;if(g.revealIndex===g.sequence.length)room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();return send(res,200,{ok:true,revealIndex:g.revealIndex,revealComplete:g.revealIndex===g.sequence.length,turnStartedAt:room.turnStartedAt||null});}
       if(room.game==='chess'&&await expireChessTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409); 
        if(room.game==='checkers'&&await expireCheckersTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);
