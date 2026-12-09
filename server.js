@@ -909,8 +909,8 @@ async function api(req, res, url) {
       const n={...g,pieces:g.pieces.map(p=>({...p})),revision:Number(g.revision||0)+1,moves:Number(g.moves||0)+1};
       const p=n.pieces.find(x=>x.id===move.pieceId);if(!p)throw Error('Piece not found');const side=p.side;p.r=move.to.r;p.c=move.to.c;
       if(move.captureId){n.pieces=n.pieces.filter(x=>x.id!==move.captureId);n.quietMoves=0;}else n.quietMoves=Number(n.quietMoves||0)+1;
-      if((p.side===0&&p.r===0)||(p.side===1&&p.r===7))p.king=true;
-      const more=!!move.captureId&&checkerMoves({...n,forcedPiece:p.id},side).some(x=>x.captureId);
+      const promoted=!p.king&&((p.side===0&&p.r===0)||(p.side===1&&p.r===7));if(promoted)p.king=true;
+      const more=!!move.captureId&&!promoted&&checkerMoves({...n,forcedPiece:p.id},side).some(x=>x.captureId);
       if(more){n.turn=side;n.forcedPiece=p.id;}else{n.turn=1-side;n.forcedPiece=null;}
       return n;
     };
