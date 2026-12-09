@@ -55,7 +55,6 @@ function chatMarkup(room) {
         <div class="cf-message-actions">
           <button type="button" data-msg-action="reply" data-id="${esc(m.id)}">↩ Reply</button>
           ${state?.admin?`<button type="button" data-msg-action="react" data-emoji="👍" data-id="${esc(m.id)}">👍</button><button type="button" data-msg-action="react" data-emoji="❤️" data-id="${esc(m.id)}">❤️</button><button type="button" data-msg-action="react" data-emoji="😂" data-id="${esc(m.id)}">😂</button>`:''}
-          ${m.isMe&&!m.media?`<button type="button" data-msg-action="edit" data-id="${esc(m.id)}">Edit</button>`:''}
           ${state?.admin?`<button type="button" data-msg-action="delete" data-id="${esc(m.id)}">Delete</button><button type="button" data-msg-action="${m.pinned?'unpin':'pin'}" data-id="${esc(m.id)}">${m.pinned?'Unpin':'Pin'}</button>`:''}
         </div>
         ${Object.keys(reactions).length?`<div class="cf-reactions">${Object.entries(reactions).map(([e,n])=>`<span>${e} ${n}</span>`).join('')}</div>`:''}
