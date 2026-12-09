@@ -1018,13 +1018,13 @@ async function api(req, res, url) {
           const idx=Number(b.token),tokens=g.tokens[member.id],old=tokens[idx],value=g.dice;
           if(old<0&&value!==6)return bad(res,'A 6 is required to bring a token out');
           const next=old<0?0:old+value;if(next>56)return bad(res,'You need the exact number to reach home');
-          const offsets=[0,13,26,39],safe=[0,8,13,21,26,34,39,47],seat=room.players.findIndex(p=>p.memberId===member.id),track=next<=51?(offsets[seat]+next)%52:-1;
+          const offsets=[0,13,26,39],safe=[0,8,13,21,26,34,39,47],seat=room.players.findIndex(p=>p.memberId===member.id),track=next<=51?(offsets[seat]+next)%52:-1;let captured=false;
           tokens[idx]=next;
           if(track>=0&&!safe.includes(track)){
-            for(const p of room.players){if(p.memberId===member.id||g.kicked.includes(p.memberId))continue;const other=g.tokens[p.memberId]||[],otherSeat=room.players.findIndex(x=>x.memberId===p.memberId);for(let k=0;k<4;k++){if(other[k]>=0&&other[k]<=51&&(offsets[otherSeat]+other[k])%52===track)other[k]=-1;}}
+            for(const p of room.players){if(p.memberId===member.id||g.kicked.includes(p.memberId))continue;const other=g.tokens[p.memberId]||[],otherSeat=room.players.findIndex(x=>x.memberId===p.memberId);for(let k=0;k<4;k++){if(other[k]>=0&&other[k]<=51&&(offsets[otherSeat]+other[k])%52===track){other[k]=-1;captured=true;}}}
           }
           if(tokens.every(x=>x===56)){if(!g.placements.includes(member.id))g.placements.push(member.id);g.activeIds=g.activeIds.filter(x=>x!==member.id);}
-          const extra=value===6;
+          const extra=value===6||captured;
           if(g.activeIds.length===0){await finishLudo(room);return send(res,200,{ok:true,finished:true,gameState:g,result:room.result});}
           if(extra&&g.activeIds.includes(member.id)){g.turnPlayerId=member.id;}else{g.turnPlayerId=nextLudoTurn(g);}
           g.dice=null;g.phase='roll';room.turnStartedAt=Date.now();g.revision++;
