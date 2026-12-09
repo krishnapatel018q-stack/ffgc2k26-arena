@@ -50,7 +50,7 @@ async function findBestChessMove(){if(chessAiBusy)return;if(!state?.admin){toast
 const LUDO_TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
 const LUDO_COLORS=['#d83c45','#2995df','#e7bd36','#36a66b'];
 const LUDO_NAMES=['RED','BLUE','YELLOW','GREEN'];
-const LUDO_HOME=[[[10,2],[10,4],[12,2],[12,4]],[[2,10],[2,12],[4,10],[4,12]],[[2,2],[2,4],[4,2],[4,4]],[[10,10],[10,12],[12,10],[12,12]]];
+const LUDO_HOME=[[[10,2],[10,4],[12,2],[12,4]],[[2,10],[2,12],[4,10],[4,12]],[[10,10],[10,12],[12,10],[12,12]],[[2,2],[2,4],[4,2],[4,4]]];
 const LUDO_LANES=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
 function renderLudo(r){
  const g=r.gameState||{},seat=r.players.findIndex(p=>p.id===state.member?.id),adminView=!!state.admin&&!state.member;
@@ -59,11 +59,11 @@ function renderLudo(r){
  const colors=r.players.map((p,i)=>({p,i,color:LUDO_COLORS[i],name:LUDO_NAMES[i]}));
  const rect=(x,y,w,h,fill,stroke='#75664d')=>'<rect x="'+(x*40)+'" y="'+(y*40)+'" width="'+(w*40)+'" height="'+(h*40)+'" rx="5" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';
  let svg='<svg class="arcade-ludo-svg" viewBox="0 0 600 600" role="img" aria-label="Ludo board">';
- svg+=rect(0,0,6,6,'#f7dfe0','#d83c45')+rect(9,0,6,6,'#dceefa','#2995df')+rect(9,9,6,6,'#fbf0c9','#c99d20')+rect(0,9,6,6,'#dcefe2','#29945e');
+ svg+=rect(0,0,6,6,'#dcefe2','#29945e')+rect(9,0,6,6,'#dceefa','#2995df')+rect(9,9,6,6,'#fbf0c9','#c99d20')+rect(0,9,6,6,'#f7dfe0','#d83c45');
  const safe=[0,8,13,21,26,34,39,47],offsets=[0,13,26,39];
  LUDO_TRACK.forEach((xy,i)=>{const [y,x]=xy;const fill=safe.includes(i)?'#f5e5a8':'#fffdf7';svg+=rect(x,y,1,1,fill,'#b9b1a2');if(safe.includes(i))svg+='<text x="'+(x*40+20)+'" y="'+(y*40+27)+'" text-anchor="middle" font-size="22" fill="#8c7847">★</text>';});
  LUDO_LANES.forEach((lane,i)=>lane.forEach(([y,x])=>svg+=rect(x,y,1,1,LUDO_COLORS[i]+'88',LUDO_COLORS[i])));
- svg+='<path d="M240 240 L360 240 L300 300 Z" fill="'+LUDO_COLORS[0]+'"/><path d="M360 240 L360 360 L300 300 Z" fill="'+LUDO_COLORS[1]+'"/><path d="M360 360 L240 360 L300 300 Z" fill="'+LUDO_COLORS[2]+'"/><path d="M240 360 L240 240 L300 300 Z" fill="'+LUDO_COLORS[3]+'"/>';
+ svg+='<path d="M240 240 L240 360 L300 300 Z" fill="'+LUDO_COLORS[0]+'"/><path d="M240 240 L360 240 L300 300 Z" fill="'+LUDO_COLORS[1]+'"/><path d="M360 240 L360 360 L300 300 Z" fill="'+LUDO_COLORS[2]+'"/><path d="M360 360 L240 360 L300 300 Z" fill="'+LUDO_COLORS[3]+'"/>';
  colors.forEach(({i,color})=>{LUDO_HOME[i].forEach(([y,x])=>{const cx=x*40+20,cy=y*40+20;svg+='<circle cx="'+cx+'" cy="'+cy+'" r="13" fill="'+color+'" stroke="#fff" stroke-width="2"/>';});});
  colors.forEach(({p,i,color})=>{const pos=g.tokens?.[p.id]||[-1,-1,-1,-1];pos.forEach((step,k)=>{let y,x;if(step<0){[y,x]=LUDO_HOME[i][k];}else if(step<=51){[y,x]=LUDO_TRACK[(offsets[i]+step)%52];}else{[y,x]=LUDO_LANES[i][Math.min(4,step-52)];}const movable=myTurn&&g.phase==='move'&&g.dice&&((step<0&&g.dice===6)||(step>=0&&step+g.dice<=56));const cx=x*40+20+(k%2?7:-7),cy=y*40+20+(k>1?7:-7);svg+='<g class="ludo-token '+(movable?'can-move':'')+'" data-ludo-token="'+i+':'+k+'"><circle cx="'+cx+'" cy="'+cy+'" r="12" fill="'+color+'" stroke="'+(movable?'#fff':'#251e16')+'" stroke-width="'+(movable?4:2)+'"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">'+(k+1)+'</text></g>';});});
  svg+='</svg>';
