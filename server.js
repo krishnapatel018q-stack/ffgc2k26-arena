@@ -973,7 +973,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();room.turnStartedAt=Date.now();}else if(room.game==='colorsequence'){room.gameState={sequence:Array.from({length:3},()=>crypto.randomInt(0,4)),turn:0,round:1,revision:0};room.turnStartedAt=Date.now();}}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();room.turnStartedAt=Date.now();}else if(room.game==='colorsequence'){room.gameState={sequence:Array.from({length:3},()=>crypto.randomInt(0,4)),turn:0,round:1,revision:0,inputProgress:0,replayUsed:false};room.turnStartedAt=Date.now();}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -1013,10 +1013,11 @@ async function api(req, res, url) {
          const current=room.gameState,playerIndex=room.players.findIndex(p=>p.memberId===member.id);
          if(!current||playerIndex!==Number(current.turn))return bad(res,'It is not your turn',409);
          if(Number(b.revision)!==Number(current.revision||0))return bad(res,'Sequence changed. Refresh and try again.',409);
+         if(b.repeatLights===true){if(current.replayUsed)return bad(res,'Repeat Lights can be used only once per round',409);if(Number(current.inputProgress||0)>0)return bad(res,'Repeat Lights is available before your first click only',409);current.replayUsed=true;current.inputUpdatedAt=Date.now();room.lastActivityAt=Date.now();return send(res,200,{ok:true,replayUsed:true});}
          if(b.progressOnly===true){const progress=Number(b.progress);if(!Number.isInteger(progress)||progress<0||progress>current.sequence.length)return bad(res,'Invalid sequence progress');current.inputProgress=progress;current.inputUpdatedAt=Date.now();return send(res,200,{ok:true,progress});}
          const pattern=Array.isArray(b.pattern)?b.pattern:[];
          if(pattern.length!==current.sequence.length||pattern.some((v,i)=>!Number.isInteger(v)||v<0||v>3||v!==current.sequence[i])){const winner=room.players[1-playerIndex];await finishRoom(room,winner.memberId,false);room.result.label=winner.name+' Wins — '+member.name+' missed the sequence';}
-         else{room.gameState={sequence:[...current.sequence,crypto.randomInt(0,4)],turn:1-current.turn,round:Number(current.round||1)+1,revision:Number(current.revision||0)+1,inputProgress:0};room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();}
+         else{room.gameState={sequence:[...current.sequence,crypto.randomInt(0,4)],turn:1-current.turn,round:Number(current.round||1)+1,revision:Number(current.revision||0)+1,inputProgress:0,replayUsed:false};room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();}
          return send(res,200,{ok:true,gameState:room.gameState,status:room.status,result:room.result||null});
        }
        if(room.game==='checkers'){
