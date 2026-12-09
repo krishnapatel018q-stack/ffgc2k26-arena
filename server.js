@@ -60,7 +60,10 @@ const initial = {
   teams: [], spotlight: [], supportMessages: [], dailyCheckIns: {startDate:'', records:[], deductions:[]}
 };
 
-let db = initial;\n\n// Five shared rooms live only in process memory. They are never written to Supabase.\nconst arcadeRooms = Array(5).fill(null);
+let db = initial;
+
+// Five shared rooms live only in process memory. They are never written to Supabase.
+const arcadeRooms = Array(5).fill(null);
 
 const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
