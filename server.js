@@ -919,7 +919,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess')room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -935,10 +935,20 @@ async function api(req, res, url) {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
       if(!['chess','ludo'].includes(room.game))return bad(res,'Unsupported game');
-      // Ephemeral state only. It is deliberately never passed to save().
-      room.gameState = b.state && typeof b.state==='object' ? b.state : room.gameState;
+      // Ephemeral chess position only. Moves are accepted in strict alternating player order.
+      if(room.game==='chess'){
+        const playerIndex=room.players.findIndex(p=>p.memberId===member.id);
+        const current=room.gameState||{fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};
+        const expected=current.turn==='w'?0:1;
+        if(playerIndex!==expected)return bad(res,'It is not your turn',409);
+        if(!b.state||typeof b.state.fen!=='string'||b.state.fen.length>200||Number(b.state.revision)!==Number(current.revision||0)+1)return bad(res,'Stale or invalid chess move',409);
+        if(!/^[rnbqkpRNBQKP1-8/]+ [wb] (?:K?Q?k?q?|-)(?: [a-h][36]| -) \d+ \d+$/.test(b.state.fen))return bad(res,'Invalid chess position');
+        room.gameState={fen:b.state.fen,pgn:String(b.state.pgn||'').slice(0,10000),turn:b.state.turn==='b'?'b':'w',revision:Number(b.state.revision)};
+      } else {
+        room.gameState = b.state && typeof b.state==='object' ? b.state : room.gameState;
+      }
       room.lastActivityAt=Date.now();
-      return send(res,200,{ok:true});
+      return send(res,200,{ok:true,gameState:room.gameState});
     }
     if (route === '/api/arcade/room/finish' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
