@@ -753,9 +753,7 @@ async function api(req, res, url) {
       if((b.action==='delete'||b.action==='react')&&!admin)return bad(res,'Only God Admin can delete messages or add reactions',403);
       const actor='god-admin';
       if(b.action==='edit'){
-        if(admin||msg.memberId!==member.id)return bad(res,'You can only edit your own message',403);
-        if(!required(b.text,1500)||msg.media)return bad(res,'This message cannot be edited');
-        msg.text=b.text.trim();msg.editedAt=Date.now();
+        return bad(res,'Message editing is disabled in the Confession Room',403);
       }else if(b.action==='delete'){
         if(!admin&&msg.memberId!==member.id)return bad(res,'You can only delete your own message',403);
         if(msg.media?.path)await confessionDeleteMedia({messages:[msg]});
