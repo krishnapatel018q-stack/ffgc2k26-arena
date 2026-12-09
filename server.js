@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { Chess: ServerChess } = require('chess.js');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
@@ -884,7 +885,16 @@ async function api(req, res, url) {
     const board = () => db.members.map(viewCard).sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
-    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length});
+    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null});
+    const finishRoom = async (room,winnerId,isDraw=false) => {
+      if(room.status==='finished') return;
+      for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
+      room.status='finished';
+      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins'};
+      arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
+      arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
+      await save();
+    };
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
@@ -944,6 +954,9 @@ async function api(req, res, url) {
         if(!b.state||typeof b.state.fen!=='string'||b.state.fen.length>200||Number(b.state.revision)!==Number(current.revision||0)+1)return bad(res,'Stale or invalid chess move',409);
         if(!/^[rnbqkpRNBQKP1-8/]+ [wb] (?:K?Q?k?q?|-)(?: [a-h][36]| -) \d+ \d+$/.test(b.state.fen))return bad(res,'Invalid chess position');
         room.gameState={fen:b.state.fen,pgn:String(b.state.pgn||'').slice(0,10000),turn:b.state.turn==='b'?'b':'w',revision:Number(b.state.revision)};
+        let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
+        if(verified.in_checkmate()){const color=verified.turn()==='w'?'b':'w';await finishRoom(room,room.players[color==='w'?0:1].memberId,false);}
+        else if(verified.in_draw()||verified.in_stalemate())await finishRoom(room,'',true);
       } else {
         room.gameState = b.state && typeof b.state==='object' ? b.state : room.gameState;
       }
@@ -955,20 +968,16 @@ async function api(req, res, url) {
       const room=mine();
       if(!room||room.status!=='playing')return bad(res,'No active match');
       if(room.hostId!==member.id)return bad(res,'Only the room host can submit the match result',403);
-      const isDraw=b.result==='draw';
-      const winnerId=String(b.winnerId||'');
+      if(room.status==='finished')return send(res,200,{ok:true,result:room.result,leaderboard:board()});
+      const isDraw=b.result==='draw';const winnerId=String(b.winnerId||'');
       if(!isDraw&&!room.players.some(p=>p.memberId===winnerId))return bad(res,'Winner must be a player in this room');
-      for(const p of room.players){
-        const c=ensureCard(p.memberId);c.played++;
-        if(isDraw){c.draws++;}
-        else if(p.memberId===winnerId){c.wins++;}
-        else{c.losses++;}
-      }
-      arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
-      arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
-      arcadeRooms[room.room-1]=null;
-      await save();
-      return send(res,200,{ok:true,leaderboard:board()});
+      if(room.game==='chess'&&room.gameState?.fen){let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
+        if(verified.in_checkmate()){const color=verified.turn()==='w'?'b':'w';await finishRoom(room,room.players[color==='w'?0:1].memberId,false);}
+        else if(verified.in_draw()||verified.in_stalemate())await finishRoom(room,'',true);
+        else if(b.result==='resign')await finishRoom(room,winnerId,false);
+        else return bad(res,'The chess game is not finished');
+      }else await finishRoom(room,winnerId,isDraw);
+      return send(res,200,{ok:true,result:room.result,leaderboard:board()});
     }
     if (route === '/api/arcade/admin/scorecards' && req.method === 'GET') {
       if(!admin)return bad(res,'God Admin only',403);
