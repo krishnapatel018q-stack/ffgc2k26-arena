@@ -1032,7 +1032,7 @@ async function api(req, res, url) {
       if (!member) return bad(res,'Member login required',401);
       const room=mine();
       if(!room||room.status!=='playing')return bad(res,'No active match');
-      if(room.hostId!==member.id)return bad(res,'Only the room host can submit the match result',403);
+      if(room.hostId!==member.id&&!(room.game==='checkers'&&b.result==='resign'))return bad(res,'Only the room host can submit the match result',403);
       if(room.status==='finished')return send(res,200,{ok:true,result:room.result,leaderboard:board()});
       const isDraw=b.result==='draw';const winnerId=String(b.winnerId||'');
       if(!isDraw&&!room.players.some(p=>p.memberId===winnerId))return bad(res,'Winner must be a player in this room');
