@@ -925,6 +925,26 @@ async function api(req, res, url) {
       room.lastActivityAt=Date.now();
       return send(res,200,{ok:true});
     }
+    if (route === '/api/arcade/room/finish' && req.method === 'POST') {
+      if (!member) return bad(res,'Member login required',401);
+      const room=mine();
+      if(!room||room.status!=='playing')return bad(res,'No active match');
+      if(room.hostId!==member.id)return bad(res,'Only the room host can submit the match result',403);
+      const isDraw=b.result==='draw';
+      const winnerId=String(b.winnerId||'');
+      if(!isDraw&&!room.players.some(p=>p.memberId===winnerId))return bad(res,'Winner must be a player in this room');
+      for(const p of room.players){
+        const c=ensureCard(p.memberId);c.played++;
+        if(isDraw){c.draws++;}
+        else if(p.memberId===winnerId){c.wins++;}
+        else{c.losses++;}
+      }
+      arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
+      arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
+      arcadeRooms[room.room-1]=null;
+      await save();
+      return send(res,200,{ok:true,leaderboard:board()});
+    }
     if (route === '/api/arcade/admin/scorecards' && req.method === 'GET') {
       if(!admin)return bad(res,'God Admin only',403);
       return send(res,200,{members:board(),leaderboardHistory:arcade.leaderboardHistory.slice(-30).reverse()});
