@@ -65,11 +65,6 @@ let db = initial;
 
 // Five shared rooms live only in process memory. They are never written to Supabase.
 const arcadeRooms = Array(5).fill(null);
-const arcadeWordDictionaryCache = new Map();
-const arcadeWordListPath = path.join(path.dirname(require.resolve('word-list')), 'words.txt');
-const arcadeEnglishWords = new Set(fs.readFileSync(arcadeWordListPath, 'utf8').split(/\\r?\\n/).map(w => w.trim().toLowerCase()).filter(w => /^[a-z]{5}$/.test(w)));
-arcadeEnglishWords.add('chair');
-arcadeEnglishWords.add('boxes');
 
 const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -891,15 +886,11 @@ async function api(req, res, url) {
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
     const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:r.game==='chess'&&r.status==='playing'?Number(r.turnStartedAt)||Date.now():null});
-    const validWord = async raw => { const word=String(raw||'').trim().toLowerCase(); return /^[a-z]{5}$/.test(word) && arcadeEnglishWords.has(word); };
-    const wordView = (room,viewer,viewerAdmin) => { const g=room.gameState||{}; const setter=room.players[1-(Number(g.guesserIndex)||0)]?.memberId; return {...g,secretWord:(viewerAdmin||viewer?.id===setter)?(g.secretWord||null):null}; };
-    const resolveWordRound = async (room,guesserWon,reason) => { const g=room.gameState;if(!g||!g.secretWord||g.resolved)return;g.resolved=true;g.lastWord=g.secretWord;g.lastResult={guesserId:room.players[g.guesserIndex].memberId,setterId:room.players[1-g.guesserIndex].memberId,guesserWon,reason,word:g.secretWord,at:Date.now()};g.score[g.guesserIndex]+=guesserWon?1:0;g.score[1-g.guesserIndex]+=guesserWon?0:1;g.secretWord=null;g.deadline=null;g.startedAt=null;g.attempts=[];g.revision=Number(g.revision||0)+1;const winnerIndex=g.score.findIndex(x=>x>=3);if(winnerIndex>=0){await finishRoom(room,room.players[winnerIndex].memberId,false);room.result.label=room.players[winnerIndex].name+' Wins';}else{g.guesserIndex=1-g.guesserIndex;g.round=Number(g.round||1)+1;g.resolved=false;room.lastActivityAt=Date.now();} };
-    const expireWordRound = async room => {const g=room?.gameState;if(!room||room.game!=='word'||room.status!=='playing'||!g?.secretWord||!g.deadline||Date.now()<g.deadline)return false;await resolveWordRound(room,false,'Time expired');return true;};
     const finishRoom = async (room,winnerId,isDraw=false) => {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
       room.status='finished';
-      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':(room.game==='dots'||room.game==='word')?(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins':(room.players.findIndex(p=>p.memberId===winnerId)===0?'White':'Black')+' Wins'};
+      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':room.game==='dots'?(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins':(room.players.findIndex(p=>p.memberId===winnerId)===0?'White':'Black')+' Wins'};
       arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
       arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
       await save();
@@ -919,11 +910,11 @@ async function api(req, res, url) {
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
-      if(current){await expireChessTurn(current);await expireWordRound(current);}
+      if(current)await expireChessTurn(current);
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
-          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='word'?wordView(current,member,admin):current.gameState||null}:null,
+          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
     }
     if (route === '/api/arcade/room/create' && req.method === 'POST') {
@@ -932,7 +923,7 @@ async function api(req, res, url) {
       const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
       if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
       if (arcadeRooms[roomIndex]) return bad(res,'This room is already occupied',409);
-      if (game!=='chess' && game!=='dots' && game!=='word') return bad(res,'Choose a supported Arcade game');
+      if (game!=='chess' && game!=='dots') return bad(res,'Choose a supported Arcade game');
       if (capacity!==2) return bad(res,'This game requires exactly 2 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
@@ -950,7 +941,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='word'){room.gameState={round:1,guesserIndex:1,score:[0,0],attempts:[],secretWord:null,startedAt:null,deadline:null,lastWord:null,lastResult:null,revision:0};}}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -963,25 +954,6 @@ async function api(req, res, url) {
       return send(res,200,{ok:true});
     }
 
-    if(route==='/api/arcade/word/set'&&req.method==='POST'){
-      if(!member)return bad(res,'Member login required',401);
-      const room=mine();if(!room||room.game!=='word'||room.status!=='playing')return bad(res,'No active Word Battle');
-      await expireWordRound(room);if(room.status==='finished')return bad(res,'Match finished');
-      const g=room.gameState,setterIndex=1-g.guesserIndex;if(room.players[setterIndex].memberId!==member.id)return bad(res,'Only the word setter can submit this round',403);
-      if(g.secretWord)return bad(res,'The secret word is already locked');
-      const word=String(b.word||'').trim().toLowerCase();if(!/^[a-z]{5}$/.test(word))return bad(res,'Enter exactly 5 English letters');
-      if(!(await validWord(word)))return bad(res,'That is not a recognised English word. Try a genuine 5-letter word.');
-      g.secretWord=word;g.startedAt=Date.now();g.deadline=g.startedAt+300000;g.attempts=[];g.revision=Number(g.revision||0)+1;room.lastActivityAt=Date.now();return send(res,200,{ok:true,deadline:g.deadline});
-    }
-    if(route==='/api/arcade/word/guess'&&req.method==='POST'){
-      if(!member)return bad(res,'Member login required',401);
-      const room=mine();if(!room||room.game!=='word'||room.status!=='playing')return bad(res,'No active Word Battle');
-      await expireWordRound(room);if(room.status==='finished')return bad(res,'Match finished');
-      const g=room.gameState;if(!g.secretWord)return bad(res,'The setter has not submitted a word yet');if(room.players[g.guesserIndex].memberId!==member.id)return bad(res,'It is not your guessing turn',403);
-      const guess=String(b.word||'').trim().toLowerCase();if(!/^[a-z]{5}$/.test(guess))return bad(res,'Guess must contain exactly 5 English letters');if(!(await validWord(guess)))return bad(res,'That is not a recognised English word. Enter a genuine word.');
-      const secret=g.secretWord,colors=Array(5).fill('red'),remaining={};for(let i=0;i<5;i++){if(guess[i]===secret[i])colors[i]='green';else remaining[secret[i]]=(remaining[secret[i]]||0)+1;}for(let i=0;i<5;i++)if(colors[i]!=='green'&&(remaining[guess[i]]||0)>0){colors[i]='yellow';remaining[guess[i]]--;}
-      const solved=guess===secret;g.attempts.push({guess,colors,at:Date.now()});g.revision=Number(g.revision||0)+1;room.lastActivityAt=Date.now();if(solved)await resolveWordRound(room,true,'Guessed correctly');else if(g.attempts.length>=5)await resolveWordRound(room,false,'All 5 attempts used');return send(res,200,{ok:true,solved,attempts:g.attempts.length,gameState:wordView(room,member,false)});
-    }
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
