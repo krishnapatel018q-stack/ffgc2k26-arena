@@ -895,7 +895,7 @@ async function api(req, res, url) {
       arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
       await save();
     };
-    const initialCheckers = () => ({pieces:Array.from({length:24},(_,i)=>{const row=Math.floor(i/8),col=i%8;return row<3?(row+col)%2===1?{id:'b'+i,r:row,c:col,side:1,king:false}:null:row>4?(row+col)%2===1?{id:'w'+i,r:row,c:col,side:0,king:false}:null:null;}).filter(Boolean),turn:0,forcedPiece:null,revision:0,moves:0,quietMoves:0});
+    const initialCheckers = () => ({pieces:Array.from({length:64},(_,i)=>{const row=Math.floor(i/8),col=i%8;return row<3?(row+col)%2===1?{id:'b'+i,r:row,c:col,side:1,king:false}:null:row>4?(row+col)%2===1?{id:'w'+i,r:row,c:col,side:0,king:false}:null:null;}).filter(Boolean),turn:0,forcedPiece:null,revision:0,moves:0,quietMoves:0});
     const checkerMoves = (g,side) => {
       const pieces=g.pieces.filter(p=>p.side===side&&(!g.forcedPiece||p.id===g.forcedPiece)),captures=[],steps=[],at=(r,c)=>g.pieces.find(p=>p.r===r&&p.c===c);
       for(const p of pieces){const dirs=p.king?[-1,1]:[side===0?-1:1];for(const dr of dirs)for(const dc of [-1,1]){
