@@ -1948,6 +1948,7 @@ const allowedFiles = new Set([
   // FFGC Arcade
   'arcade.js',
   'arcade.css',
+  'chess.min.js',
 
   // FFGC Eventverse
   'eventverse.js',
@@ -2024,6 +2025,15 @@ const server = http.createServer((req, res) => {
   // ALLOWED WEBSITE FILES
   if (!allowedFiles.has(file)) {
     return bad(res, 'Not found', 404);
+  }
+
+  // Serve the pinned chess engine from the installed npm dependency, not an external CDN.
+  if (file === 'chess.min.js') {
+    return fs.readFile(path.join(ROOT, 'node_modules', 'chess.js', 'chess.min.js'), (err, data) => {
+      if (err) { console.error('Chess engine file missing:', err.message); return bad(res, 'Chess engine unavailable', 503); }
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+      res.end(data);
+    });
   }
 
   // SERVE FILE
