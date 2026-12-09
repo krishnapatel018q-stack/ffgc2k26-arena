@@ -44,20 +44,19 @@ function chatMarkup(room) {
       const reply=(room.messages||[]).find(x=>x.id===m.replyTo);
       const reactions=Object.values(m.reactions||{}).reduce((a,e)=>(a[e]=(a[e]||0)+1,a),{});
       return `
-      <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official' : ''}" data-message-id="${esc(m.id)}">
-        <b>${esc(m.name)}</b>
+      <article class="cf-msg ${m.isMe ? 'cf-mine' : ''} ${m.isAdmin ? 'cf-official cf-god-admin-message' : ''}" data-message-id="${esc(m.id)}">
+        ${m.isAdmin
+          ? `<div class="cf-official-heading"><span class="cf-official-crown">♛</span><span>GOD ADMIN</span><small>OFFICIAL MESSAGE</small></div>`
+          : `<b>${esc(m.name)}</b>`}
         ${reply?`<div class="cf-reply-preview"><strong>${esc(reply.name)}</strong><span>${esc(reply.text||'Image shared')}</span></div>`:''}
         ${m.text ? `<p>${esc(m.text)}</p>` : ''}
         ${m.media ? `<img loading="lazy" src="/api/confession/media?id=${encodeURIComponent(m.id)}" alt="Shared image">` : ''}
         <small>${new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}${m.edited?' · edited':''}${m.pinned?' · pinned':''}</small>
         <div class="cf-message-actions">
           <button type="button" data-msg-action="reply" data-id="${esc(m.id)}">↩ Reply</button>
-          <button type="button" data-msg-action="react" data-emoji="👍" data-id="${esc(m.id)}">👍</button>
-          <button type="button" data-msg-action="react" data-emoji="❤️" data-id="${esc(m.id)}">❤️</button>
-          <button type="button" data-msg-action="react" data-emoji="😂" data-id="${esc(m.id)}">😂</button>
+          ${state?.admin?`<button type="button" data-msg-action="react" data-emoji="👍" data-id="${esc(m.id)}">👍</button><button type="button" data-msg-action="react" data-emoji="❤️" data-id="${esc(m.id)}">❤️</button><button type="button" data-msg-action="react" data-emoji="😂" data-id="${esc(m.id)}">😂</button>`:''}
           ${m.isMe&&!m.media?`<button type="button" data-msg-action="edit" data-id="${esc(m.id)}">Edit</button>`:''}
-          ${(m.isMe||state?.admin)?`<button type="button" data-msg-action="delete" data-id="${esc(m.id)}">Delete</button>`:''}
-          ${state?.admin?`<button type="button" data-msg-action="${m.pinned?'unpin':'pin'}" data-id="${esc(m.id)}">${m.pinned?'Unpin':'Pin'}</button>`:''}
+          ${state?.admin?`<button type="button" data-msg-action="delete" data-id="${esc(m.id)}">Delete</button><button type="button" data-msg-action="${m.pinned?'unpin':'pin'}" data-id="${esc(m.id)}">${m.pinned?'Unpin':'Pin'}</button>`:''}
         </div>
         ${Object.keys(reactions).length?`<div class="cf-reactions">${Object.entries(reactions).map(([e,n])=>`<span>${e} ${n}</span>`).join('')}</div>`:''}
       </article>`;
@@ -192,7 +191,7 @@ function renderAdmin() {
             name="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
             required>
-          <button type="submit">Send Photo as FFGC</button>
+          <button type="submit">Send Photo as God Admin</button>
         </form>
 
         <div class="cf-admin-chat">
@@ -528,6 +527,7 @@ function bindMessageActions(root) {
   });
   root.querySelectorAll('[data-msg-action]').forEach(btn=>btn.onclick=async()=>{
     const action=btn.dataset.msgAction,id=btn.dataset.id;
+    if(!state?.admin&&['react','delete','pin','unpin'].includes(action))return;
     if(action==='reply'){
       const msg=state?.room?.messages?.find(x=>x.id===id);replyTarget=msg?{id:msg.id,name:msg.name,text:msg.text||'Image shared'}:null;
       const area=root.querySelector('textarea[name="text"]');const banner=root.querySelector('#cfReplying');

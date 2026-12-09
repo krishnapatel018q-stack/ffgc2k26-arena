@@ -71,3 +71,42 @@
  #confessionRoom .cf-chat-search{width:100%;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:reduce){#confessionRoom .cf-msg{animation:none}}
+
+/* God Admin is an official announcement identity, not a participant bubble. */
+#confessionRoom .cf-msg.cf-god-admin-message{
+  align-self:center;
+  width:min(92%,680px);
+  max-width:680px;
+  box-sizing:border-box;
+  margin:8px auto;
+  padding:17px 19px;
+  border:1px solid rgba(226,190,112,.78);
+  border-radius:16px;
+  background:linear-gradient(120deg,rgba(70,51,22,.98),rgba(34,25,14,.98) 55%,rgba(62,44,20,.98));
+  box-shadow:0 0 0 1px rgba(225,186,102,.12),0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,238,190,.12);
+  text-align:center;
+}
+#confessionRoom .cf-official-heading{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding-bottom:10px;
+  margin-bottom:10px;
+  border-bottom:1px solid rgba(226,190,112,.25);
+  color:#f5d58d;
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:.17em;
+}
+#confessionRoom .cf-official-crown{font-size:17px;color:#ffe3a2;text-shadow:0 0 12px rgba(255,211,120,.45)}
+#confessionRoom .cf-official-heading small{padding:4px 7px;border:1px solid rgba(234,198,121,.36);border-radius:5px;color:#d5b875;font-size:8px;letter-spacing:.12em}
+#confessionRoom .cf-god-admin-message p{color:#fff0cf;font-size:14px;line-height:1.75;text-align:center}
+#confessionRoom .cf-god-admin-message small{color:#c9ae79;text-align:center}
+#confessionRoom .cf-god-admin-message .cf-message-actions{justify-content:center}
+#confessionRoom .cf-god-admin-message .cf-reply-preview{text-align:left}
+#confessionRoom .cf-god-admin-message img{max-width:min(100%,420px);border:1px solid rgba(226,190,112,.4);border-radius:12px}
+@media(max-width:520px){
+ #confessionRoom .cf-msg.cf-god-admin-message{width:96%;padding:14px 12px}
+ #confessionRoom .cf-official-heading{flex-wrap:wrap;letter-spacing:.12em}
+}

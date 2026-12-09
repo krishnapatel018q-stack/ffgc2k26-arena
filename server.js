@@ -750,7 +750,8 @@ async function api(req, res, url) {
       const allowed=admin||!!(member&&room&&room.status==='active'&&room.invited.includes(member.id)&&room.verified?.[member.id]&&!room.removed.includes(member.id));
       if(!allowed)return bad(res,'Confession Room access denied',403);
       const msg=room?.messages.find(x=>x.id===b.id);if(!msg)return bad(res,'Message not found',404);
-      const actor=admin?'god-admin':member.id;
+      if((b.action==='delete'||b.action==='react')&&!admin)return bad(res,'Only God Admin can delete messages or add reactions',403);
+      const actor='god-admin';
       if(b.action==='edit'){
         if(admin||msg.memberId!==member.id)return bad(res,'You can only edit your own message',403);
         if(!required(b.text,1500)||msg.media)return bad(res,'This message cannot be edited');
