@@ -890,10 +890,29 @@ async function api(req, res, url) {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
       room.status='finished';
-      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':room.game==='dots'?(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins':(room.players.findIndex(p=>p.memberId===winnerId)===0?'White':'Black')+' Wins'};
+      room.result={winnerId:isDraw?null:winnerId,isDraw,label:isDraw?'Draw':room.game==='dots'||room.game==='checkers'?(room.players.find(p=>p.memberId===winnerId)?.name||'Player')+' Wins':(room.players.findIndex(p=>p.memberId===winnerId)===0?'White':'Black')+' Wins'};
       arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
       arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
       await save();
+    };
+    const initialCheckers = () => ({pieces:Array.from({length:24},(_,i)=>{const row=Math.floor(i/8),col=i%8;return row<3?(row+col)%2===1?{id:'b'+i,r:row,c:col,side:1,king:false}:null:row>4?(row+col)%2===1?{id:'w'+i,r:row,c:col,side:0,king:false}:null:null;}).filter(Boolean),turn:0,forcedPiece:null,revision:0,moves:0,quietMoves:0});
+    const checkerMoves = (g,side) => {
+      const pieces=g.pieces.filter(p=>p.side===side&&(!g.forcedPiece||p.id===g.forcedPiece)),captures=[],steps=[],at=(r,c)=>g.pieces.find(p=>p.r===r&&p.c===c);
+      for(const p of pieces){const dirs=p.king?[-1,1]:[side===0?-1:1];for(const dr of dirs)for(const dc of [-1,1]){
+        const r=p.r+dr,c=p.c+dc;if(r<0||r>7||c<0||c>7)continue;const target=at(r,c);
+        if(!target)steps.push({from:{r:p.r,c:p.c},to:{r,c},pieceId:p.id,captureId:null});
+        else if(target.side!==side){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&!at(rr,cc))captures.push({from:{r:p.r,c:p.c},to:{r:rr,c:cc},pieceId:p.id,captureId:target.id});}
+      }}
+      return captures.length?captures:steps;
+    };
+    const playCheckerMove = (g,move) => {
+      const n={...g,pieces:g.pieces.map(p=>({...p})),revision:Number(g.revision||0)+1,moves:Number(g.moves||0)+1};
+      const p=n.pieces.find(x=>x.id===move.pieceId);if(!p)throw Error('Piece not found');const side=p.side;p.r=move.to.r;p.c=move.to.c;
+      if(move.captureId){n.pieces=n.pieces.filter(x=>x.id!==move.captureId);n.quietMoves=0;}else n.quietMoves=Number(n.quietMoves||0)+1;
+      if((p.side===0&&p.r===0)||(p.side===1&&p.r===7))p.king=true;
+      const more=!!move.captureId&&checkerMoves({...n,forcedPiece:p.id},side).some(x=>x.captureId);
+      if(more){n.turn=side;n.forcedPiece=p.id;}else{n.turn=1-side;n.forcedPiece=null;}
+      return n;
     };
     const expireChessTurn = async room => {
       if(!room||room.game!=='chess'||room.status!=='playing')return false;
@@ -923,7 +942,7 @@ async function api(req, res, url) {
       const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
       if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
       if (arcadeRooms[roomIndex]) return bad(res,'This room is already occupied',409);
-      if (game!=='chess' && game!=='dots') return bad(res,'Choose a supported Arcade game');
+      if (game!=='chess' && game!=='dots' && game!=='checkers') return bad(res,'Choose a supported Arcade game');
       if (capacity!==2) return bad(res,'This game requires exactly 2 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
@@ -941,7 +960,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -975,6 +994,20 @@ async function api(req, res, url) {
          if(next.moves>=60){const counts=room.players.map(p=>next.boxes.flat().filter(id=>id===p.memberId).length);if(counts[0]===counts[1])await finishRoom(room,'',true);else await finishRoom(room,room.players[counts[0]>counts[1]?0:1].memberId,false);}
          return send(res,200,{ok:true,gameState:room.gameState});
        }
+       if(room.game==='checkers'){
+         const current=room.gameState,playerIndex=room.players.findIndex(p=>p.memberId===member.id);
+         if(!current||playerIndex!==Number(current.turn))return bad(res,'It is not your turn',409);
+         if(Number(b.revision)!==Number(current.revision||0))return bad(res,'Board changed. Refresh and try again.',409);
+         const from=b.move?.from||{},to=b.move?.to||{};
+         if(![from.r,from.c,to.r,to.c].every(Number.isInteger)||from.r<0||from.r>7||from.c<0||from.c>7||to.r<0||to.r>7||to.c<0||to.c>7)return bad(res,'Invalid square');
+         const legal=checkerMoves(current,playerIndex),chosen=legal.find(m=>m.from.r===from.r&&m.from.c===from.c&&m.to.r===to.r&&m.to.c===to.c);
+         if(!chosen)return bad(res,legal.some(m=>m.captureId)?'A capture is mandatory. Choose a highlighted capture.':'That is not a legal move.',409);
+         const next=playCheckerMove(current,chosen);room.gameState=next;room.lastActivityAt=Date.now();
+         const opponent=1-next.turn,remaining=next.pieces.filter(p=>p.side===opponent).length;
+         if(!remaining||!checkerMoves(next,opponent).length)await finishRoom(room,room.players[playerIndex].memberId,false);
+         else if(next.quietMoves>=80)await finishRoom(room,'',true);
+         return send(res,200,{ok:true,gameState:room.gameState});
+       }
        if(room.game!=='chess')return bad(res,'Unsupported game');
       // Ephemeral chess position only. Moves are accepted in strict alternating player order.
       if(room.game==='chess'){
@@ -1003,7 +1036,8 @@ async function api(req, res, url) {
       if(room.status==='finished')return send(res,200,{ok:true,result:room.result,leaderboard:board()});
       const isDraw=b.result==='draw';const winnerId=String(b.winnerId||'');
       if(!isDraw&&!room.players.some(p=>p.memberId===winnerId))return bad(res,'Winner must be a player in this room');
-      if(room.game==='chess'&&room.gameState?.fen){let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
+      if(room.game==='checkers'&&b.result==='resign'){await finishRoom(room,winnerId,false);}
+      else if(room.game==='chess'&&room.gameState?.fen){let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
         if(verified.in_checkmate()){const color=verified.turn()==='w'?'b':'w';await finishRoom(room,room.players[color==='w'?0:1].memberId,false);}
         else if(verified.in_draw()||verified.in_stalemate())await finishRoom(room,'',true);
         else if(b.result==='resign')await finishRoom(room,winnerId,false);
