@@ -887,7 +887,7 @@ async function api(req, res, url) {
     const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length});
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
-      const current = mine();
+      const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
