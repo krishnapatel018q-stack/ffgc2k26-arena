@@ -514,11 +514,11 @@ async function api(req, res, url) {
     res.setHeader('Set-Cookie',`arena_member=${v}.${sign('member:'+v)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${process.env.COOKIE_SECURE==='true'?'; Secure':''}`);
     return send(res,200,{ok:true,name:m.name});
   }
-  // God Admin-only hard shutdown: approved testers and God Admin can enter.
-  if (db.settings.siteMode === 'shutdown' && !admin && !isTester(req)) {
-    if (route === '/api/public' && req.method === 'GET') return send(res,200,{settings:{siteMode:'shutdown'},locked:true,leaderboard:[],tasks:[],announcements:[],polls:[],teams:[],spotlight:[],publicProfiles:[],admin:false});
-    if (route === '/api/login' && req.method === 'POST') { /* permit God Admin login below */ }
-    else return bad(res,'Arena temporarily closed by God Admin',503);
+  // Any non-public mode is closed to ordinary members. Only God Admin and explicitly approved testers pass.
+  if (db.settings.siteMode !== 'public' && !admin && !isTester(req)) {
+    if (route === '/api/public' && req.method === 'GET') return send(res,200,{settings:{siteMode:db.settings.siteMode},locked:true,leaderboard:[],tasks:[],announcements:[],polls:[],teams:[],spotlight:[],publicProfiles:[],admin:false});
+    if (route === '/api/login' && req.method === 'POST') { /* allow God Admin login */ }
+    else return bad(res,'Arena is in restricted mode. Approved tester access is required.',503);
   }
 
 
