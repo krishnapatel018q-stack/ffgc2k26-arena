@@ -1015,8 +1015,8 @@ async function api(req, res, url) {
          const legal=checkerMoves(current,playerIndex),chosen=legal.find(m=>m.from.r===from.r&&m.from.c===from.c&&m.to.r===to.r&&m.to.c===to.c);
          if(!chosen)return bad(res,legal.some(m=>m.captureId)?'A capture is mandatory. Choose a highlighted capture.':'That is not a legal move.',409);
          const next=playCheckerMove(current,chosen);room.gameState=next;if(next.turn!==current.turn)room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();
-         const opponent=1-next.turn,remaining=next.pieces.filter(p=>p.side===opponent).length;
-         if(!remaining||!checkerMoves(next,opponent).length)await finishRoom(room,room.players[playerIndex].memberId,false);
+         const sideToMove=next.turn,remaining=next.pieces.filter(p=>p.side===sideToMove).length;
+         if(!remaining||!checkerMoves(next,sideToMove).length)await finishRoom(room,room.players[playerIndex].memberId,false);
          else if(next.quietMoves>=80)await finishRoom(room,'',true);
          return send(res,200,{ok:true,gameState:room.gameState});
        }
