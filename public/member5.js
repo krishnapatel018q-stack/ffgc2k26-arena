@@ -21,7 +21,7 @@
       "eliminationArena",
       "decisionChamber"
     ]],
-    ["auction", "◆", "Auction", ["auctionHouse"]],
+    ["arcade", "♟", "Arcade", ["arcadeHall"]],
     ["spotlight", "✦", "Hall", ["spotlightSection"]],
     ["news", "▤", "News", ["announcements"]],
     ["profile", "◉", "Profile", ["myProfile", "supportMember"]]
@@ -1034,7 +1034,7 @@
     const titles = {
       ranks: "THE LEADERBOARD",
       events: "THE COMPETITION",
-      auction: "ROYAL AUCTION HOUSE",
+      arcade: "FFGC ARCADE",
       spotlight: "HALL OF LEGENDS",
       news: "OFFICIAL BULLETIN",
       profile: "PLAYER IDENTITY"
