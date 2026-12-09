@@ -119,3 +119,15 @@
 body.cf-image-viewer-open{overflow:hidden}
 #confessionRoom .cf-msg img{cursor:zoom-in;touch-action:manipulation}
 #confessionRoom .cf-send button:disabled{opacity:.65;cursor:wait}
+
+
+/* God Admin history uses the same bounded image layout and fullscreen affordance. */
+#confessionAdmin .cf-admin-chat .cf-msg{max-width:min(88%,560px);box-sizing:border-box;overflow:hidden}
+#confessionAdmin .cf-admin-chat .cf-msg img{display:block;width:auto;max-width:min(100%,320px);max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;cursor:zoom-in;touch-action:manipulation}
+#confessionAdmin .cf-admin-chat .cf-msg.cf-god-admin-message{width:min(92%,680px);max-width:680px}
+#confessionAdmin .cf-admin-chat .cf-chat{max-width:100%;box-sizing:border-box}
+#confessionAdmin .cf-admin-chat .cf-msg img,
+#confessionRoom .cf-msg img,
+#cfImageViewer img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#confessionRoom,#confessionAdmin,#cfImageViewer{-webkit-touch-callout:none}
+@media print{#confessionRoom,#confessionAdmin,#cfImageViewer{display:none!important}}
