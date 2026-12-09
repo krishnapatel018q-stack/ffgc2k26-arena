@@ -66,6 +66,10 @@ let db = initial;
 // Five shared rooms live only in process memory. They are never written to Supabase.
 const arcadeRooms = Array(5).fill(null);
 const arcadeWordDictionaryCache = new Map();
+const arcadeWordListPath = path.join(path.dirname(require.resolve('word-list')), 'words.txt');
+const arcadeEnglishWords = new Set(fs.readFileSync(arcadeWordListPath, 'utf8').split(/\\r?\\n/).map(w => w.trim().toLowerCase()).filter(w => /^[a-z]{5}$/.test(w)));
+arcadeEnglishWords.add('chair');
+arcadeEnglishWords.add('boxes');
 
 const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -887,7 +891,7 @@ async function api(req, res, url) {
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
     const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:r.game==='chess'&&r.status==='playing'?Number(r.turnStartedAt)||Date.now():null});
-    const validWord = async raw => { const word=String(raw||'').trim().toLowerCase(); if(!/^[a-z]{5}$/.test(word))return false; if(arcadeWordDictionaryCache.has(word))return arcadeWordDictionaryCache.get(word); let ok=false; try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:controller.signal});clearTimeout(timer);ok=response.ok;}catch{} arcadeWordDictionaryCache.set(word,ok);if(arcadeWordDictionaryCache.size>5000)arcadeWordDictionaryCache.clear();return ok; };
+    const validWord = async raw => { const word=String(raw||'').trim().toLowerCase(); return /^[a-z]{5}$/.test(word) && arcadeEnglishWords.has(word); };
     const wordView = (room,viewer,viewerAdmin) => { const g=room.gameState||{}; const setter=room.players[1-(Number(g.guesserIndex)||0)]?.memberId; return {...g,secretWord:(viewerAdmin||viewer?.id===setter)?(g.secretWord||null):null}; };
     const resolveWordRound = async (room,guesserWon,reason) => { const g=room.gameState;if(!g||!g.secretWord||g.resolved)return;g.resolved=true;g.lastWord=g.secretWord;g.lastResult={guesserId:room.players[g.guesserIndex].memberId,setterId:room.players[1-g.guesserIndex].memberId,guesserWon,reason,word:g.secretWord,at:Date.now()};g.score[g.guesserIndex]+=guesserWon?1:0;g.score[1-g.guesserIndex]+=guesserWon?0:1;g.secretWord=null;g.deadline=null;g.startedAt=null;g.attempts=[];g.revision=Number(g.revision||0)+1;const winnerIndex=g.score.findIndex(x=>x>=3);if(winnerIndex>=0){await finishRoom(room,room.players[winnerIndex].memberId,false);room.result.label=room.players[winnerIndex].name+' Wins';}else{g.guesserIndex=1-g.guesserIndex;g.round=Number(g.round||1)+1;g.resolved=false;room.lastActivityAt=Date.now();} };
     const expireWordRound = async room => {const g=room?.gameState;if(!room||room.game!=='word'||room.status!=='playing'||!g?.secretWord||!g.deadline||Date.now()<g.deadline)return false;await resolveWordRound(room,false,'Time expired');return true;};
