@@ -32,6 +32,70 @@ function say(e) {
   alert(e.message || String(e));
 }
 
+function readAsDataUrl(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Image could not be read on this device.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function imageUploadData(file) {
+  if(!file || !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error('Choose a JPG, PNG, WEBP or GIF image.');
+  if(file.type==='image/gif') {
+    if(file.size>7*1024*1024) throw new Error('GIF images must be 7 MB or smaller.');
+    return readAsDataUrl(file);
+  }
+  if(file.size<=5*1024*1024) return readAsDataUrl(file);
+  if(typeof createImageBitmap!=='function') throw new Error('This image is too large. Choose an image under 5 MB.');
+  let bitmap;
+  try { bitmap=await createImageBitmap(file); }
+  catch { throw new Error('This image format could not be prepared. Try saving it as JPG or PNG.'); }
+  try {
+    const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx) throw new Error('Image processing is unavailable on this device.');
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const mime=file.type==='image/png'?'image/webp':file.type;
+    let blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.82));
+    if(!blob) throw new Error('Image compression failed.');
+    if(blob.size>7*1024*1024) blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.62));
+    if(!blob||blob.size>7*1024*1024) throw new Error('Image is still larger than 7 MB after compression.');
+    return await readAsDataUrl(blob);
+  } finally { bitmap.close?.(); }
+}
+
+function showConfessionImage(src) {
+  let viewer=document.getElementById('cfImageViewer');
+  if(!viewer){
+    viewer=document.createElement('div');
+    viewer.id='cfImageViewer';
+    viewer.innerHTML='<button type="button" class="cf-image-viewer-close" aria-label="Close image">×</button><img alt="Full-screen shared image">';
+    document.body.appendChild(viewer);
+    viewer.addEventListener('click',e=>{if(e.target===viewer||e.target.closest('.cf-image-viewer-close'))viewer.classList.remove('is-open');});
+  }
+  const image=viewer.querySelector('img');
+  image.src=src;
+  viewer.classList.add('is-open');
+  document.body.classList.add('cf-image-viewer-open');
+  viewer.querySelector('button').focus({preventScroll:true});
+}
+
+document.addEventListener('click',e=>{
+  const image=e.target.closest('#confessionRoom .cf-msg img');
+  if(image){e.preventDefault();showConfessionImage(image.currentSrc||image.src);}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const viewer=document.getElementById('cfImageViewer');
+    if(viewer?.classList.contains('is-open')) viewer.classList.remove('is-open');
+  }
+});
+
 function chatMarkup(room) {
   const pinned=(room.messages||[]).find(m=>m.pinned);
   return `<div class="cf-chat-tools">
@@ -279,38 +343,24 @@ function renderAdmin() {
     };
   }
 
-  /* ADMIN IMAGE */
+  /* ADMIN IMAGE — validate, compress large photos, and surface upload errors. */
   const adminMedia = $('cfAdminMedia');
-
   if (adminMedia) {
     adminMedia.onsubmit = async e => {
       e.preventDefault();
-
-      const f = adminMedia.elements.file.files[0];
-      if (!f) return;
-
-      if (f.size > 7 * 1024 * 1024) {
-        alert('Maximum image size is 7 MB');
-        return;
-      }
-
+      const f=adminMedia.elements.file.files[0];
+      if(!f)return;
+      const button=adminMedia.querySelector('button[type="submit"]');
+      const label=button?.textContent||'Send Photo as God Admin';
+      if(button){button.disabled=true;button.textContent='Uploading image…';}
       document.activeElement?.blur();
-
-      const reader = new FileReader();
-
-      reader.onload = async () => {
-        try {
-          await api('media', {
-            data: reader.result,
-            name: f.name
-          });
-          await refresh();
-        } catch (err) {
-          say(err);
-        }
-      };
-
-      reader.readAsDataURL(f);
+      try {
+        const data=await imageUploadData(f);
+        await api('media',{data,name:f.name});
+        adminMedia.reset();
+        await refresh();
+      } catch(err) { say(err); }
+      finally { if(button){button.disabled=false;button.textContent=label;} }
     };
   }
 
@@ -483,36 +533,22 @@ function renderMember() {
   }
 
   const media = $('cfMedia');
-
   if (media) {
     media.onsubmit = async e => {
       e.preventDefault();
-
-      const f = media.elements.file.files[0];
-      if (!f) return;
-
-      if (f.size > 7 * 1024 * 1024) {
-        alert('Maximum image size is 7 MB');
-        return;
-      }
-
+      const f=media.elements.file.files[0];
+      if(!f)return;
+      const button=media.querySelector('button[type="submit"]');
+      const label=button?.textContent||'Send Photo';
+      if(button){button.disabled=true;button.textContent='Uploading image…';}
       document.activeElement?.blur();
-
-      const reader = new FileReader();
-
-      reader.onload = async () => {
-        try {
-          await api('media', {
-            data: reader.result,
-            name: f.name
-          });
-          await refresh();
-        } catch (err) {
-          say(err);
-        }
-      };
-
-      reader.readAsDataURL(f);
+      try {
+        const data=await imageUploadData(f);
+        await api('media',{data,name:f.name});
+        media.reset();
+        await refresh();
+      } catch(err) { say(err); }
+      finally { if(button){button.disabled=false;button.textContent=label;} }
     };
   }
 
