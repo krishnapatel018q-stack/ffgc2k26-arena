@@ -6,8 +6,24 @@ let state=null,selectedRoom=null,adminLoaded=false,chessSelection=null;
 const toast=m=>{const t=$('toast');if(t){t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}else alert(m)};
 function scoreCard(c){return `<div class="arcade-score-grid"><div><b>${c.played}</b><small>PLAYED</small></div><div><b>${c.wins}</b><small>WINS</small></div><div><b>${c.draws}</b><small>DRAWS</small></div><div><b>${c.losses}</b><small>LOSSES</small></div><div><b>${c.points}</b><small>POINTS</small></div><div><b>${c.winRate}%</b><small>WIN RATE</small></div></div>`}
 function renderRooms(){if(!$('arcadeRooms')||!state)return;$('arcadeRooms').innerHTML=state.rooms.map(r=>{const full=r.status!=='available';return `<article class="arcade-room ${full?'is-busy':'is-open'}"><div class="arcade-room-top"><span>ROOM ${String(r.room).padStart(2,'0')}</span><i>${full?'● OCCUPIED':'● AVAILABLE'}</i></div><div class="arcade-room-icon">${r.game==='chess'?'♟':r.game==='ludo'?'🎲':'✦'}</div><h4>${full?(r.game==='chess'?'Chess':'Ludo')+' Match':'Open Game Room'}</h4><p>${full?r.joined+' / '+r.capacity+' players':'Choose a game and invite your players'}</p><button type="button" class="arcade-room-btn" data-room="${r.room}" ${full?'disabled':''}>${full?'In Progress':'Enter Room'}</button></article>`}).join('');}
+let chessEngineLoading=false,chessEngineFailed=false;
+function loadChessEngine(){
+ if(typeof window.Chess==='function')return Promise.resolve(true);
+ if(chessEngineLoading)return new Promise(resolve=>{const t=setInterval(()=>{if(typeof window.Chess==='function'){clearInterval(t);resolve(true)}else if(chessEngineFailed){clearInterval(t);resolve(false)}},150)});
+ chessEngineLoading=true;
+ const urls=['https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js','https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js'];
+ return new Promise(resolve=>{
+  const tryNext=i=>{
+   if(i>=urls.length){chessEngineFailed=true;chessEngineLoading=false;resolve(false);return;}
+   const sc=document.createElement('script');sc.src=urls[i];sc.onload=()=>{chessEngineLoading=false;if(typeof window.Chess==='function')resolve(true);else tryNext(i+1)};sc.onerror=()=>{sc.remove();tryNext(i+1)};document.head.appendChild(sc);
+  };tryNext(0);
+ });
+}
 function renderChess(r){
- if(typeof window.Chess!=='function')return '<div class="arcade-game-pending">Chess engine could not load. Refresh the page and try again.</div>';
+ if(typeof window.Chess!=='function'){
+  loadChessEngine().then(ok=>{if(ok)renderCurrent();else{const n=$('arcadeCurrentRoom');if(n)n.querySelector('.arcade-game-pending').textContent='Chess engine could not load from either source. Check network access and retry.'}});
+  return '<div class="arcade-game-pending">Loading chess engine…</div>';
+ }
  const fen=r.gameState?.fen||'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
  let game;try{game=new Chess(fen)}catch{return '<div class="arcade-game-pending">Chess position error. Please leave and create a new room.</div>'}
  const me=state.member?.id,seat=r.players.findIndex(p=>p.id===me),white=seat===0,turn=game.turn()==='w',mineTurn=(white&&turn)||(!white&&!turn);
