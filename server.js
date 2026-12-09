@@ -874,7 +874,7 @@ async function api(req, res, url) {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = mine();
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
-        rooms:arcadeRooms.map(r=>r?roomPublic(r):({room:arcadeRooms.indexOf(r)+1,status:'available',game:null,capacity:0,joined:0})),
+        rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
           players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
