@@ -110,3 +110,12 @@
  #confessionRoom .cf-msg.cf-god-admin-message{width:96%;padding:14px 12px}
  #confessionRoom .cf-official-heading{flex-wrap:wrap;letter-spacing:.12em}
 }
+
+/* Shared image fullscreen viewer — available to members and God Admin. */
+#cfImageViewer{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(3,3,7,.96);backdrop-filter:blur(12px)}
+#cfImageViewer.is-open{display:flex}
+#cfImageViewer img{display:block;max-width:100%;max-height:calc(100dvh - 40px);width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 70px #000b}
+#cfImageViewer .cf-image-viewer-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:1px solid #d9b66d88;border-radius:50%;background:#17120def;color:#f4d99b;font-size:30px;line-height:1;cursor:pointer;z-index:2}
+body.cf-image-viewer-open{overflow:hidden}
+#confessionRoom .cf-msg img{cursor:zoom-in;touch-action:manipulation}
+#confessionRoom .cf-send button:disabled{opacity:.65;cursor:wait}
