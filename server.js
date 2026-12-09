@@ -939,12 +939,24 @@ async function api(req, res, url) {
       return true;
     };
 
+    if (route === '/api/arcade/room/lock' && req.method === 'POST') {
+      if (!isAdmin(req)) return bad(res,'God Admin access required',403);
+      const roomIndex=Number(b.room)-1, locked=!!b.locked;
+      if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
+      db.settings ||= {};
+      db.settings.arcadeRoomLocks ||= {};
+      if (locked && arcadeRooms[roomIndex]) return bad(res,'This room already has a real match or player. Finish it before locking.');
+      if (locked) db.settings.arcadeRoomLocks[String(roomIndex+1)] = true;
+      else delete db.settings.arcadeRoomLocks[String(roomIndex+1)];
+      await save();
+      return send(res,200,{ok:true,room:roomIndex+1,locked});
+    }
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing' && r.game==='colorsequence') || arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
       if(current){await expireChessTurn(current);await expireCheckersTurn(current);await expireColorSequenceTurn(current);}
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
-        rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
+        rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):((db.settings?.arcadeRoomLocks||{})[String(i+1)]?({room:i+1,status:'locked',locked:true,game:null,capacity:0,joined:0}):({room:i+1,status:'available',locked:false,game:null,capacity:0,joined:0}))),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
           players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='colorsequence'?colorSequenceView(current,member,admin):current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
@@ -955,6 +967,7 @@ async function api(req, res, url) {
       const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
       if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
       if (arcadeRooms[roomIndex]) return bad(res,'This room is already occupied',409);
+      if ((db.settings?.arcadeRoomLocks||{})[String(roomIndex+1)]) return bad(res,'This room is locked by God Admin',409);
       if (game!=='chess' && game!=='dots' && game!=='checkers' && game!=='colorsequence') return bad(res,'Choose a supported Arcade game');
       if (capacity!==2) return bad(res,'This game requires exactly 2 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
