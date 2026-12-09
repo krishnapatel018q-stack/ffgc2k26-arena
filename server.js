@@ -987,7 +987,8 @@ async function api(req, res, url) {
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
-      if(room.game==='chess'&&await expireChessTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);\n       if(room.game==='checkers'&&await expireCheckersTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);
+      if(room.game==='chess'&&await expireChessTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409); 
+       if(room.game==='checkers'&&await expireCheckersTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);
       if(room.game==='dots'){
          const current=room.gameState,playerIndex=room.players.findIndex(p=>p.memberId===member.id);
          if(!current||playerIndex!==Number(current.turn))return bad(res,'It is not your turn',409);
