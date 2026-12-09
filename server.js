@@ -878,14 +878,14 @@ async function api(req, res, url) {
     };
     const viewCard = m => {
       const c = ensureCard(m.id);
-      const points = c.wins * 20 + c.draws * 5 - c.losses * 10 + (Number(c.ludoPoints)||0);
+      const points = c.wins * 20 + c.draws * 5 - c.losses * 10;
       return { memberId:m.id, name:m.name, played:c.played, wins:c.wins, losses:c.losses, draws:c.draws,
         points, winRate:c.played ? Math.round(c.wins / c.played * 1000) / 10 : 0 };
     };
     const board = () => db.members.map(viewCard).sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
-    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:(r.game==='chess'||r.game==='ludo')&&r.status==='playing'?Number(r.turnStartedAt)||Date.now():null});
+    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:r.game==='chess'&&r.status==='playing'?Number(r.turnStartedAt)||Date.now():null});
     const finishRoom = async (room,winnerId,isDraw=false) => {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
@@ -907,46 +907,14 @@ async function api(req, res, url) {
       return true;
     };
 
-    const ludoPointsFor = count => count===4?[60,30,10,0]:count===3?[40,20,0]:count===2?[20,0]:[0];
-    const finishLudo = async room => {
-      const g=room.gameState;if(!g||g.finished)return;
-      const survivors=room.players.filter(p=>!g.kicked.includes(p.memberId));
-      const rankedIds=[...g.placements,...survivors.filter(p=>!g.placements.includes(p.memberId)).map(p=>p.memberId)];
-      const scores=ludoPointsFor(survivors.length);
-      for(const p of room.players){
-        const c=ensureCard(p.memberId);c.played++;c.ludoPoints=(Number(c.ludoPoints)||0)+(g.kicked.includes(p.memberId)?0:(scores[rankedIds.indexOf(p.memberId)]||0));
-        if(rankedIds[0]===p.memberId)c.wins++;else c.losses++;
-      }
-      g.finished=true;room.status='finished';
-      room.result={winnerId:rankedIds[0]||null,label:rankedIds.length?'Ludo finished · '+(room.players.find(p=>p.memberId===rankedIds[0])?.name||'Winner')+' won':'Ludo finished',placements:rankedIds.map((id,i)=>({memberId:id,name:room.players.find(p=>p.memberId===id)?.name||'Player',place:i+1,points:scores[i]||0})),kicked:g.kicked.slice()};
-      arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
-      arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);await save();
-    };
-    const nextLudoTurn = g => {
-      const active=g.activeIds||[];if(!active.length)return null;
-      const start=Math.max(-1,g.order.indexOf(g.turnPlayerId));
-      for(let step=1;step<=g.order.length;step++){const id=g.order[(start+step)%g.order.length];if(active.includes(id))return id;}
-      return active[0];
-    };
-    const expireLudoTurn = async room => {
-      if(!room||room.game!=='ludo'||room.status!=='playing')return false;
-      const g=room.gameState,started=Number(room.turnStartedAt)||Date.now();
-      if(!g||Date.now()-started<30000)return false;
-      const id=g.turnPlayerId;if(!id)return false;
-      if(!g.kicked.includes(id))g.kicked.push(id);
-      g.activeIds=g.activeIds.filter(x=>x!==id);delete g.queuedDice[id];g.dice=null;g.phase='roll';
-      if(!g.activeIds.length){await finishLudo(room);return true;}
-      g.turnPlayerId=nextLudoTurn(g);room.turnStartedAt=Date.now();g.revision++;
-      return true;
-    };
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
-      if(current){await expireChessTurn(current);await expireLudoTurn(current);}
+      if(current)await expireChessTurn(current);
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
-          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='ludo'&&current.gameState?{...current.gameState,queuedDice:admin?current.gameState.queuedDice:{}}:current.gameState||null}:null,
+          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
     }
     if (route === '/api/arcade/room/create' && req.method === 'POST') {
@@ -955,9 +923,8 @@ async function api(req, res, url) {
       const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
       if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
       if (arcadeRooms[roomIndex]) return bad(res,'This room is already occupied',409);
-      if (!['chess','ludo'].includes(game)) return bad(res,'Game not available yet');
+      if (game!=='chess') return bad(res,'Only Chess is currently available');
       if (game==='chess'&&capacity!==2) return bad(res,'Chess requires exactly 2 players');
-      if (game==='ludo'&&(!Number.isInteger(capacity)||capacity<2||capacity>4)) return bad(res,'Ludo supports 2 to 4 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
         players:[{memberId:member.id,name:member.name}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
@@ -974,7 +941,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='ludo'){const order=room.players.map(p=>p.memberId);room.gameState={order,activeIds:order.slice(),turnPlayerId:order[0],tokens:Object.fromEntries(order.map(id=>[id,[-1,-1,-1,-1]])),dice:null,phase:'roll',queuedDice:{},placements:[],kicked:[],revision:0,finished:false};room.turnStartedAt=Date.now();}}
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
@@ -987,51 +954,11 @@ async function api(req, res, url) {
       return send(res,200,{ok:true});
     }
 
-    if(route==='/api/arcade/ludo/admin-dice'&&req.method==='POST'){
-      if(!admin)return bad(res,'God Admin only',403);
-      const room=arcadeRooms.find(r=>r&&r.game==='ludo'&&r.status==='playing');
-      if(!room)return bad(res,'No active Ludo match');
-      const g=room.gameState;if(g.phase!=='roll')return bad(res,'The player has already rolled. Set the next dice on their next turn.');if(!Number.isInteger(Number(b.value))||Number(b.value)<1||Number(b.value)>6)return bad(res,'Choose a dice number from 1 to 6');
-      g.queuedDice[g.turnPlayerId]=Number(b.value);g.revision++;
-      return send(res,200,{ok:true,player:room.players.find(p=>p.memberId===g.turnPlayerId)?.name,value:Number(b.value)});
-    }
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
       if(room.game==='chess'&&await expireChessTurn(room))return bad(res,'30-second move timer expired. Your opponent wins.',409);
-      if(!['chess','ludo'].includes(room.game))return bad(res,'Unsupported game');
-      // Ludo state is server-authoritative; no client-supplied board state is trusted.
-      if(room.game==='ludo'){
-        await expireLudoTurn(room);if(room.status!=='playing')return bad(res,'Match finished after timeout',409);
-        const g=room.gameState;if(g.turnPlayerId!==member.id)return bad(res,'It is not your turn',409);
-        const action=String(b.action||'');
-        if(action==='roll'){
-          if(g.phase!=='roll')return bad(res,'Move a token before rolling again');
-          const value=g.queuedDice[member.id]||crypto.randomInt(1,7);delete g.queuedDice[member.id];g.dice=value;g.phase='move';g.revision++;
-          const tokens=g.tokens[member.id]||[];
-          const movable=tokens.map((pos,i)=>({i,pos})).filter(x=>x.pos<0?value===6:x.pos+value<=56).map(x=>x.i);
-          if(!movable.length){g.dice=null;g.phase='roll';g.turnPlayerId=nextLudoTurn(g);room.turnStartedAt=Date.now();g.revision++;}
-          return send(res,200,{ok:true,value,movable,gameState:g});
-        }
-        if(action==='move'){
-          if(g.phase!=='move'||!Number.isInteger(Number(b.token))||Number(b.token)<0||Number(b.token)>3)return bad(res,'Roll the dice and choose a valid token');
-          const idx=Number(b.token),tokens=g.tokens[member.id],old=tokens[idx],value=g.dice;
-          if(old<0&&value!==6)return bad(res,'A 6 is required to bring a token out');
-          const next=old<0?0:old+value;if(next>56)return bad(res,'You need the exact number to reach home');
-          const offsets=[0,13,26,39],safe=[0,8,13,21,26,34,39,47],seat=room.players.findIndex(p=>p.memberId===member.id),track=next<=51?(offsets[seat]+next)%52:-1;let captured=false;
-          tokens[idx]=next;
-          if(track>=0&&!safe.includes(track)){
-            for(const p of room.players){if(p.memberId===member.id||g.kicked.includes(p.memberId))continue;const other=g.tokens[p.memberId]||[],otherSeat=room.players.findIndex(x=>x.memberId===p.memberId);for(let k=0;k<4;k++){if(other[k]>=0&&other[k]<=51&&(offsets[otherSeat]+other[k])%52===track){other[k]=-1;captured=true;}}}
-          }
-          if(tokens.every(x=>x===56)){if(!g.placements.includes(member.id))g.placements.push(member.id);g.activeIds=g.activeIds.filter(x=>x!==member.id);}
-          const extra=value===6||captured;
-          if(g.activeIds.length===0){await finishLudo(room);return send(res,200,{ok:true,finished:true,gameState:g,result:room.result});}
-          if(extra&&g.activeIds.includes(member.id)){g.turnPlayerId=member.id;}else{g.turnPlayerId=nextLudoTurn(g);}
-          g.dice=null;g.phase='roll';room.turnStartedAt=Date.now();g.revision++;
-          return send(res,200,{ok:true,gameState:g,result:room.result||null});
-        }
-        return bad(res,'Unknown Ludo action');
-      }
+      if(room.game!=='chess')return bad(res,'Unsupported game');
       // Ephemeral chess position only. Moves are accepted in strict alternating player order.
       if(room.game==='chess'){
         const playerIndex=room.players.findIndex(p=>p.memberId===member.id);
@@ -1059,7 +986,6 @@ async function api(req, res, url) {
       if(room.status==='finished')return send(res,200,{ok:true,result:room.result,leaderboard:board()});
       const isDraw=b.result==='draw';const winnerId=String(b.winnerId||'');
       if(!isDraw&&!room.players.some(p=>p.memberId===winnerId))return bad(res,'Winner must be a player in this room');
-      if(room.game==='ludo')return bad(res,'Ludo results are calculated automatically by the game');
       if(room.game==='chess'&&room.gameState?.fen){let verified;try{verified=new ServerChess(room.gameState.fen);}catch{return bad(res,'Invalid chess position');}
         if(verified.in_checkmate()){const color=verified.turn()==='w'?'b':'w';await finishRoom(room,room.players[color==='w'?0:1].memberId,false);}
         else if(verified.in_draw()||verified.in_stalemate())await finishRoom(room,'',true);
