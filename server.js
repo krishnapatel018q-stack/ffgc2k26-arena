@@ -1904,6 +1904,10 @@ const allowedFiles = new Set([
   'confession.js',
   'confession.css',
 
+  // FFGC Arcade
+  'arcade.js',
+  'arcade.css',
+
   // FFGC Eventverse
   'eventverse.js',
   'eventverse.css',
