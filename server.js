@@ -925,7 +925,7 @@ async function api(req, res, url) {
       room.result.label=winner.name+' Wins — '+loser.name+' timed out and was removed from the match';room.result.kickedMemberId=loser.memberId;
       return true;
     };
-    const colorSequenceView = (room,viewer,adminView) => { const g=room.gameState; if(!g)return null; const seat=room.players.findIndex(p=>p.memberId===viewer?.id); const reveal=!!adminView||seat===g.turn; return {...g,sequence:reveal?g.sequence:[],sequenceLength:g.sequence.length}; };
+    const colorSequenceView = (room,viewer,adminView) => { const g=room.gameState; if(!g)return null; const seat=room.players.findIndex(p=>p.memberId===viewer?.id); const reveal=!!adminView||seat===g.turn; const progress=adminView?Math.max(0,Math.min(g.sequence.length,Number(g.inputProgress)||0)):0; return {...g,sequence:reveal?g.sequence:[],sequenceLength:g.sequence.length,inputProgress:adminView?progress:undefined,nextExpectedColor:adminView&&progress<g.sequence.length?g.sequence[progress]:null,activePlayerName:adminView?room.players[g.turn]?.name||'Player':undefined}; };
     const expireColorSequenceTurn = async room => { if(!room||room.game!=='colorsequence'||room.status!=='playing')return false; const started=Number(room.turnStartedAt)||Date.now(); if(Date.now()-started<30000)return false; const loser=room.players[Number(room.gameState?.turn)||0],winner=room.players[1-(Number(room.gameState?.turn)||0)]; if(!loser||!winner)return false; await finishRoom(room,winner.memberId,false); room.result.label=winner.name+' Wins — '+loser.name+' ran out of time'; room.result.kickedMemberId=loser.memberId; return true; };
     const expireChessTurn = async room => {
       if(!room||room.game!=='chess'||room.status!=='playing')return false;
@@ -1013,9 +1013,10 @@ async function api(req, res, url) {
          const current=room.gameState,playerIndex=room.players.findIndex(p=>p.memberId===member.id);
          if(!current||playerIndex!==Number(current.turn))return bad(res,'It is not your turn',409);
          if(Number(b.revision)!==Number(current.revision||0))return bad(res,'Sequence changed. Refresh and try again.',409);
+         if(b.progressOnly===true){const progress=Number(b.progress);if(!Number.isInteger(progress)||progress<0||progress>current.sequence.length)return bad(res,'Invalid sequence progress');current.inputProgress=progress;current.inputUpdatedAt=Date.now();return send(res,200,{ok:true,progress});}
          const pattern=Array.isArray(b.pattern)?b.pattern:[];
          if(pattern.length!==current.sequence.length||pattern.some((v,i)=>!Number.isInteger(v)||v<0||v>3||v!==current.sequence[i])){const winner=room.players[1-playerIndex];await finishRoom(room,winner.memberId,false);room.result.label=winner.name+' Wins — '+member.name+' missed the sequence';}
-         else{room.gameState={sequence:[...current.sequence,crypto.randomInt(0,4)],turn:1-current.turn,round:Number(current.round||1)+1,revision:Number(current.revision||0)+1};room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();}
+         else{room.gameState={sequence:[...current.sequence,crypto.randomInt(0,4)],turn:1-current.turn,round:Number(current.round||1)+1,revision:Number(current.revision||0)+1,inputProgress:0};room.turnStartedAt=Date.now();room.lastActivityAt=Date.now();}
          return send(res,200,{ok:true,gameState:room.gameState,status:room.status,result:room.result||null});
        }
        if(room.game==='checkers'){
