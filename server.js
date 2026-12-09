@@ -946,8 +946,17 @@ async function api(req, res, url) {
       db.settings ||= {};
       db.settings.arcadeRoomLocks ||= {};
       if (full && arcadeRooms[roomIndex]) return bad(res,'This room already has a real match.');
-      if (full) db.settings.arcadeRoomLocks[String(roomIndex+1)] = true;
-      else delete db.settings.arcadeRoomLocks[String(roomIndex+1)];
+      if (full) {
+        db.settings.arcadeRoomLocks[String(roomIndex+1)] = true;
+        // The newest manually-full room carries the 4/4 display; older manual FULL rooms show 2/2.
+        db.settings.arcadeManualFullDisplayRoom = roomIndex+1;
+      } else {
+        delete db.settings.arcadeRoomLocks[String(roomIndex+1)];
+        if (Number(db.settings.arcadeManualFullDisplayRoom) === roomIndex+1) {
+          const remaining = Object.keys(db.settings.arcadeRoomLocks).map(Number).filter(n=>n>=1&&n<=5).sort((a,b)=>a-b);
+          db.settings.arcadeManualFullDisplayRoom = remaining[0] || null;
+        }
+      }
       await save();
       return send(res,200,{ok:true,room:roomIndex+1,full});
     }
@@ -956,7 +965,7 @@ async function api(req, res, url) {
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing' && r.game==='colorsequence') || arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
       if(current){await expireChessTurn(current);await expireCheckersTurn(current);await expireColorSequenceTurn(current);}
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
-        rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):((db.settings?.arcadeRoomLocks||{})[String(i+1)]?({room:i+1,status:'playing',locked:true,adminFull:true,game:'adminfull',capacity:2,joined:2}):({room:i+1,status:'available',locked:false,game:null,capacity:0,joined:0}))),
+        rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):((db.settings?.arcadeRoomLocks||{})[String(i+1)]?({room:i+1,status:'playing',locked:true,adminFull:true,game:'adminfull',capacity:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2,joined:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2}):({room:i+1,status:'available',locked:false,game:null,capacity:2,joined:0}))),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
           players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='colorsequence'?colorSequenceView(current,member,admin):current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
