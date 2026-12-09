@@ -238,6 +238,7 @@ function memberSession(req) {
     return m && m.codeHash && secureEq(m.codeHash,d.codeHash) ? m : null;
   } catch { return null; }
 }
+function isTester(req) { const m=memberSession(req); return !!(m && (db.settings.testerMemberIds||[]).includes(m.id)); }
 function safeProfile(m, detailed=false) {
   const pr=m.profile||{};
   const team=db.teams.find(t => t.members?.includes(m.id));
@@ -347,11 +348,13 @@ function dailyCheckInPending() {
   return pending;
 }
 
-function publicData(admin) {
-  const locked = db.settings.siteMode !== 'public' && !admin;
+function publicData(admin, req) {
+  const tester = !!(req && isTester(req));
+  const locked = db.settings.siteMode !== 'public' && !admin && !tester;
+  const publicSettings = {...db.settings}; delete publicSettings.testerMemberIds;
 
   return {
-    settings: db.settings,
+    settings: publicSettings,
     locked,
     leaderboard: locked ? [] : ranked(),
     tasks: locked ? [] : db.tasks,
@@ -502,8 +505,17 @@ async function api(req, res, url) {
 
   const route = url.pathname;
   const admin = isAdmin(req);
-  // God Admin-only hard shutdown: all member API routes are denied server-side.
-  if (db.settings.siteMode === 'shutdown' && !admin) {
+  // Tester access is checked server-side; only IDs explicitly approved by God Admin bypass a site lock.
+  if (route === '/api/tester-access' && req.method === 'POST') {
+    if (!required(b.code,100)) return bad(res,'Enter your Private ID');
+    const m=db.members.find(x=>x.codeHash&&secureEq(x.codeHash,hash(String(b.code).trim().toUpperCase())));
+    if (!m || !(db.settings.testerMemberIds||[]).includes(m.id)) return bad(res,'This Private ID does not have tester access',403);
+    const v=Buffer.from(JSON.stringify({id:m.id,codeHash:m.codeHash,exp:Date.now()+7*86400000})).toString('base64url');
+    res.setHeader('Set-Cookie',`arena_member=${v}.${sign('member:'+v)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${process.env.COOKIE_SECURE==='true'?'; Secure':''}`);
+    return send(res,200,{ok:true,name:m.name});
+  }
+  // God Admin-only hard shutdown: approved testers and God Admin can enter.
+  if (db.settings.siteMode === 'shutdown' && !admin && !isTester(req)) {
     if (route === '/api/public' && req.method === 'GET') return send(res,200,{settings:{siteMode:'shutdown'},locked:true,leaderboard:[],tasks:[],announcements:[],polls:[],teams:[],spotlight:[],publicProfiles:[],admin:false});
     if (route === '/api/login' && req.method === 'POST') { /* permit God Admin login below */ }
     else return bad(res,'Arena temporarily closed by God Admin',503);
@@ -1000,7 +1012,7 @@ async function api(req, res, url) {
 
   // PUBLIC WEBSITE
   if (route === '/api/public' && req.method === 'GET') {
-    return send(res, 200, publicData(admin));
+    return send(res, 200, publicData(admin, req));
   }
 
   // MEMBER LOGIN: existing private voting code, never returned to browser.
@@ -1329,6 +1341,8 @@ async function api(req, res, url) {
   if (route === '/api/admin' && req.method === 'GET') {
     return send(res, 200, {
       ...db,
+      settings: {...db.settings, testerMemberIds: undefined},
+      testers: (db.settings.testerMemberIds||[]).map(id=>db.members.find(m=>m.id===id)).filter(Boolean).map(m=>({id:m.id,name:m.name})),
       leaderboard: ranked(),
       members: db.members.map(m => ({
         ...m,
@@ -1415,6 +1429,23 @@ async function api(req, res, url) {
       db.spotlight.push({id:crypto.randomUUID(),memberId:b.memberId,title:b.title.trim(),description:b.description.trim(),theme:b.theme,expires:b.expires||'',order:db.spotlight.length});
     } else return bad(res,'Invalid spotlight action');
     log('Spotlight management',b.action);await save();return send(res,200,{ok:true});
+  }
+
+  // GOD ADMIN TESTER ACCESS MANAGEMENT
+  if (route === '/api/testers' && req.method === 'POST') {
+    db.settings.testerMemberIds ||= [];
+    if (b.action === 'add') {
+      if (!required(b.code,100)) return bad(res,'Enter the member Private ID');
+      const m=db.members.find(x=>x.codeHash&&secureEq(x.codeHash,hash(String(b.code).trim().toUpperCase())));
+      if (!m) return bad(res,'Invalid Private ID or member has not set a code',403);
+      if (!db.settings.testerMemberIds.includes(m.id)) db.settings.testerMemberIds.push(m.id);
+      await save(); return send(res,200,{ok:true,name:m.name});
+    }
+    if (b.action === 'remove' && required(b.memberId,100)) {
+      db.settings.testerMemberIds=db.settings.testerMemberIds.filter(id=>id!==b.memberId);
+      await save(); return send(res,200,{ok:true});
+    }
+    return bad(res,'Invalid tester action');
   }
 
   // WEBSITE SETTINGS
@@ -1957,10 +1988,10 @@ const server = http.createServer((req, res) => {
     );
   }
 
-  // WEBSITE SHUTDOWN
+  // WEBSITE SHUTDOWN — approved testers may reach the login/test screen.
   if (
     db.settings.siteMode === 'shutdown' &&
-    !isAdmin(req)
+    !isAdmin(req) && !isTester(req)
   ) {
     res.writeHead(503, {
       'Content-Type': 'text/html; charset=utf-8',
