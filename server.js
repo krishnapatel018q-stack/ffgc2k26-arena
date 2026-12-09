@@ -2029,7 +2029,7 @@ const server = http.createServer((req, res) => {
 
   // Serve the pinned chess engine from the installed npm dependency, not an external CDN.
   if (file === 'chess.min.js') {
-    return fs.readFile(path.join(ROOT, 'node_modules', 'chess.js', 'chess.min.js'), (err, data) => {
+    return fs.readFile(path.join(ROOT, 'node_modules', 'chess.js', 'chess.js'), (err, data) => {
       if (err) { console.error('Chess engine file missing:', err.message); return bad(res, 'Chess engine unavailable', 503); }
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
       res.end(data);
