@@ -922,7 +922,7 @@ async function api(req, res, url) {
       const loser=room.players[timedOutSide],winner=room.players[1-timedOutSide];
       if(!loser||!winner)return false;
       await finishRoom(room,winner.memberId,false);
-      room.result.label=winner.name+' Wins — '+loser.name+' timed out and was removed from the match';
+      room.result.label=winner.name+' Wins — '+loser.name+' timed out and was removed from the match';room.result.kickedMemberId=loser.memberId;
       return true;
     };
     const expireChessTurn = async room => {
