@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/royale.css?v=black-gold-20261208b">
 <link rel="stylesheet" href="/member5.css?v=black-gold-20261208b">
 <link rel="stylesheet" href="/royale6.css?v=black-gold-20261208b">
-<link rel="stylesheet" href="/auction.css?v=black-gold-20261208b">
+<link rel="stylesheet" href="/arcade.css?v=arcade-20261209a">
 <link rel="stylesheet" href="/chamber.css?v=black-gold-20261208b">
 <link rel="stylesheet" href="/confession.css?v=black-gold-20261208b">
 <link rel="stylesheet" href="/elimination.css?v=black-gold-20261208b">
@@ -194,30 +194,14 @@
   <div id="confessionPublic"></div><div id="confessionPrivate"></div>
 </section>
 
-<section id="auctionHouse" class="panel">
-  <div class="sectionHeading">
-    <div>
-      <small>✦ COINS / LIVE BIDDING</small>
-      <h2>🔨 Auction House</h2>
-    </div>
-
-    <span class="badge">LIVE MARKET</span>
-  </div>
-
-  <p class="muted">
-    Each 10-day cycle grants 1,000 coins.
-    Highest bids temporarily lock coins.
-    Rewards are subject to official rules.
-  </p>
-
-  <div id="auctionWallet"></div>
-  <div id="auctionCards" class="cards"></div>
-
-  <h3>🎁 My Rewards</h3>
-  <div id="auctionMyRewards" class="cards"></div>
-
-  <h3>📜 My Requests</h3>
-  <div id="auctionMyRequests"></div>
+<section id="arcadeHall" class="panel arcade-shell">
+  <div class="arcade-hero"><div class="arcade-kicker">✦ FFGC2K26 / THE ROYAL PLAYGROUND</div><h2>FFGC <em>ARCADE</em></h2><p>Choose a game. Claim a room. Challenge your people.</p><div class="arcade-hero-glow"></div></div>
+  <div class="arcade-section-title"><div><small>LIVE MATCH NETWORK</small><h3>Choose Your Room</h3></div><span id="arcadeRoomCount">5 ROOMS</span></div>
+  <div id="arcadeRooms" class="arcade-rooms"><div class="arcade-loading">Loading rooms…</div></div>
+  <div id="arcadeCurrentRoom" class="arcade-current"></div>
+  <div class="arcade-section-title"><div><small>YOUR PERFORMANCE</small><h3>Arcade Scorecard</h3></div></div><div id="arcadeMyScore" class="arcade-my-score"></div>
+  <div class="arcade-section-title"><div><small>THE STANDINGS</small><h3>Arcade Leaderboard</h3></div></div><div id="arcadeLeaderboard" class="arcade-leaderboard"></div>
+  <div class="arcade-footnote">Live match state is temporary. Only scorecards and leaderboard snapshots are retained.</div>
 </section>
 
 <section id="eliminationArena" class="panel">
@@ -627,104 +611,10 @@
       id="chamberAdmin"
     ></div>
 
-    <h3 class="adminSub">
-      🔨 Auction House Control
-    </h3>
-
-    <div class="adminCard">
-
-      <form id="auctionCreate" class="form">
-        <input
-          name="title"
-          placeholder="Reward title"
-          maxlength="100"
-          required
-        >
-
-        <textarea
-          name="description"
-          placeholder="Reward rules / description"
-          maxlength="500"
-        ></textarea>
-
-        <label>
-          Rarity
-          <select name="rarity">
-            <option>common</option>
-            <option selected>rare</option>
-            <option>epic</option>
-            <option>legendary</option>
-          </select>
-        </label>
-
-        <label>
-          Starts
-          <input
-            type="datetime-local"
-            name="startAt"
-            required
-          >
-        </label>
-
-        <label>
-          Ends
-          <input
-            type="datetime-local"
-            name="endAt"
-            required
-          >
-        </label>
-
-        <label>
-          Starting bid
-          <input
-            type="number"
-            name="startingBid"
-            min="1"
-            max="1000"
-            value="100"
-            required
-          >
-        </label>
-
-        <label>
-          Minimum increment
-          <input
-            type="number"
-            name="minIncrement"
-            min="1"
-            max="1000"
-            value="10"
-            required
-          >
-        </label>
-
-        <button>Create Auction</button>
-      </form>
-
-      <div id="auctionAdminList"></div>
-
-      <h4>🔔 Reward Approval Requests</h4>
-      <div id="auctionRewardRequests"></div>
-
-      <div class="auctionSuggestions">
-        <h4>✨ Suggested Rewards — Admin Approval</h4>
-
-        <p class="muted">
-          Suggestions are never published automatically.
-          Review and edit before creating an auction.
-        </p>
-
-        <button
-          type="button"
-          id="auctionLoadSuggestions"
-        >
-          Show Suggestions
-        </button>
-
-        <div id="auctionSuggestionList"></div>
-      </div>
-
+    <h3 class="adminSub">♟ Arcade Scorecard Control</h3>
+    <div class="adminCard" id="arcadeAdminControl">
+      <p class="muted">Edit each member's played, wins, losses and draws. Arcade points and winning percentage are calculated automatically.</p>
+      <div id="arcadeAdminScores">Loading Arcade scorecards…</div>
     </div>
 
     <h3 class="adminSub">Members &amp; Points</h3>
@@ -797,7 +687,7 @@
 <!-- MAIN APPLICATION SCRIPTS -->
 
 <script src="/app.js?v=spotlight-theme-render-20261208a"></script><script src="/god-admin3.js?v=3.1.0"></script>
-<script src="/auction.js"></script>
+<script src="/arcade.js?v=arcade-20261209a"></script>
 <script src="/chamber.js"></script>
 <script src="/confession.js?v=20261207-admin-voice-chat-fix1"></script>
 <script src="/elimination.js?v=20261025-stability3"></script>
