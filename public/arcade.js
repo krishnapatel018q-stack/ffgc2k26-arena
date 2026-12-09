@@ -11,13 +11,25 @@ function loadChessEngine(){
  if(typeof window.Chess==='function')return Promise.resolve(true);
  if(chessEngineLoading)return new Promise(resolve=>{const t=setInterval(()=>{if(typeof window.Chess==='function'){clearInterval(t);resolve(true)}else if(chessEngineFailed){clearInterval(t);resolve(false)}},150)});
  chessEngineLoading=true;
- const urls=['https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js','https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js'];
- return new Promise(resolve=>{
-  const tryNext=i=>{
-   if(i>=urls.length){chessEngineFailed=true;chessEngineLoading=false;resolve(false);return;}
-   const sc=document.createElement('script');sc.src=urls[i];sc.onload=()=>{chessEngineLoading=false;if(typeof window.Chess==='function')resolve(true);else tryNext(i+1)};sc.onerror=()=>{sc.remove();tryNext(i+1)};document.head.appendChild(sc);
-  };tryNext(0);
+ const local='/chess.min.js?v=chess-local-module-20261209b';
+ const loadClassic=src=>new Promise(resolve=>{
+  const sc=document.createElement('script');sc.src=src;sc.onload=()=>resolve(typeof window.Chess==='function');sc.onerror=()=>{sc.remove();resolve(false)};document.head.appendChild(sc);
  });
+ (async()=>{
+  try{
+   if(await loadClassic(local)){chessEngineLoading=false;return true;}
+   try{
+    const mod=await import(local);
+    if(typeof mod.Chess==='function'){window.Chess=mod.Chess;chessEngineLoading=false;return true;}
+    if(typeof mod.default==='function'){window.Chess=mod.default;chessEngineLoading=false;return true;}
+   }catch(e){console.warn('Local chess module import failed:',e);}
+   for(const src of ['https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js','https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js']){
+    if(await loadClassic(src)){chessEngineLoading=false;return true;}
+   }
+  }catch(e){console.warn('Chess engine load failed:',e);}
+  chessEngineFailed=true;chessEngineLoading=false;return false;
+ })().then(ok=>{if(ok)renderCurrent();});
+ return new Promise(resolve=>{const t=setInterval(()=>{if(typeof window.Chess==='function'){clearInterval(t);resolve(true)}else if(chessEngineFailed){clearInterval(t);resolve(false)}},100)});
 }
 function renderChess(r){
  if(typeof window.Chess!=='function'){
