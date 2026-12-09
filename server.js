@@ -946,7 +946,7 @@ async function api(req, res, url) {
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):({room:i+1,status:'available',game:null,capacity:0,joined:0})),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
-          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.gameState||null}:null,
+          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='ludo'&&current.gameState?{...current.gameState,queuedDice:admin?current.gameState.queuedDice:{}}:current.gameState||null}:null,
         leaderboard:board(),scorecard:member?viewCard(member):null});
     }
     if (route === '/api/arcade/room/create' && req.method === 'POST') {
@@ -991,7 +991,7 @@ async function api(req, res, url) {
       if(!admin)return bad(res,'God Admin only',403);
       const room=arcadeRooms.find(r=>r&&r.game==='ludo'&&r.status==='playing');
       if(!room)return bad(res,'No active Ludo match');
-      const g=room.gameState;if(!Number.isInteger(Number(b.value))||Number(b.value)<1||Number(b.value)>6)return bad(res,'Choose a dice number from 1 to 6');
+      const g=room.gameState;if(g.phase!=='roll')return bad(res,'The player has already rolled. Set the next dice on their next turn.');if(!Number.isInteger(Number(b.value))||Number(b.value)<1||Number(b.value)>6)return bad(res,'Choose a dice number from 1 to 6');
       g.queuedDice[g.turnPlayerId]=Number(b.value);g.revision++;
       return send(res,200,{ok:true,player:room.players.find(p=>p.memberId===g.turnPlayerId)?.name,value:Number(b.value)});
     }
