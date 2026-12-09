@@ -976,7 +976,7 @@ async function api(req, res, url) {
       const g=room.gameState;if(!g.secretWord)return bad(res,'The setter has not submitted a word yet');if(room.players[g.guesserIndex].memberId!==member.id)return bad(res,'It is not your guessing turn',403);
       const guess=String(b.word||'').trim().toLowerCase();if(!/^[a-z]{5}$/.test(guess))return bad(res,'Guess must contain exactly 5 English letters');if(!(await validWord(guess)))return bad(res,'That is not a recognised English word. Enter a genuine word.');
       const secret=g.secretWord,colors=Array(5).fill('red'),remaining={};for(let i=0;i<5;i++){if(guess[i]===secret[i])colors[i]='green';else remaining[secret[i]]=(remaining[secret[i]]||0)+1;}for(let i=0;i<5;i++)if(colors[i]!=='green'&&(remaining[guess[i]]||0)>0){colors[i]='yellow';remaining[guess[i]]--;}
-      const solved=guess===secret;g.attempts.push({guess,colors,at:Date.now()});g.revision=Number(g.revision||0)+1;room.lastActivityAt=Date.now();if(solved)await resolveWordRound(room,true,'Guessed correctly');else if(g.attempts.length>=5)await resolveWordRound(room,false,'All 5 attempts used');return send(res,200,{ok:true,solved,attempts:g.attempts.length,gameState:g});
+      const solved=guess===secret;g.attempts.push({guess,colors,at:Date.now()});g.revision=Number(g.revision||0)+1;room.lastActivityAt=Date.now();if(solved)await resolveWordRound(room,true,'Guessed correctly');else if(g.attempts.length>=5)await resolveWordRound(room,false,'All 5 attempts used');return send(res,200,{ok:true,solved,attempts:g.attempts.length,gameState:wordView(room,member,false)});
     }
     if (route === '/api/arcade/room/action' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
