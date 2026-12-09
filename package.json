@@ -9,6 +9,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "chess.js": "0.13.4"
+    "chess.js": "0.13.4",
+    "word-list": "4.1.0"
   }
 }
