@@ -37,3 +37,5 @@
 .arcade-match-result span{font-size:11px;color:#d0c6b0}
 .arcade-promotion-picker button{padding:10px 13px;border-radius:9px;border:1px solid #bda05f;background:#272536;color:#fff0c9;font-weight:800}
 .arcade-chess-square:disabled{cursor:default;opacity:1}
+
+.arcade-turn-clock{width:min(100%,760px);box-sizing:border-box;text-align:center;padding:10px 14px;border:1px solid #c89b4b88;border-radius:10px;background:linear-gradient(110deg,#302315,#15121b);color:#f2d28b;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em}.arcade-turn-clock[data-turn-deadline]{font-size:clamp(14px,3.5vw,18px)}
