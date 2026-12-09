@@ -86,13 +86,28 @@ function showConfessionImage(src) {
 }
 
 document.addEventListener('click',e=>{
-  const image=e.target.closest('#confessionRoom .cf-msg img');
+  const image=e.target.closest('#confessionRoom .cf-msg img, #confessionAdmin .cf-msg img');
   if(image){e.preventDefault();showConfessionImage(image.currentSrc||image.src);}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     const viewer=document.getElementById('cfImageViewer');
-    if(viewer?.classList.contains('is-open')) viewer.classList.remove('is-open');
+    if(viewer?.classList.contains('is-open')){
+      viewer.classList.remove('is-open');
+      document.body.classList.remove('cf-image-viewer-open');
+    }
+  }
+});
+// Discourage casual saving/copying. Browser-level controls cannot block OS screenshots.
+['contextmenu','dragstart'].forEach(type=>{
+  document.addEventListener(type,e=>{
+    if(e.target.closest('#confessionRoom, #confessionAdmin, #cfImageViewer')) e.preventDefault();
+  });
+});
+document.addEventListener('click',e=>{
+  const close=e.target.closest('#cfImageViewer .cf-image-viewer-close');
+  if(close || e.target.id==='cfImageViewer'){
+    document.body.classList.remove('cf-image-viewer-open');
   }
 });
 
