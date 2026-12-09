@@ -60,7 +60,7 @@ const initial = {
   teams: [], spotlight: [], supportMessages: [], dailyCheckIns: {startDate:'', records:[], deductions:[]}
 };
 
-let db = initial;
+let db = initial;\n\n// Five shared rooms live only in process memory. They are never written to Supabase.\nconst arcadeRooms = Array(5).fill(null);
 
 const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -111,7 +111,7 @@ async function load() {
     await save();
   } else {
     db = value;
-    db.chamber ||= {sessions:[],activeId:null}; db.teams ||= []; db.spotlight ||= []; db.supportMessages ||= []; db.auctionHouse ||= {cycleStart:Date.now(), auctions:[], inventory:[], enabled:true}; db.dailyCheckIns ||= {startDate:'', records:[], deductions:[]}; db.confessionRoom ||= {active:null}; db.eventverse ||= {events:[],teams:[],templates:[],notifications:[],history:[]};
+    db.chamber ||= {sessions:[],activeId:null}; db.teams ||= []; db.spotlight ||= []; db.supportMessages ||= []; db.dailyCheckIns ||= {startDate:'', records:[], deductions:[]}; db.confessionRoom ||= {active:null}; db.eventverse ||= {events:[],teams:[],templates:[],notifications:[],history:[]};
     for (const m of db.members) { m.profile ||= {}; m.profile.pointsHistory ||= []; }
   }
 }
@@ -848,107 +848,98 @@ async function api(req, res, url) {
     return bad(res,'Not found',404);
   }
 
-  if (route.startsWith('/api/auction/')) {
-    db.auctionHouse ||= {cycleStart:Date.now(), auctions:[], inventory:[], enabled:true};
-    const house=db.auctionHouse, now=Date.now(), member=memberSession(req);
-    if(!Number.isFinite(house.cycleStart)||house.cycleStart<=0||house.cycleStart>now) house.cycleStart=now;
-    house.auctions ||= []; house.inventory ||= [];
-    const cycleMs=10*24*60*60*1000;
-    const cycle=Math.max(0,Math.floor((now-house.cycleStart)/cycleMs));
-    const bidsOf=(a)=>a.bids||[];
-    const owned=(id)=>house.inventory.filter(x=>x.memberId===id);
-    const spent=(id)=>house.auctions.filter(a=>a.cycle===cycle&&a.closed&&a.winnerId===id).reduce((n,a)=>n+a.winningBid,0);
-    const locked=(id)=>house.auctions.filter(a=>a.cycle===cycle&&!a.closed&&a.endAt>now).reduce((n,a)=>{const top=bidsOf(a).at(-1);return n+(top?.memberId===id?top.amount:0)},0);
-    const balance=(id)=>Math.max(0,1000-spent(id)-locked(id));
-    if(settleAuctions()) await save();
-    if(route==='/api/auction/state'&&req.method==='GET') return send(res,200,{enabled:house.enabled,cycle,cycleEndsAt:new Date(house.cycleStart+(cycle+1)*cycleMs).toISOString(),wallet:member?{memberId:member.id,balance:balance(member.id),locked:locked(member.id),spent:spent(member.id)}:null,inventory:member?owned(member.id):[],auctions:house.auctions.map(a=>({id:a.id,archived:!!a.archived,title:a.title,description:a.description,rarity:a.rarity,startAt:a.startAt,endAt:a.endAt,startingBid:a.startingBid,minIncrement:a.minIncrement,cycle:a.cycle,closed:a.closed,winnerId:a.closed?a.winnerId:null,winningBid:a.closed?a.winningBid:null,highestBid:bidsOf(a).at(-1)?.amount||0,bids:bidsOf(a).map(x=>({memberName:db.members.find(m=>m.id===x.memberId)?.name||'Member',amount:x.amount,at:x.at}))}))});
-    if(route==='/api/auction/bid'&&req.method==='POST'){
-      if(!member)return bad(res,'Member login required',401);
-      if(!house.enabled)return bad(res,'Auction House disabled',403);
-      const a=house.auctions.find(x=>x.id===b.id);if(!a||a.archived||a.closed||a.cycle!==cycle||now<a.startAt||now>=a.endAt)return bad(res,'Auction is not active');
-      const top=bidsOf(a).at(-1), amount=Number(b.amount), min=top?top.amount+a.minIncrement:a.startingBid;
-      if(!Number.isSafeInteger(amount)||amount<min||amount>1000)return bad(res,'Invalid bid amount');
-      if(top?.memberId===member.id)return bad(res,'You already have the highest bid');
-      if(amount>balance(member.id))return bad(res,'Insufficient available coins');
-      a.bids.push({memberId:member.id,amount,at:new Date(now).toISOString()});
-      if(a.endAt-now<=120000)a.endAt=now+120000;
-      await save();return send(res,200,{ok:true});
-    }
-    house.rewardRequests ||= [];
-    if(route==='/api/auction/requests'&&req.method==='GET'){
-      if(!member&&!admin)return bad(res,'Login required',401);
-      const requests=admin?house.rewardRequests.map(r=>({...r,memberName:db.members.find(m=>m.id===r.memberId)?.name||'Member'})):house.rewardRequests.filter(r=>r.memberId===member.id);
-      return send(res,200,{requests});
-    }
-    if(route==='/api/auction/request'&&req.method==='POST'){
-      if(!member)return bad(res,'Member login required',401);
-      const item=house.inventory.find(x=>x.id===b.rewardId&&x.memberId===member.id);
-      if(!item||item.used||Date.parse(item.expiresAt)<=now)return bad(res,'Reward unavailable or expired');
-      if(house.rewardRequests.some(r=>r.rewardId===item.id&&r.status==='pending'))return bad(res,'Request already pending');
-      const targetMemberId=String(b.targetMemberId||'');
-      if(targetMemberId&&!db.members.some(m=>m.id===targetMemberId))return bad(res,'Invalid target member');
-      const note=String(b.note||'').trim().slice(0,500);
-      if(!note)return bad(res,'Describe how you want to use the reward');
-      house.rewardRequests.push({id:crypto.randomUUID(),rewardId:item.id,memberId:member.id,targetMemberId,note,status:'pending',createdAt:new Date(now).toISOString()});
-      await save();return send(res,200,{ok:true});
-    }
-    if(route==='/api/auction/request-admin'&&req.method==='POST'){
-      if(!admin)return bad(res,'Admin only',403);
-      const r=house.rewardRequests.find(x=>x.id===b.id);
-      if(!r||r.status!=='pending')return bad(res,'Request not pending');
-      if(!['approve','reject'].includes(b.action))return bad(res,'Invalid action');
-      const item=house.inventory.find(x=>x.id===r.rewardId);
-      if(!item)return bad(res,'Reward not found');
-      if(b.action==='approve'){
-        if(item.used||Date.parse(item.expiresAt)<=now)return bad(res,'Reward used or expired');
-        // Approval records redemption; admin applies game effects separately.
-        item.used=true;item.usedAt=new Date(now).toISOString();r.status='approved';
-      }else{r.status='rejected';r.reason=String(b.reason||'').slice(0,500)}
-      r.reviewedAt=new Date(now).toISOString();
-      await save();return send(res,200,{ok:true});
-    }
-    if(route==='/api/auction/suggestions'&&req.method==='GET'){
-      if(!admin)return bad(res,'Admin only',403);
-      const templates=[
-        ['Double Spotlight','One extra spotlight feature; no nomination protection.','common'],
-        ['Challenge Bonus','A one-time bonus challenge opportunity, subject to admin approval.','rare'],
-        ['Profile Crown','A special crown badge on your member profile for 30 days.','epic'],
-        ['Nomination Shield','One-time nomination protection; cannot stack with another shield.','legendary'],
-        ['Team Spotlight','Feature your team on the arena homepage.','rare']
-      ];
-      const suggested=templates.map((t,i)=>({id:'suggest-'+cycle+'-'+i,title:t[0],description:t[1],rarity:t[2],startingBid:100+i*40,minIncrement:10}));
-      return send(res,200,{cycle,suggestions:suggested,slotsRemaining:Math.max(0,5-house.auctions.filter(a=>a.cycle===cycle).length)});
-    }
-    if(route==='/api/auction/admin'&&req.method==='POST'){
-      if(!admin)return bad(res,'Admin only',403);
-      if(b.action==='create'){
-        const title=String(b.title||'').trim(),description=String(b.description||'').trim(),startAt=Date.parse(b.startAt),endAt=Date.parse(b.endAt),startingBid=Number(b.startingBid),minIncrement=Number(b.minIncrement||10);
-        if(!title||title.length>100||description.length>500||!Number.isFinite(startAt)||!Number.isFinite(endAt)||endAt<=startAt||endAt<=now||startAt>=house.cycleStart+(cycle+1)*cycleMs||endAt>house.cycleStart+(cycle+1)*cycleMs||!Number.isSafeInteger(startingBid)||startingBid<1||startingBid>1000||!Number.isSafeInteger(minIncrement)||minIncrement<1||minIncrement>1000)return bad(res,'Invalid auction details');
-        if(house.auctions.filter(x=>x.cycle===cycle).length>=5)return bad(res,'Maximum 5 auctions per cycle');
-        house.auctions.push({id:crypto.randomUUID(),title,description,rarity:['common','rare','epic','legendary'].includes(b.rarity)?b.rarity:'rare',startAt,endAt,startingBid,minIncrement,cycle,bids:[],closed:false});
-      }else if(b.action==='edit'){
-        const a=house.auctions.find(x=>x.id===b.id);
-        if(!a)return bad(res,'Auction not found',404);
-        if(a.closed||a.bids.length)return bad(res,'Auctions with bids or closed auctions cannot be edited');
-        const title=String(b.title||'').trim(),description=String(b.description||'').trim();
-        const startAt=Date.parse(b.startAt),endAt=Date.parse(b.endAt);
-        const startingBid=Number(b.startingBid),minIncrement=Number(b.minIncrement);
-        if(!title||title.length>100||description.length>500||!Number.isFinite(startAt)||!Number.isFinite(endAt)||endAt<=startAt||endAt<=now||endAt>house.cycleStart+(a.cycle+1)*cycleMs||!Number.isSafeInteger(startingBid)||startingBid<1||startingBid>1000||!Number.isSafeInteger(minIncrement)||minIncrement<1||minIncrement>1000)return bad(res,'Invalid auction details');
-        Object.assign(a,{title,description,startAt,endAt,startingBid,minIncrement,rarity:['common','rare','epic','legendary'].includes(b.rarity)?b.rarity:'rare'});
-      }else if(b.action==='archive' || b.action==='restore'){
-        const a=house.auctions.find(x=>x.id===b.id);
-        if(!a)return bad(res,'Auction not found',404);
-        a.archived=b.action==='archive';
-      }else if(b.action==='delete'){
-        const a=house.auctions.find(x=>x.id===b.id);
-        if(!a)return bad(res,'Auction not found',404);
-        if(a.bids.length||a.winnerId||house.inventory.some(x=>x.auctionId===a.id))return bad(res,'Auction has bids or awarded rewards; cannot permanently delete');
-        house.auctions=house.auctions.filter(x=>x.id!==b.id);
-        db.spotlight=db.spotlight.filter(x=>x.auctionId!==b.id);
-      }else if(b.action==='enabled'){house.enabled=Boolean(b.enabled);
 
-      }else return bad(res,'Unknown action');
-      await save();return send(res,200,{ok:true});
+  // FFGC ARCADE — live rooms are memory-only; only scorecards + leaderboard snapshots persist.
+  if (route.startsWith('/api/arcade/')) {
+    const member = memberSession(req);
+    const arcade = db.arcade ||= { scorecards: {}, leaderboardHistory: [] };
+    arcade.scorecards ||= {};
+    arcade.leaderboardHistory ||= [];
+    const ensureCard = id => {
+      const card = arcade.scorecards[id] ||= { played:0, wins:0, losses:0, draws:0 };
+      for (const k of ['played','wins','losses','draws']) card[k] = Math.max(0, Math.floor(Number(card[k]) || 0));
+      return card;
+    };
+    const viewCard = m => {
+      const c = ensureCard(m.id);
+      const points = c.wins * 20 + c.draws * 5 - c.losses * 10;
+      return { memberId:m.id, name:m.name, played:c.played, wins:c.wins, losses:c.losses, draws:c.draws,
+        points, winRate:c.played ? Math.round(c.wins / c.played * 1000) / 10 : 0 };
+    };
+    const board = () => db.members.map(viewCard).sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
+      .map((x,i)=>({...x,rank:i+1}));
+    const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
+    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length});
+    if (route === '/api/arcade/state' && req.method === 'GET') {
+      if (!member && !admin) return bad(res,'Login with your private member ID first',401);
+      const current = mine();
+      return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
+        rooms:arcadeRooms.map(r=>r?roomPublic(r):({room:arcadeRooms.indexOf(r)+1,status:'available',game:null,capacity:0,joined:0})),
+        currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
+          players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.gameState||null}:null,
+        leaderboard:board(),scorecard:member?viewCard(member):null});
+    }
+    if (route === '/api/arcade/room/create' && req.method === 'POST') {
+      if (!member) return bad(res,'Member login required',401);
+      if (mine()) return bad(res,'Leave your current room first');
+      const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
+      if (!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=5) return bad(res,'Choose a valid room');
+      if (arcadeRooms[roomIndex]) return bad(res,'This room is already occupied',409);
+      if (!['chess','ludo'].includes(game)) return bad(res,'Game not available yet');
+      if (game==='chess'&&capacity!==2) return bad(res,'Chess requires exactly 2 players');
+      if (game==='ludo'&&(!Number.isInteger(capacity)||capacity<2||capacity>4)) return bad(res,'Ludo supports 2 to 4 players');
+      let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
+      const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
+        players:[{memberId:member.id,name:member.name}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),gameState:null};
+      arcadeRooms[roomIndex]=room;
+      return send(res,200,{ok:true,room:roomPublic(room),code});
+    }
+    if (route === '/api/arcade/room/join' && req.method === 'POST') {
+      if (!member) return bad(res,'Member login required',401);
+      if (mine()) return bad(res,'You are already in a room');
+      const code=String(b.code||'').trim();
+      if (!/^\d{5}$/.test(code)) return bad(res,'Enter a valid 5-digit invitation code');
+      const room=arcadeRooms.find(r=>r&&r.code===code&&r.status==='waiting');
+      if (!room) return bad(res,'Invitation code is invalid or the room is full',404);
+      if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
+      if (room.players.length>=room.capacity) return bad(res,'Room is full');
+      room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
+      if(room.players.length===room.capacity){room.status='playing';room.code=null;}
+      return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
+    }
+    if (route === '/api/arcade/room/leave' && req.method === 'POST') {
+      if (!member) return bad(res,'Member login required',401);
+      const room=mine(); if(!room)return bad(res,'You are not in a room');
+      room.players=room.players.filter(p=>p.memberId!==member.id);
+      if(!room.players.length) arcadeRooms[room.room-1]=null;
+      else if(room.status==='waiting'&&room.hostId===member.id) room.hostId=room.players[0].memberId;
+      else if(room.status==='playing') arcadeRooms[room.room-1]=null;
+      return send(res,200,{ok:true});
+    }
+    if (route === '/api/arcade/room/action' && req.method === 'POST') {
+      if (!member) return bad(res,'Member login required',401);
+      const room=mine(); if(!room||room.status!=='playing')return bad(res,'No active game');
+      if(!['chess','ludo'].includes(room.game))return bad(res,'Unsupported game');
+      // Ephemeral state only. It is deliberately never passed to save().
+      room.gameState = b.state && typeof b.state==='object' ? b.state : room.gameState;
+      room.lastActivityAt=Date.now();
+      return send(res,200,{ok:true});
+    }
+    if (route === '/api/arcade/admin/scorecards' && req.method === 'GET') {
+      if(!admin)return bad(res,'God Admin only',403);
+      return send(res,200,{members:board(),leaderboardHistory:arcade.leaderboardHistory.slice(-30).reverse()});
+    }
+    if (route === '/api/arcade/admin/scorecards' && req.method === 'POST') {
+      if(!admin)return bad(res,'God Admin only',403);
+      const m=db.members.find(x=>x.id===String(b.memberId||'')); if(!m)return bad(res,'Member not found',404);
+      const vals={played:Number(b.played),wins:Number(b.wins),losses:Number(b.losses),draws:Number(b.draws)};
+      if(Object.values(vals).some(v=>!Number.isSafeInteger(v)||v<0||v>1000000)||vals.played!==vals.wins+vals.losses+vals.draws)
+        return bad(res,'Played must equal wins + losses + draws; all values must be valid non-negative whole numbers');
+      arcade.scorecards[m.id]=vals;
+      arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:board().map(x=>({memberId:x.memberId,points:x.points,rank:x.rank,winRate:x.winRate}))});
+      arcade.leaderboardHistory=arcade.leaderboardHistory.slice(-100);
+      await save();
+      return send(res,200,{ok:true,member:viewCard(m),leaderboard:board()});
     }
     return bad(res,'Not found',404);
   }
