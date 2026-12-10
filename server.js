@@ -962,8 +962,17 @@ async function api(req, res, url) {
     }
     if (route === '/api/arcade/state' && req.method === 'GET') {
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
+      if(member){
+        const active=mine();
+        if(active && active.status==='playing'){
+          const self=active.players.find(p=>p.memberId===member.id);
+          if(self) self.lastSeenAt=Date.now();
+          const absent=active.players.find(p=>p.memberId!==member.id && Number(p.lastSeenAt)>0 && Date.now()-Number(p.lastSeenAt)>20000);
+          if(absent) await finishRoom(active,absent.memberId);
+        }
+      }
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing' && r.game==='colorsequence') || arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
-      if(current){await expireChessTurn(current);await expireCheckersTurn(current);await expireColorSequenceTurn(current);}
+      if(current && current.status==='playing'){await expireChessTurn(current);await expireCheckersTurn(current);await expireColorSequenceTurn(current);}
       return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):((db.settings?.arcadeRoomLocks||{})[String(i+1)]?({room:i+1,status:'playing',locked:true,adminFull:true,game:'adminfull',capacity:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2,joined:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2}):({room:i+1,status:'available',locked:false,game:null,capacity:2,joined:0}))),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
@@ -981,7 +990,7 @@ async function api(req, res, url) {
       if (capacity!==2) return bad(res,'This game requires exactly 2 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
-        players:[{memberId:member.id,name:member.name}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
+        players:[{memberId:member.id,name:member.name,lastSeenAt:Date.now()}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
       arcadeRooms[roomIndex]=room;
       return send(res,200,{ok:true,room:roomPublic(room),code});
     }
@@ -994,17 +1003,21 @@ async function api(req, res, url) {
       if (!room) return bad(res,'Invitation code is invalid or the room is full',404);
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
-      room.players.push({memberId:member.id,name:member.name}); room.lastActivityAt=Date.now();
+      room.players.push({memberId:member.id,name:member.name,lastSeenAt:Date.now()}); room.lastActivityAt=Date.now();
       if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();room.turnStartedAt=Date.now();}else if(room.game==='colorsequence'){room.gameState={sequence:Array.from({length:3},()=>crypto.randomInt(0,4)),turn:0,round:1,revision:0,inputProgress:0,replayUsed:false,revealIndex:3,revealedColors:[]};room.gameState.revealedColors=[...room.gameState.sequence];room.turnStartedAt=Date.now()+4500;room.adminPreviewIndex=0;room.adminPreviewColor=null;}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
       if (!member) return bad(res,'Member login required',401);
       const room=mine(); if(!room)return bad(res,'You are not in a room');
+      if(room.status==='playing'){
+        const opponent=room.players.find(p=>p.memberId!==member.id);
+        if(opponent) await finishRoom(room,opponent.memberId);
+        return send(res,200,{ok:true,forfeit:true,result:room.result});
+      }
       room.players=room.players.filter(p=>p.memberId!==member.id);
       if(!room.players.length) arcadeRooms[room.room-1]=null;
       else if(room.status==='waiting'&&room.hostId===member.id) room.hostId=room.players[0].memberId;
-      else if(room.status==='playing') arcadeRooms[room.room-1]=null;
       return send(res,200,{ok:true});
     }
 
