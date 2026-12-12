@@ -24,7 +24,7 @@
 #eventverseOverlay{position:fixed;inset:0;z-index:2147483001;background:#080b12;color:#f4f1e8;display:none;flex-direction:column;overflow:auto}
 #eventverseOverlay.is-open{display:flex}body.eventverse-open{overflow:hidden}
 </style>
-<link rel="stylesheet" href="/god-admin3.css?v=ffgc-ai-launch-20261212c"></head>
+<link rel="stylesheet" href="/god-admin3.css?v=ffgc-ai-direct-20261212d"></head>
 
 <body>
 
@@ -308,6 +308,10 @@
   </div>
 
   <div id="dashboard" class="hidden">
+
+    <div class="ffgc-ai-direct-launch"><div><span>✦ FFGC INTELLIGENCE</span><strong>AI God Admin Assistant</strong><small>Private AI commands · Approval required for changes</small></div><button type="button" id="ffgcAiDirectLaunch">OPEN FFGC AI ↗</button></div>
+
+    
 
     <div class="adminCard confession-launch-card" style="margin-bottom:18px">
       <div class="confession-launch-copy">
@@ -766,5 +770,15 @@
 })();
 </script>
 
+<script>
+  document.addEventListener('click',function(event){
+    if(!event.target.closest('#ffgcAiDirectLaunch')) return;
+    const aiNav=document.querySelector('#godAdminCommandCenter [data-ga-page="ai"]');
+    if(aiNav){aiNav.click();return;}
+    const aiPanel=document.querySelector('#godAdminCommandCenter [data-ga-panel="ai"]');
+    if(aiPanel){aiPanel.classList.add('active');return;}
+    alert('FFGC AI panel did not load. Reload the page once and try again.');
+  });
+</script>
 </body>
 </html>
