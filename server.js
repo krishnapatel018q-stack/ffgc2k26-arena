@@ -290,6 +290,24 @@ function ranked() {
     }));
 }
 
+// Canonical Arcade scorecard calculations, shared by Arcade API and FFGC AI.
+function arcadeScorecardForMember(member) {
+  const c = db.arcade?.scorecards?.[member.id] || {played:0,wins:0,losses:0,draws:0};
+  const played = Math.max(0,Math.floor(Number(c.played)||0));
+  const wins = Math.max(0,Math.floor(Number(c.wins)||0));
+  const losses = Math.max(0,Math.floor(Number(c.losses)||0));
+  const draws = Math.max(0,Math.floor(Number(c.draws)||0));
+  return {memberId:member.id,name:member.name,played,wins,losses,draws,
+    points:wins*20+draws*5-losses*10,
+    winRate:played?Math.round(wins/played*1000)/10:0};
+}
+function arcadeLeaderboard(limit=5) {
+  return db.members.map(arcadeScorecardForMember)
+    .sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
+    .slice(0,Math.min(30,Math.max(1,Number(limit)||5)))
+    .map((x,i)=>({...x,rank:i+1}));
+}
+
 function nominationSummary(p) {
   const counts = p.choices.map(c =>
     p.votes.filter(v => v.choices.includes(c)).length
@@ -550,10 +568,12 @@ async function api(req, res, url) {
       messages.push({role:'user',content:b.message.trim()});
       const tools = [
         {type:'function',function:{name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
-        {type:'function',function:{name:'get_leaderboard',description:'Return the current official points leaderboard. Choose the number of top members to return.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
+        {type:'function',function:{name:'get_leaderboard',description:'Return ONLY the overall FFGC member points leaderboard. Do not use this for Arcade rankings.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
+        {type:'function',function:{name:'get_arcade_leaderboard',description:'Return ONLY the Arcade leaderboard ranked by Arcade points (wins*20 + draws*5 - losses*10). Use whenever the admin asks about Arcade top members, Arcade ranking, or Arcade points. Never substitute the overall FFGC leaderboard.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
+        {type:'function',function:{name:'lookup_arcade_scorecard',description:'Return one member Arcade scorecard including played, wins, losses, draws, Arcade points and win rate. Use for questions about a named member in Arcade.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
         {type:'function',function:{name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}}
       ];
-      const instructions = 'You are FFGC AI God Admin, a professional assistant for the private FFGC Arena God Admin. Reply in concise professional Hinglish or the language used by the admin. Never claim an action succeeded unless the server confirms it. Available live tools: member lookup, official leaderboard, and preparing a points adjustment. For all other modules, explain that integration is not yet enabled. Never invent member IDs, names, scores or data. Use lookup_member before preparing a point adjustment. If lookup returns multiple matches, ask for clarification. Points changes must only be prepared, never executed by the model. Use prepare_point_adjustment with a verified member ID and a clear reason. The server will show a confirmation preview and execute only after the God Admin presses Approve. Never ask for or expose passwords, private member IDs, or API keys.';
+      const instructions = 'You are FFGC AI God Admin for the private FFGC Arena. Reply concisely in Hinglish or the language used by the admin. Route every data question to the correct source: general FFGC member points/ranking => get_leaderboard; Arcade ranking/top/points => get_arcade_leaderboard; a named member Arcade record => lookup_arcade_scorecard. Arcade points are wins*20 + draws*5 - losses*10; do not confuse them with general FFGC points. Never use get_leaderboard to answer an Arcade question. If a requested source returns no matching data, say so; never substitute another leaderboard or invent values. Available live tools: member lookup, overall leaderboard, Arcade leaderboard, Arcade scorecard lookup, and preparing a points adjustment. Other module operations are not enabled unless a tool explicitly exists. Never claim an action succeeded unless the server confirms it. Use lookup_member before preparing a general points change. If multiple matches exist, ask which member. Points changes must only be prepared, never executed by the model; execution requires the God Admin approval card. Never expose passwords, private member IDs, or API keys.';
       const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
       const callGroq = async (chatMessages, toolChoice='auto') => {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions',{
@@ -589,7 +609,13 @@ async function api(req, res, url) {
             const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
             result={matches:matches.map(m=>({id:m.id,name:m.name,points:m.points})),count:matches.length};
           } else if (call.function?.name==='get_leaderboard') {
-            result={leaderboard:ranked().slice(0,Math.min(30,Math.max(1,Number(args.limit)||5)))};
+            result={source:'overall_ffgc',leaderboard:ranked().slice(0,Math.min(30,Math.max(1,Number(args.limit)||5)))};
+          } else if (call.function?.name==='get_arcade_leaderboard') {
+            result={source:'arcade',scoring:'win=20, draw=5, loss=-10',leaderboard:arcadeLeaderboard(args.limit)};
+          } else if (call.function?.name==='lookup_arcade_scorecard') {
+            const needle=String(args.name||'').trim().toLowerCase();
+            const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
+            result={source:'arcade',matches:matches.map(arcadeScorecardForMember),count:matches.length};
           } else if (call.function?.name==='prepare_point_adjustment') {
             const member=db.members.find(m=>m.id===args.memberId);
             const delta=Number(args.delta);
