@@ -570,10 +570,11 @@ async function api(req, res, url) {
         {type:'function',function:{name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
         {type:'function',function:{name:'get_leaderboard',description:'Return ONLY the overall FFGC member points leaderboard. Do not use this for Arcade rankings.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
         {type:'function',function:{name:'get_arcade_leaderboard',description:'Return ONLY the Arcade leaderboard ranked by Arcade points (wins*20 + draws*5 - losses*10). Use whenever the admin asks about Arcade top members, Arcade ranking, or Arcade points. Never substitute the overall FFGC leaderboard.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
-        {type:'function',function:{name:'lookup_arcade_scorecard',description:'Return one member Arcade scorecard including played, wins, losses, draws, Arcade points and win rate. Use for questions about a named member in Arcade.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
+        {type:'function',function:{name:'lookup_arcade_scorecard',description:'Return one member Arcade scorecard including played, wins, losses, draws, Arcade points and win rate. Use before any Arcade stat edit.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
+        {type:'function',function:{name:'prepare_arcade_scorecard_adjustment',description:'Prepare an Arcade scorecard edit for God Admin approval. Use a verified member name from lookup_arcade_scorecard. Supply final absolute played, wins, losses, draws counts; played must equal wins+losses+draws. Never execute the change.',strict:true,parameters:{type:'object',properties:{name:{type:'string'},played:{type:'integer'},wins:{type:'integer'},losses:{type:'integer'},draws:{type:'integer'},reason:{type:'string'}},required:['name','played','wins','losses','draws','reason'],additionalProperties:false}}},
         {type:'function',function:{name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}}
       ];
-      const instructions = 'You are FFGC AI God Admin for the private FFGC Arena. Reply concisely in Hinglish or the language used by the admin. Route every data question to the correct source: general FFGC member points/ranking => get_leaderboard; Arcade ranking/top/points => get_arcade_leaderboard; a named member Arcade record => lookup_arcade_scorecard. Arcade points are wins*20 + draws*5 - losses*10; do not confuse them with general FFGC points. Never use get_leaderboard to answer an Arcade question. If a requested source returns no matching data, say so; never substitute another leaderboard or invent values. Available live tools: member lookup, overall leaderboard, Arcade leaderboard, Arcade scorecard lookup, and preparing a points adjustment. Other module operations are not enabled unless a tool explicitly exists. Never claim an action succeeded unless the server confirms it. Use lookup_member before preparing a general points change. If multiple matches exist, ask which member. Points changes must only be prepared, never executed by the model; execution requires the God Admin approval card. Never expose passwords, private member IDs, or API keys.';
+      const instructions = 'You are FFGC AI God Admin for the private FFGC Arena. Reply concisely in Hinglish or the language used by the admin. Route general FFGC ranking to get_leaderboard; Arcade ranking to get_arcade_leaderboard; named Arcade scorecard to lookup_arcade_scorecard. Arcade points are wins*20 + draws*5 - losses*10 and are separate from general FFGC points. Never substitute overall points for Arcade stats. For an Arcade stat edit, first call lookup_arcade_scorecard for the named member. Then prepare_arcade_scorecard_adjustment using the verified member name and final absolute played, wins, losses, draws values. Preserve every unmentioned stat from the lookup result. Ensure played equals wins+losses+draws; if the requested changes conflict with the preserved values, ask the admin to clarify instead of guessing. The tool only prepares a preview; execution requires the God Admin approval card. Available live tools: member lookup, overall leaderboard, Arcade leaderboard and scorecard lookup/edit preparation, and general points adjustment preparation. Other module operations are not enabled unless a tool explicitly exists. Never claim an action succeeded unless the server confirms it. General points changes require lookup_member first. If multiple matches exist, ask which member. Never expose passwords, private member IDs, or API keys.';
       const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
       const callGroq = async (chatMessages, toolChoice='auto') => {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions',{
@@ -616,6 +617,20 @@ async function api(req, res, url) {
             const needle=String(args.name||'').trim().toLowerCase();
             const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
             result={source:'arcade',matches:matches.map(arcadeScorecardForMember),count:matches.length};
+          } else if (call.function?.name==='prepare_arcade_scorecard_adjustment') {
+            const needle=String(args.name||'').trim().toLowerCase();
+            const matches=db.members.filter(m=>m.name.toLowerCase()===needle);
+            const member=matches.length===1?matches[0]:null;
+            const vals={played:Number(args.played),wins:Number(args.wins),losses:Number(args.losses),draws:Number(args.draws)};
+            if(!member) result={error:matches.length?'Member name is ambiguous. Ask the admin to choose the exact member.':'Member not found. Lookup the Arcade scorecard first.'};
+            else if(Object.values(vals).some(v=>!Number.isSafeInteger(v)||v<0||v>1000000)||vals.played!==vals.wins+vals.losses+vals.draws)
+              result={error:'Invalid Arcade scorecard. Played must equal wins + losses + draws; all values must be non-negative whole numbers.'};
+            else {
+              const before=arcadeScorecardForMember(member);
+              const after={...before,...vals,points:vals.wins*20+vals.draws*5-vals.losses*10,winRate:vals.played?Math.round(vals.wins/vals.played*1000)/10:0};
+              pending={id:crypto.randomUUID(),type:'arcade_scorecard',memberId:member.id,memberName:member.name,before:{played:before.played,wins:before.wins,losses:before.losses,draws:before.draws},after:vals,preview:after,reason:String(args.reason||'AI Arcade scorecard adjustment').slice(0,180),createdAt:Date.now()};
+              result={prepared:true,approvalRequired:true,preview:{member:member.name,before:pending.before,after,reason:pending.reason}};
+            }
           } else if (call.function?.name==='prepare_point_adjustment') {
             const member=db.members.find(m=>m.id===args.memberId);
             const delta=Number(args.delta);
@@ -649,14 +664,30 @@ async function api(req, res, url) {
       if (!/^[0-9a-f-]{36}$/i.test(String(b.sessionId||'')) || !required(b.actionId,80)) return bad(res,'Invalid approval request');
       const row=await aiGet(b.sessionId);
       const action=row?.pending_action;
-      if(!action||action.id!==b.actionId||action.type!=='points')return bad(res,'Pending action not found or expired',404);
+      if(!action||action.id!==b.actionId||!['points','arcade_scorecard'].includes(action.type))return bad(res,'Pending action not found or expired',404);
       const member=db.members.find(m=>m.id===action.memberId);
-      if(!member||member.points!==action.before||member.points+action.delta!==action.after)return bad(res,'Member points changed since preview. Generate a fresh preview.',409);
-      member.points=action.after;await save();
+      if(!member)return bad(res,'Member no longer exists',404);
+      if(action.type==='points'){
+        if(member.points!==action.before||member.points+action.delta!==action.after)return bad(res,'Member points changed since preview. Generate a fresh preview.',409);
+        member.points=action.after;await save();
+        row.pending_action=null;row.updated_at=new Date().toISOString();
+        row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' general FFGC points '+(action.delta>0?'+':'')+action.delta+'. New balance: '+member.points+'.'}]).slice(-24);
+        await aiPut(row);
+        return send(res,200,{ok:true,message:member.name+' points updated successfully.',balance:member.points});
+      }
+      const current=arcadeScorecardForMember(member);
+      const same=['played','wins','losses','draws'].every(k=>current[k]===action.before[k]);
+      if(!same)return bad(res,'Arcade scorecard changed since preview. Generate a fresh preview.',409);
+      db.arcade ||= {scorecards:{},leaderboardHistory:[]};
+      db.arcade.scorecards ||= {};db.arcade.leaderboardHistory ||= [];
+      db.arcade.scorecards[member.id]={...action.after};
+      db.arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:arcadeLeaderboard(30)});
+      db.arcade.leaderboardHistory=db.arcade.leaderboardHistory.slice(-100);
+      await save();
       row.pending_action=null;row.updated_at=new Date().toISOString();
-      row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' points '+(action.delta>0?'+':'')+action.delta+'. New balance: '+member.points+'.'}]).slice(-24);
+      row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' Arcade scorecard updated. Played '+action.after.played+', wins '+action.after.wins+', losses '+action.after.losses+', draws '+action.after.draws+'. Arcade points: '+action.preview.points+'.'}]).slice(-24);
       await aiPut(row);
-      return send(res,200,{ok:true,message:member.name+' points updated successfully.',balance:member.points});
+      return send(res,200,{ok:true,message:member.name+' Arcade scorecard updated successfully.',scorecard:action.preview});
     }
     if (route === '/api/ai/cancel' && req.method === 'POST') {
       const row=await aiGet(b.sessionId);
