@@ -108,3 +108,17 @@
 .pollVotedNotice strong{font-size:1.08rem;letter-spacing:.06em;text-transform:uppercase;color:#ff9da5}
 .pollVotedNotice span:last-child{font-size:.9rem;color:#ffd9dc}
 .pollWarningIcon{font-size:1.8rem}
+
+
+/* GOD ADMIN — PRIVATE POLL BALLOT REGISTER */
+.adminPollEntry{margin:10px 0;padding:10px;border:1px solid #59492d;border-radius:12px;background:linear-gradient(145deg,#17140e,#0b0e14)}
+.adminPollEntry>.adminRow{border:0;margin:0;padding:0}
+.adminPollBallots{margin-top:10px;border:1px solid #725a2e;border-radius:9px;background:#0b0d12;overflow:hidden}
+.adminPollBallots summary{padding:12px;color:#e8cc86;font-size:12px;font-weight:850;letter-spacing:.35px;cursor:pointer;list-style-position:inside}
+.adminPollBallotList{padding:0 10px 10px}
+.adminPollBallot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-top:1px solid #ffffff12}
+.adminPollBallot>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.adminPollBallot strong{color:#f2e6c8;font-size:12px}
+.adminPollBallot span{color:#c5b58d;font-size:11px;overflow-wrap:anywhere}
+.adminPollBallot time{color:#8992a0;font-size:10px;text-align:right;flex:0 0 auto}
+@media(max-width:600px){.adminPollBallot{align-items:flex-start;flex-direction:column;gap:5px}.adminPollBallot time{text-align:left}}
