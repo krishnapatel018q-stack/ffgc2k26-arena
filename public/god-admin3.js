@@ -5,7 +5,7 @@
   const shell=document.createElement('div');
   shell.id='godAdminCommandCenter';
   shell.innerHTML=`
-    <div class="ga3-heading"><div><span>GOD ADMIN / COMMAND CENTER</span><h2>Control the Arena.</h2><p>All administration tools, arranged by purpose.</p></div><div class="ga3-status"><i></i> SECURE CONTROL</div></div>
+    <div class="ga3-heading"><div><span>GOD ADMIN / COMMAND CENTER</span><h2>Control the Arena.</h2><p>All administration tools, arranged by purpose.</p></div><div class="ga3-heading-actions"><div class="ga3-status"><i></i> SECURE CONTROL</div><button type="button" class="ga3-ai-launch" data-ga-open-ai>✦ OPEN FFGC AI</button></div></div>
     <div class="ga3-layout">
       <aside class="ga3-sidebar" aria-label="Admin navigation">
         <div class="ga3-nav-label">WORKSPACE</div>
@@ -112,7 +112,7 @@
     if(Speech){recognition=new Speech();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{voiceStatus.textContent='Listening…'};recognition.onresult=e=>{input.value=e.results[0][0].transcript;voiceStatus.textContent='Voice captured — press Send'};recognition.onerror=()=>{voiceStatus.textContent='Voice recognition unavailable'};recognition.onend=()=>{mic.disabled=false};mic.addEventListener('click',()=>{try{mic.disabled=true;recognition.start()}catch{mic.disabled=false;voiceStatus.textContent='Microphone busy'}})}else{mic.disabled=true;voiceStatus.textContent='Voice input not supported in this browser'}
     const originalActivate=activate;
     // Load session only when the private AI page is opened.
-    shell.addEventListener('click',e=>{if(e.target.closest('[data-ga-page="ai"]')&&!aiPage.dataset.loaded){aiPage.dataset.loaded='1';loadAI()}});
+    shell.addEventListener('click',e=>{if(e.target.closest('[data-ga-page="ai"],[data-ga-open-ai]')){activate('ai');if(!aiPage.dataset.loaded){aiPage.dataset.loaded='1';loadAI()}}});
   }
 
   activate('overview');
