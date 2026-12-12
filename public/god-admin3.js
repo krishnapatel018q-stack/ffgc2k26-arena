@@ -16,7 +16,8 @@
         <button class="ga3-nav" data-ga-page="arena"><b>⚔</b><span>Arena Control</span></button>
         <button class="ga3-nav" data-ga-page="arcade"><b>♟</b><span>Arcade</span></button>
         <button class="ga3-nav" data-ga-page="confession"><b>☏</b><span>Confession Room</span></button>
-        <button class="ga3-nav" data-ga-page="activity"><b>▤</b><span>Activity Logs</span></button>\n        <button class="ga3-nav ga3-ai-nav" data-ga-page="ai"><b>✦</b><span>FFGC AI</span></button>
+        <button class="ga3-nav" data-ga-page="activity"><b>▤</b><span>Activity Logs</span></button>
+        <button class="ga3-nav ga3-ai-nav" data-ga-page="ai"><b>✦</b><span>FFGC AI</span></button>
         <div class="ga3-sidebar-foot"><span>FFGC2K26</span><small>GOD ADMIN ACCESS</small></div>
       </aside>
       <div class="ga3-main">
