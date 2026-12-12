@@ -550,7 +550,7 @@ async function api(req, res, url) {
       messages.push({role:'user',content:b.message.trim()});
       const tools = [
         {type:'function',function:{name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
-        {type:'function',function:{name:'get_leaderboard',description:'Return the current official points leaderboard.',strict:true,parameters:{type:'object',properties:{},required:[],additionalProperties:false}}},
+        {type:'function',function:{name:'get_leaderboard',description:'Return the current official points leaderboard. Choose the number of top members to return.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
         {type:'function',function:{name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}}
       ];
       const instructions = 'You are FFGC AI God Admin, a professional assistant for the private FFGC Arena God Admin. Reply in concise professional Hinglish or the language used by the admin. Never claim an action succeeded unless the server confirms it. Available live tools: member lookup, official leaderboard, and preparing a points adjustment. For all other modules, explain that integration is not yet enabled. Never invent member IDs, names, scores or data. Use lookup_member before preparing a point adjustment. If lookup returns multiple matches, ask for clarification. Points changes must only be prepared, never executed by the model. Use prepare_point_adjustment with a verified member ID and a clear reason. The server will show a confirmation preview and execute only after the God Admin presses Approve. Never ask for or expose passwords, private member IDs, or API keys.';
@@ -589,7 +589,7 @@ async function api(req, res, url) {
             const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
             result={matches:matches.map(m=>({id:m.id,name:m.name,points:m.points})),count:matches.length};
           } else if (call.function?.name==='get_leaderboard') {
-            result={leaderboard:ranked().slice(0,30)};
+            result={leaderboard:ranked().slice(0,Math.min(30,Math.max(1,Number(args.limit)||5)))};
           } else if (call.function?.name==='prepare_point_adjustment') {
             const member=db.members.find(m=>m.id===args.memberId);
             const delta=Number(args.delta);
