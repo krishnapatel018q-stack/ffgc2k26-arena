@@ -199,3 +199,26 @@
 #newsCards .ffgcAnnouncementCard:after{content:"";position:absolute;inset:0;border-radius:19px;padding:2px;pointer-events:none;background:conic-gradient(from calc(var(--ffgc-ann-angle,0deg) + 180deg),#e8c76a,#58d7f2,#a879ff,#f05c9b,#71dc9b,#e8c76a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.95}
 #newsCards .ffgcAnnContent{z-index:1}
 @media(prefers-reduced-motion:reduce){#newsCards .ffgcAnnouncementCard{animation:none!important}}
+
+
+/* LEADERBOARD TOP 3 — COMPACT RAINBOW PODIUM */
+#podium.r3-champions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px;margin:12px 0 22px}
+#podium .r3-champion{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:0!important;padding:13px 10px 11px!important;margin:0!important;overflow:hidden;border:1px solid transparent!important;border-radius:13px!important;background:linear-gradient(155deg,#111521,#090d15) padding-box,linear-gradient(130deg,var(--r3-rainbow-a),var(--r3-rainbow-b),var(--r3-rainbow-c)) border-box!important;box-shadow:0 5px 18px #0005,inset 0 1px #ffffff12!important;transform:none!important;text-align:center}
+#podium .r3-champion:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,var(--r3-rainbow-glow),transparent 72%);opacity:.5}
+#podium .r3-champion-top,#podium .r3-champion-label,#podium .r3-champion-name,#podium .r3-champion-points,#podium .r3-champion-stats,#podium .r3-champion-team{position:relative;z-index:1}
+#podium .r3-champion-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;color:var(--r3-rainbow-a);font-size:8px;letter-spacing:1px}
+#podium .r3-champion-top b{font-size:15px;color:var(--r3-rainbow-b)}
+#podium .r3-champion-label{margin:7px 0 3px;color:var(--r3-rainbow-b);font-size:7px;font-weight:900;letter-spacing:1.1px}
+#podium .r3-champion-name{display:block;width:100%;padding:0!important;margin:0!important;border:0!important;background:none!important;color:#fff!important;font-size:clamp(12px,1.5vw,16px)!important;font-weight:900;line-height:1.25;overflow-wrap:anywhere;text-align:center;box-shadow:none!important}
+#podium .r3-champion-points{margin-top:7px;color:var(--r3-rainbow-a);font-size:19px;font-weight:1000;line-height:1.1;font-variant-numeric:tabular-nums}
+#podium .r3-champion-points small{font-size:7px;letter-spacing:1px;color:#c7c8d2}
+#podium .r3-champion-stats{display:flex;justify-content:center;gap:12px;width:100%;margin-top:9px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--r3-rainbow-a) 35%,transparent)}
+#podium .r3-champion-stats span{display:flex;flex-direction:column;gap:3px;min-width:0}
+#podium .r3-champion-stats b{color:#f5f2ff;font-size:11px}
+#podium .r3-champion-stats small{color:#aeb4c4;font-size:6px;letter-spacing:.7px}
+#podium .r3-champion-team{margin-top:7px;color:#c9c6d8;font-size:8px}
+#podium .r3-place-1{--r3-rainbow-a:#ffd76a;--r3-rainbow-b:#ff9c5c;--r3-rainbow-c:#f5d46c;--r3-rainbow-glow:#e9b94a55}
+#podium .r3-place-2{--r3-rainbow-a:#63d9ff;--r3-rainbow-b:#9c9bff;--r3-rainbow-c:#6bd7e9;--r3-rainbow-glow:#59c9ff44}
+#podium .r3-place-3{--r3-rainbow-a:#d18aff;--r3-rainbow-b:#ff83b7;--r3-rainbow-c:#bb8aff;--r3-rainbow-glow:#c17aff44}
+@media(max-width:600px){#podium.r3-champions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 17px}#podium .r3-champion{padding:10px 5px 9px!important;border-radius:10px!important}#podium .r3-champion-top{font-size:6px;letter-spacing:.3px}#podium .r3-champion-top b{font-size:12px}#podium .r3-champion-label{font-size:5px;letter-spacing:.5px}#podium .r3-champion-name{font-size:11px!important}#podium .r3-champion-points{font-size:15px}#podium .r3-champion-stats{gap:6px;margin-top:7px;padding-top:6px}#podium .r3-champion-stats b{font-size:9px}#podium .r3-champion-stats small{font-size:5px;letter-spacing:0}#podium .r3-champion-team{font-size:7px}}
+@media(prefers-reduced-motion:no-preference){#podium .r3-champion{transition:transform .2s ease,box-shadow .2s ease}#podium .r3-champion:hover{transform:translateY(-3px)!important;box-shadow:0 8px 22px var(--r3-rainbow-glow),inset 0 1px #ffffff18!important}}
