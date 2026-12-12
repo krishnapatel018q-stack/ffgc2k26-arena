@@ -155,3 +155,22 @@
 .adminPollVoteRank.rank-3{--rank-line:#c18be8;background:linear-gradient(90deg,#c18be812,transparent 72%)}
 .adminPollVoteRank.rank-4{--rank-line:#71c995;background:linear-gradient(90deg,#71c99512,transparent 72%)}
 @media(max-width:600px){.adminPollVoteRank{display:flex;flex-direction:row;align-items:center}.adminPollVoteRankCount{margin-left:auto}}
+/* PUBLIC POLL RESULTS — COLOURFUL SHAREABLE RESULT BOARD */
+.publicPollResults{position:relative;overflow:hidden;margin:18px 0 2px;padding:15px;border:1px solid #705b32;border-radius:15px;background:radial-gradient(ellipse at 100% 0%,#9c742a30,transparent 48%),linear-gradient(145deg,#17140e,#0b1019);box-shadow:0 12px 28px #0005}
+.publicPollResults:before{content:'✦';position:absolute;right:12px;top:28px;font-size:76px;line-height:1;color:#e6c46b0d;pointer-events:none}
+.publicPollResultsHead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #d5b45a44}
+.publicPollResultsHead span{font-size:11px;font-weight:950;letter-spacing:1.2px;color:#f1d58f}
+.publicPollResultsHead strong{padding:5px 9px;border:1px solid #c9a65366;border-radius:20px;background:#c9a65318;color:#ffe3a0;font-size:10px;white-space:nowrap}
+.publicPollResultRow{position:relative;margin:9px 0;padding:10px 11px;border:1px solid var(--result-border);border-radius:10px;background:linear-gradient(100deg,var(--result-bg),#0c111a 90%)}
+.publicPollResultMeta{display:flex;align-items:center;gap:9px;min-width:0}
+.publicPollResultRank{flex:0 0 27px;font-size:13px;font-weight:950;color:var(--result-accent)}
+.publicPollResultMeta strong{flex:1;min-width:0;overflow-wrap:anywhere;color:#fff;font-size:12px}
+.publicPollResultMeta>b{flex:0 0 auto;color:var(--result-accent);font-size:11px;white-space:nowrap}
+.publicPollResultMeta>b small{font-size:10px;opacity:.85}
+.publicPollResultTrack{height:7px;margin:9px 0 0 36px;overflow:hidden;border-radius:20px;background:#ffffff16}
+.publicPollResultFill{height:100%;min-width:0;border-radius:20px;background:linear-gradient(90deg,var(--result-accent),#ffffffaa);box-shadow:0 0 12px var(--result-accent)}
+.publicPollResultRow.result-rank-1{--result-bg:#49371455;--result-border:#d6ad4c99;--result-accent:#ffdc78;box-shadow:0 0 18px #d6ad4c18}
+.publicPollResultRow.result-rank-2{--result-bg:#1c3a5055;--result-border:#69bde988;--result-accent:#9edcff}
+.publicPollResultRow.result-rank-3{--result-bg:#3a245055;--result-border:#bd8ae488;--result-accent:#dbb5ff}
+.publicPollResultRow.result-rank-4{--result-bg:#1c3d3055;--result-border:#71c99588;--result-accent:#9ce8b9}
+@media(max-width:600px){.publicPollResults{padding:12px}.publicPollResultRow{padding:9px}.publicPollResultMeta{gap:7px}.publicPollResultMeta strong{font-size:11px}}
