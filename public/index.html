@@ -750,23 +750,23 @@
 </style>
 <script>
 (()=>{
-  const dashboard=document.getElementById('dashboard');
   const open=document.getElementById('openConfessionAdmin');
   const back=document.getElementById('backFromConfessionAdmin');
-  if(!dashboard||!open||!back)return;
-  open.addEventListener('click',()=>{
-    const area=open.closest('.royale-section') || dashboard;
-    area.classList.add('confession-admin-mode');
-    const dedicated=document.getElementById('confessionAdminDedicated');
+  const dedicated=document.getElementById('confessionAdminDedicated');
+  const shell=document.getElementById('godAdminCommandCenter');
+  const showConfession=()=>{
+    shell?.querySelector('[data-ga-page="confession"]')?.click();
     dedicated?.classList.remove('hidden');
+    if(dedicated) dedicated.hidden=false;
     dedicated?.scrollIntoView({behavior:'smooth',block:'start'});
-  });
-  back.addEventListener('click',()=>{
-    const area=back.closest('.royale-section') || dashboard;
-    area.classList.remove('confession-admin-mode');
-    document.getElementById('confessionAdminDedicated')?.classList.add('hidden');
-    area.scrollIntoView({behavior:'smooth',block:'start'});
-  });
+  };
+  const hideConfession=()=>{
+    dedicated?.classList.add('hidden');
+    if(dedicated) dedicated.hidden=true;
+    shell?.querySelector('[data-ga-panel="confession"]')?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  open?.addEventListener('click',event=>{event.preventDefault();showConfession();});
+  back?.addEventListener('click',event=>{event.preventDefault();hideConfession();});
 })();
 </script>
 
