@@ -193,3 +193,9 @@
 @keyframes ffgcAnnSweep{to{transform:rotate(360deg)}}
 @keyframes ffgcAnnPulse{50%{opacity:.45;transform:scale(.72)}}
 @media(prefers-reduced-motion:reduce){#newsCards .ffgcAnnouncementCard,#newsCards .ffgcAnnGlow,#newsCards .ffgcAnnPulse{animation:none}}
+
+/* ANNOUNCEMENTS — match the Voting Arena's vivid moving colour line */
+#newsCards .ffgcAnnouncementCard{padding:2px!important;border:0!important;background:conic-gradient(from var(--ffgc-ann-angle,0deg),#e8c76a 0deg,#58d7f2 72deg,#a879ff 145deg,#f05c9b 220deg,#71dc9b 292deg,#e8c76a 360deg)!important;box-shadow:0 0 13px #58d7f255,0 0 25px #a879ff30,0 0 34px #f05c9b20!important;animation:ffgcAnnOrbit 5s linear infinite!important}
+#newsCards .ffgcAnnouncementCard:after{content:"";position:absolute;inset:0;border-radius:19px;padding:2px;pointer-events:none;background:conic-gradient(from calc(var(--ffgc-ann-angle,0deg) + 180deg),#e8c76a,#58d7f2,#a879ff,#f05c9b,#71dc9b,#e8c76a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.95}
+#newsCards .ffgcAnnContent{z-index:1}
+@media(prefers-reduced-motion:reduce){#newsCards .ffgcAnnouncementCard{animation:none!important}}
