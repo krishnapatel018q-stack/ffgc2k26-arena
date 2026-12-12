@@ -1419,6 +1419,19 @@ async function api(req, res, url) {
     return bad(res,'Unknown support request',404);
   }
 
+  // CHECK WHETHER THE AUTHENTICATED MEMBER HAS ALREADY VOTED
+  if (route === '/api/poll-status' && req.method === 'POST') {
+    const p = db.polls.find(x => x.id === b.pollId);
+    if (!p) return bad(res, 'Poll not found', 404);
+    if (!required(b.code, 100)) return bad(res, 'Enter your voting code');
+    const m = db.members.find(x =>
+      x.codeHash &&
+      secureEq(x.codeHash, hash(b.code.trim().toUpperCase()))
+    );
+    if (!m) return bad(res, 'Invalid voting code', 403);
+    return send(res, 200, { alreadyVoted: p.votes.some(v => v.memberId === m.id) });
+  }
+
   // VOTING
   if (route === '/api/vote' && req.method === 'POST') {
     if (db.settings.siteMode !== 'public') {
