@@ -538,10 +538,10 @@ async function api(req, res, url) {
       const r = await fetch(q, {headers:aiHeaders});
       if (!r.ok) throw Error('AI state read failed: HTTP ' + r.status);
       const sessions = await r.json();
-      return send(res,200,{configured:!!process.env.OPENAI_API_KEY,model:process.env.OPENAI_MODEL||'gpt-6.2-sol',sessions});
+      return send(res,200,{configured:!!process.env.GROQ_API_KEY,provider:'Groq',model:process.env.GROQ_MODEL||'openai/gpt-oss-120b',sessions});
     }
     if (route === '/api/ai/chat' && req.method === 'POST') {
-      if (!process.env.OPENAI_API_KEY) return bad(res,'AI is not connected yet. Add OPENAI_API_KEY to the Render environment.',503);
+      if (!process.env.GROQ_API_KEY) return bad(res,'AI is not connected yet. Add GROQ_API_KEY to the Render environment.',503);
       if (!required(b.message,2000) || !/^[0-9a-f-]{36}$/i.test(String(b.sessionId||''))) return bad(res,'Enter a valid message and session.');
       let row = await aiGet(b.sessionId);
       if (!row) row = {session_id:b.sessionId,admin_username:ADMIN_USER,messages:[],pending_action:null,created_at:new Date().toISOString()};
@@ -549,41 +549,48 @@ async function api(req, res, url) {
       const messages = Array.isArray(row.messages) ? row.messages.slice(-20) : [];
       messages.push({role:'user',content:b.message.trim()});
       const tools = [
-        {type:'function',name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}},
-        {type:'function',name:'get_leaderboard',description:'Return the current official points leaderboard.',strict:true,parameters:{type:'object',properties:{},required:[],additionalProperties:false}},
-        {type:'function',name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}
+        {type:'function',function:{name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
+        {type:'function',function:{name:'get_leaderboard',description:'Return the current official points leaderboard.',strict:true,parameters:{type:'object',properties:{},required:[],additionalProperties:false}}},
+        {type:'function',function:{name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}}
       ];
       const instructions = 'You are FFGC AI God Admin, a professional assistant for the private FFGC Arena God Admin. Reply in concise professional Hinglish or the language used by the admin. Never claim an action succeeded unless the server confirms it. Available live tools: member lookup, official leaderboard, and preparing a points adjustment. For all other modules, explain that integration is not yet enabled. Never invent member IDs, names, scores or data. Use lookup_member before preparing a point adjustment. If lookup returns multiple matches, ask for clarification. Points changes must only be prepared, never executed by the model. Use prepare_point_adjustment with a verified member ID and a clear reason. The server will show a confirmation preview and execute only after the God Admin presses Approve. Never ask for or expose passwords, private member IDs, or API keys.';
-      let input = messages.map(m=>({role:m.role,content:m.content}));
-      let pending = null, answer = '';
-      for (let turn=0; turn<4; turn++) {
-        const response = await fetch('https://api.openai.com/v1/responses',{
+      const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+      const callGroq = async (chatMessages, toolChoice='auto') => {
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions',{
           method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.OPENAI_API_KEY},
-          body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-6.2-sol',instructions,input,tools,tool_choice:'auto',store:false,max_output_tokens:700})
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.GROQ_API_KEY},
+          body:JSON.stringify({model,messages:[{role:'system',content:instructions},...chatMessages],tools,tool_choice:toolChoice,parallel_tool_calls:false,max_completion_tokens:700,temperature:0.2})
         });
         const payload = await response.json().catch(()=>({}));
         if (!response.ok) {
-          console.error('FFGC AI OpenAI error:',response.status,JSON.stringify(payload).slice(0,500));
-          return bad(res,'AI provider request failed. Check the Render API key, model access and billing.',502);
+          console.error('FFGC AI Groq error:',response.status,JSON.stringify(payload).slice(0,500));
+          const providerMessage=String(payload.error?.message||'').slice(0,180);
+          throw Error('Groq request failed (HTTP '+response.status+'). '+providerMessage);
         }
-        const output = Array.isArray(payload.output)?payload.output:[];
-        const calls = output.filter(x=>x.type==='function_call');
+        return payload.choices?.[0]?.message || {};
+      };
+      let pending = null, answer = '';
+      const chatMessages = messages.map(m=>({role:m.role,content:m.content}));
+      for (let turn=0; turn<4; turn++) {
+        let assistantMessage;
+        try { assistantMessage=await callGroq(chatMessages,'auto'); }
+        catch(error) { return bad(res,error.message,502); }
+        const calls=Array.isArray(assistantMessage.tool_calls)?assistantMessage.tool_calls:[];
         if (!calls.length) {
-          answer = output.filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n') || payload.output_text || 'I could not prepare a response.';
+          answer=assistantMessage.content||'I could not prepare a response.';
           break;
         }
-        input = [...input,...output];
+        chatMessages.push({role:'assistant',content:assistantMessage.content||null,tool_calls:calls});
         for (const call of calls) {
-          let args={}; try{args=JSON.parse(call.arguments||'{}')}catch{}
+          let args={}; try{args=JSON.parse(call.function?.arguments||'{}')}catch{}
           let result={};
-          if (call.name==='lookup_member') {
+          if (call.function?.name==='lookup_member') {
             const needle=String(args.name||'').trim().toLowerCase();
             const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
             result={matches:matches.map(m=>({id:m.id,name:m.name,points:m.points})),count:matches.length};
-          } else if (call.name==='get_leaderboard') {
+          } else if (call.function?.name==='get_leaderboard') {
             result={leaderboard:ranked().slice(0,30)};
-          } else if (call.name==='prepare_point_adjustment') {
+          } else if (call.function?.name==='prepare_point_adjustment') {
             const member=db.members.find(m=>m.id===args.memberId);
             const delta=Number(args.delta);
             if(!member||!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>1000000||member.points+delta<0) {
@@ -593,12 +600,15 @@ async function api(req, res, url) {
               result={prepared:true,approvalRequired:true,preview:{member:member.name,delta,before:member.points,after:member.points+delta,reason:pending.reason}};
             }
           } else result={error:'Tool not available'};
-          input.push({type:'function_call_output',call_id:call.call_id,output:JSON.stringify(result)});
+          chatMessages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
         }
         if (pending) {
-          const follow = await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.OPENAI_API_KEY},body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-6.2-sol',instructions,input,tools,tool_choice:'none',store:false,max_output_tokens:350})});
-          const fp=await follow.json().catch(()=>({}));
-          answer=(fp.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n')||'Points adjustment is ready for your approval.';
+          try {
+            const follow=await callGroq(chatMessages,'none');
+            answer=follow.content||'Points adjustment is ready for your approval.';
+          } catch(error) {
+            answer='Points adjustment preview prepared. Review the approval card below. (AI follow-up text unavailable.)';
+          }
           break;
         }
       }
