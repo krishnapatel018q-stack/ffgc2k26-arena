@@ -76,3 +76,10 @@
 #godAdminCommandCenter .ga3-ai-shortcuts button{border:1px solid #d8b56b35;background:#15130e;color:#d7c79e;border-radius:20px;padding:7px 11px;font-size:.68rem}
 #godAdminCommandCenter .ga3-ai-retention{border-top:1px solid #d8b56b1c;border-bottom:0;text-align:center}
 @media(max-width:560px){#godAdminCommandCenter .ga3-ai-top{align-items:flex-start;flex-direction:column}#godAdminCommandCenter .ga3-ai-msg{max-width:96%}#godAdminCommandCenter .ga3-ai-actions{flex-wrap:wrap}#godAdminCommandCenter .ga3-ai-actions span{min-width:100%;order:3}}
+
+
+/* Always-visible God Admin AI launch control */
+#godAdminCommandCenter .ga3-heading-actions{position:relative;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#godAdminCommandCenter .ga3-ai-launch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 19px;border:1px solid #e4c477;border-radius:12px;background:linear-gradient(120deg,#e5c477,#a77b2c);color:#171107;font-size:.82rem;font-weight:950;letter-spacing:.04em;box-shadow:0 8px 28px #c69b4433;cursor:pointer;transition:transform .2s,filter .2s}
+#godAdminCommandCenter .ga3-ai-launch:hover{transform:translateY(-2px);filter:brightness(1.08)}
+@media(max-width:560px){#godAdminCommandCenter .ga3-heading-actions{width:100%;align-items:stretch;flex-direction:column}.ga3-ai-launch{width:100%}}
