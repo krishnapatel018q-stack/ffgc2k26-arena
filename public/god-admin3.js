@@ -46,6 +46,10 @@ window.initGodAdminCommandCenter = function(){
     </div>`;
   dashboard.appendChild(shell);
   const content=key=>shell.querySelector('[data-ga-content="'+key+'"]');
+  // Unified single-page workspace: AI first, followed by every admin module.
+  const unifiedMain=shell.querySelector('.ga3-main');
+  const unifiedAI=shell.querySelector('[data-ga-panel="ai"]');
+  if(unifiedMain&&unifiedAI) unifiedMain.prepend(unifiedAI);
   const move=(node,key)=>{if(node)content(key).appendChild(node)};
   const grid=dashboard.querySelector('.adminGrid');
   if(grid){
@@ -110,8 +114,9 @@ window.initGodAdminCommandCenter = function(){
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(Speech){recognition=new Speech();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{voiceStatus.textContent='Listening…'};recognition.onresult=e=>{input.value=e.results[0][0].transcript;voiceStatus.textContent='Voice captured — press Send'};recognition.onerror=()=>{voiceStatus.textContent='Voice recognition unavailable'};recognition.onend=()=>{mic.disabled=false};mic.addEventListener('click',()=>{try{mic.disabled=true;recognition.start()}catch{mic.disabled=false;voiceStatus.textContent='Microphone busy'}})}else{mic.disabled=true;voiceStatus.textContent='Voice input not supported in this browser'}
     const originalActivate=activate;
-    // Load session only when the private AI page is opened.
-    shell.addEventListener('click',e=>{if(e.target.closest('[data-ga-page="ai"],[data-ga-open-ai]')){activate('ai');if(!aiPage.dataset.loaded){aiPage.dataset.loaded='1';loadAI()}}});
+    // Load the unified command console immediately; all module controls remain below it.
+    if(!aiPage.dataset.loaded){aiPage.dataset.loaded='1';loadAI()}
+    shell.addEventListener('click',e=>{if(e.target.closest('[data-ga-page="ai"],[data-ga-open-ai]'))activate('ai')});
   }
 
   activate('overview');
