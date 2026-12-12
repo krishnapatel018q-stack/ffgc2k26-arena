@@ -24,7 +24,7 @@
 #eventverseOverlay{position:fixed;inset:0;z-index:2147483001;background:#080b12;color:#f4f1e8;display:none;flex-direction:column;overflow:auto}
 #eventverseOverlay.is-open{display:flex}body.eventverse-open{overflow:hidden}
 </style>
-<link rel="stylesheet" href="/god-admin3.css?v=unified-workspace-20261212a"></head>
+<link rel="stylesheet" href="/god-admin3.css?v=black-gold-20261208b"></head>
 
 <body>
 
@@ -308,10 +308,6 @@
   </div>
 
   <div id="dashboard" class="hidden">
-
-    <div class="ffgc-ai-direct-launch"><div><span>✦ FFGC INTELLIGENCE</span><strong>AI God Admin Assistant</strong><small>Private AI commands · Approval required for changes</small></div><button type="button" id="ffgcAiDirectLaunch">OPEN FFGC AI ↗</button></div>
-
-    
 
     <div class="adminCard confession-launch-card" style="margin-bottom:18px">
       <div class="confession-launch-copy">
@@ -696,7 +692,7 @@
 
 <!-- MAIN APPLICATION SCRIPTS -->
 
-<script src="/app.js?v=ffgc-ai-retry-20261212f"></script><script src="/god-admin3.js?v=unified-workspace-20261212a"></script>
+<script src="/app.js?v=spotlight-theme-render-20261208a"></script><script src="/god-admin3.js?v=arcade-admin-section-20261209a"></script>
 <script src="/chess.min.js?v=chess-selfhost-20261209a"></script>
 <script src="/arcade.js?v=room-player-count-rotating-full-20261209d"></script>
 <script src="/chamber.js"></script>
@@ -704,7 +700,7 @@
 <script src="/elimination.js?v=20261025-stability3"></script>
 <script src="/royale.js?v=checkin-tasks-nav-fix-20261121" defer></script>
 <script src="/member5.js?v=royal-reference-layout-20261208e" defer></script>
-<script src="/eventverse.js?v=member-one-dashboard-20261212a" defer></script>
+<script src="/eventverse.js?v=6-task-click-submit" defer></script>
 
 <!-- QUICK ACCESS CONTROLS -->
 
@@ -750,35 +746,25 @@
 </style>
 <script>
 (()=>{
+  const dashboard=document.getElementById('dashboard');
   const open=document.getElementById('openConfessionAdmin');
   const back=document.getElementById('backFromConfessionAdmin');
-  const dedicated=document.getElementById('confessionAdminDedicated');
-  const shell=document.getElementById('godAdminCommandCenter');
-  const showConfession=()=>{
-    shell?.querySelector('[data-ga-page="confession"]')?.click();
+  if(!dashboard||!open||!back)return;
+  open.addEventListener('click',()=>{
+    const area=open.closest('.royale-section') || dashboard;
+    area.classList.add('confession-admin-mode');
+    const dedicated=document.getElementById('confessionAdminDedicated');
     dedicated?.classList.remove('hidden');
-    if(dedicated) dedicated.hidden=false;
     dedicated?.scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  const hideConfession=()=>{
-    dedicated?.classList.add('hidden');
-    if(dedicated) dedicated.hidden=true;
-    shell?.querySelector('[data-ga-panel="confession"]')?.scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  open?.addEventListener('click',event=>{event.preventDefault();showConfession();});
-  back?.addEventListener('click',event=>{event.preventDefault();hideConfession();});
+  });
+  back.addEventListener('click',()=>{
+    const area=back.closest('.royale-section') || dashboard;
+    area.classList.remove('confession-admin-mode');
+    document.getElementById('confessionAdminDedicated')?.classList.add('hidden');
+    area.scrollIntoView({behavior:'smooth',block:'start'});
+  });
 })();
 </script>
 
-<script>
-  document.addEventListener('click',function(event){
-    if(!event.target.closest('#ffgcAiDirectLaunch')) return;
-    const aiNav=document.querySelector('#godAdminCommandCenter [data-ga-page="ai"]');
-    if(aiNav){aiNav.click();return;}
-    const aiPanel=document.querySelector('#godAdminCommandCenter [data-ga-panel="ai"]');
-    if(aiPanel){aiPanel.classList.add('active');return;}
-    alert('FFGC AI panel did not load. Reload the page once and try again.');
-  });
-</script>
 </body>
 </html>

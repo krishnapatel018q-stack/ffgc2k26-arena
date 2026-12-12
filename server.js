@@ -290,24 +290,6 @@ function ranked() {
     }));
 }
 
-// Canonical Arcade scorecard calculations, shared by Arcade API and FFGC AI.
-function arcadeScorecardForMember(member) {
-  const c = db.arcade?.scorecards?.[member.id] || {played:0,wins:0,losses:0,draws:0};
-  const played = Math.max(0,Math.floor(Number(c.played)||0));
-  const wins = Math.max(0,Math.floor(Number(c.wins)||0));
-  const losses = Math.max(0,Math.floor(Number(c.losses)||0));
-  const draws = Math.max(0,Math.floor(Number(c.draws)||0));
-  return {memberId:member.id,name:member.name,played,wins,losses,draws,
-    points:wins*20+draws*5-losses*10,
-    winRate:played?Math.round(wins/played*1000)/10:0};
-}
-function arcadeLeaderboard(limit=5) {
-  return db.members.map(arcadeScorecardForMember)
-    .sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
-    .slice(0,Math.min(30,Math.max(1,Number(limit)||5)))
-    .map((x,i)=>({...x,rank:i+1}));
-}
-
 function nominationSummary(p) {
   const counts = p.choices.map(c =>
     p.votes.filter(v => v.choices.includes(c)).length
@@ -524,186 +506,6 @@ async function api(req, res, url) {
 
   const route = url.pathname;
   const admin = isAdmin(req);
-
-  // FFGC AI GOD ADMIN — isolated 72-hour conversation store and approval-gated tools.
-  if (route.startsWith('/api/ai/')) {
-    if (!admin) return bad(res, 'God Admin authentication required', 403);
-    const aiHeaders = { ...headers, Prefer: 'return=representation' };
-    const aiTable = endpoint.replace('/rest/v1/arena_data', '/rest/v1/ffgc_ai_sessions');
-    const aiGet = async (sid) => {
-      const q = aiTable + '?session_id=eq.' + encodeURIComponent(sid) +
-        '&admin_username=eq.' + encodeURIComponent(ADMIN_USER) +
-        '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=*';
-      const r = await fetch(q, { headers: aiHeaders });
-      if (!r.ok) throw Error('AI session read failed: HTTP ' + r.status);
-      const rows = await r.json(); return rows[0] || null;
-    };
-    const aiPut = async (row) => {
-      const r = await fetch(aiTable + '?on_conflict=session_id', {
-        method:'POST', headers:{...aiHeaders, Prefer:'resolution=merge-duplicates,return=representation'},
-        body:JSON.stringify(row)
-      });
-      if (!r.ok) throw Error('AI session save failed: HTTP ' + r.status);
-      return (await r.json())[0];
-    };
-    if (route === '/api/ai/state' && req.method === 'GET') {
-      const expiredUrl=aiTable+'?expires_at=lt.'+encodeURIComponent(new Date().toISOString());
-      const expired=await fetch(expiredUrl,{method:'DELETE',headers:{...aiHeaders,Prefer:'return=minimal'}});
-      if(!expired.ok)throw Error('AI expiry cleanup failed: HTTP '+expired.status);
-      const q = aiTable + '?admin_username=eq.' + encodeURIComponent(ADMIN_USER) +
-        '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
-        '&select=session_id,updated_at,expires_at,messages,pending_action&order=updated_at.desc&limit=12';
-      const r = await fetch(q, {headers:aiHeaders});
-      if (!r.ok) throw Error('AI state read failed: HTTP ' + r.status);
-      const sessions = await r.json();
-      return send(res,200,{configured:!!process.env.GROQ_API_KEY,provider:'Groq',model:process.env.GROQ_MODEL||'openai/gpt-oss-120b',sessions});
-    }
-    if (route === '/api/ai/chat' && req.method === 'POST') {
-      if (!process.env.GROQ_API_KEY) return bad(res,'AI is not connected yet. Add GROQ_API_KEY to the Render environment.',503);
-      if (!required(b.message,2000) || !/^[0-9a-f-]{36}$/i.test(String(b.sessionId||''))) return bad(res,'Enter a valid message and session.');
-      let row = await aiGet(b.sessionId);
-      if (!row) row = {session_id:b.sessionId,admin_username:ADMIN_USER,messages:[],pending_action:null,created_at:new Date().toISOString()};
-      if (row.pending_action) return bad(res,'Approve or cancel the pending action before sending another command.',409);
-      const messages = Array.isArray(row.messages) ? row.messages.slice(-20) : [];
-      messages.push({role:'user',content:b.message.trim()});
-      const tools = [
-        {type:'function',function:{name:'lookup_member',description:'Find an active member by name. Use this before preparing any member change. If multiple similar names exist, ask the God Admin to choose.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
-        {type:'function',function:{name:'get_leaderboard',description:'Return ONLY the overall FFGC member points leaderboard. Do not use this for Arcade rankings.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
-        {type:'function',function:{name:'get_arcade_leaderboard',description:'Return ONLY the Arcade leaderboard ranked by Arcade points (wins*20 + draws*5 - losses*10). Use whenever the admin asks about Arcade top members, Arcade ranking, or Arcade points. Never substitute the overall FFGC leaderboard.',strict:true,parameters:{type:'object',properties:{limit:{type:'integer',enum:[5,10,20,30]}},required:['limit'],additionalProperties:false}}},
-        {type:'function',function:{name:'lookup_arcade_scorecard',description:'Return one member Arcade scorecard including played, wins, losses, draws, Arcade points and win rate. Use before any Arcade stat edit.',strict:true,parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}},
-        {type:'function',function:{name:'prepare_arcade_scorecard_adjustment',description:'Prepare an Arcade scorecard edit for God Admin approval. Use a verified member name from lookup_arcade_scorecard. Supply final absolute played, wins, losses, draws counts; played must equal wins+losses+draws. Never execute the change.',strict:true,parameters:{type:'object',properties:{name:{type:'string'},played:{type:'integer'},wins:{type:'integer'},losses:{type:'integer'},draws:{type:'integer'},reason:{type:'string'}},required:['name','played','wins','losses','draws','reason'],additionalProperties:false}}},
-        {type:'function',function:{name:'prepare_point_adjustment',description:'Prepare a points change for explicit God Admin approval. Never execute the change yourself.',strict:true,parameters:{type:'object',properties:{memberId:{type:'string'},delta:{type:'integer'},reason:{type:'string'}},required:['memberId','delta','reason'],additionalProperties:false}}}
-      ];
-      const instructions = 'You are FFGC AI God Admin for the private FFGC Arena. Reply concisely in Hinglish or the language used by the admin. Route general FFGC ranking to get_leaderboard; Arcade ranking to get_arcade_leaderboard; named Arcade scorecard to lookup_arcade_scorecard. Arcade points are wins*20 + draws*5 - losses*10 and are separate from general FFGC points. Never substitute overall points for Arcade stats. For an Arcade stat edit, first call lookup_arcade_scorecard for the named member. Then prepare_arcade_scorecard_adjustment using the verified member name and final absolute played, wins, losses, draws values. Preserve every unmentioned stat from the lookup result. Ensure played equals wins+losses+draws; if the requested changes conflict with the preserved values, ask the admin to clarify instead of guessing. The tool only prepares a preview; execution requires the God Admin approval card. Available live tools: member lookup, overall leaderboard, Arcade leaderboard and scorecard lookup/edit preparation, and general points adjustment preparation. Other module operations are not enabled unless a tool explicitly exists. Never claim an action succeeded unless the server confirms it. General points changes require lookup_member first. If multiple matches exist, ask which member. Never expose passwords, private member IDs, or API keys.';
-      const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
-      const callGroq = async (chatMessages, toolChoice='auto') => {
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions',{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.GROQ_API_KEY},
-          body:JSON.stringify({model,messages:[{role:'system',content:instructions},...chatMessages],tools,tool_choice:toolChoice,parallel_tool_calls:false,max_completion_tokens:700,temperature:0.2})
-        });
-        const payload = await response.json().catch(()=>({}));
-        if (!response.ok) {
-          console.error('FFGC AI Groq error:',response.status,JSON.stringify(payload).slice(0,500));
-          const providerMessage=String(payload.error?.message||'').slice(0,180);
-          throw Error('Groq request failed (HTTP '+response.status+'). '+providerMessage);
-        }
-        return payload.choices?.[0]?.message || {};
-      };
-      let pending = null, answer = '';
-      const chatMessages = messages.map(m=>({role:m.role,content:m.content}));
-      for (let turn=0; turn<4; turn++) {
-        let assistantMessage;
-        try { assistantMessage=await callGroq(chatMessages,'auto'); }
-        catch(error) { return bad(res,error.message,502); }
-        const calls=Array.isArray(assistantMessage.tool_calls)?assistantMessage.tool_calls:[];
-        if (!calls.length) {
-          answer=assistantMessage.content||'I could not prepare a response.';
-          break;
-        }
-        chatMessages.push({role:'assistant',content:assistantMessage.content||null,tool_calls:calls});
-        for (const call of calls) {
-          let args={}; try{args=JSON.parse(call.function?.arguments||'{}')}catch{}
-          let result={};
-          if (call.function?.name==='lookup_member') {
-            const needle=String(args.name||'').trim().toLowerCase();
-            const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
-            result={matches:matches.map(m=>({id:m.id,name:m.name,points:m.points})),count:matches.length};
-          } else if (call.function?.name==='get_leaderboard') {
-            result={source:'overall_ffgc',leaderboard:ranked().slice(0,Math.min(30,Math.max(1,Number(args.limit)||5)))};
-          } else if (call.function?.name==='get_arcade_leaderboard') {
-            result={source:'arcade',scoring:'win=20, draw=5, loss=-10',leaderboard:arcadeLeaderboard(args.limit)};
-          } else if (call.function?.name==='lookup_arcade_scorecard') {
-            const needle=String(args.name||'').trim().toLowerCase();
-            const matches=db.members.filter(m=>m.name.toLowerCase().includes(needle)).slice(0,8);
-            result={source:'arcade',matches:matches.map(arcadeScorecardForMember),count:matches.length};
-          } else if (call.function?.name==='prepare_arcade_scorecard_adjustment') {
-            const needle=String(args.name||'').trim().toLowerCase();
-            const matches=db.members.filter(m=>m.name.toLowerCase()===needle);
-            const member=matches.length===1?matches[0]:null;
-            const vals={played:Number(args.played),wins:Number(args.wins),losses:Number(args.losses),draws:Number(args.draws)};
-            if(!member) result={error:matches.length?'Member name is ambiguous. Ask the admin to choose the exact member.':'Member not found. Lookup the Arcade scorecard first.'};
-            else if(Object.values(vals).some(v=>!Number.isSafeInteger(v)||v<0||v>1000000)||vals.played!==vals.wins+vals.losses+vals.draws)
-              result={error:'Invalid Arcade scorecard. Played must equal wins + losses + draws; all values must be non-negative whole numbers.'};
-            else {
-              const before=arcadeScorecardForMember(member);
-              const after={...before,...vals,points:vals.wins*20+vals.draws*5-vals.losses*10,winRate:vals.played?Math.round(vals.wins/vals.played*1000)/10:0};
-              pending={id:crypto.randomUUID(),type:'arcade_scorecard',memberId:member.id,memberName:member.name,before:{played:before.played,wins:before.wins,losses:before.losses,draws:before.draws},after:vals,preview:after,reason:String(args.reason||'AI Arcade scorecard adjustment').slice(0,180),createdAt:Date.now()};
-              result={prepared:true,approvalRequired:true,preview:{member:member.name,before:pending.before,after,reason:pending.reason}};
-            }
-          } else if (call.function?.name==='prepare_point_adjustment') {
-            const member=db.members.find(m=>m.id===args.memberId);
-            const delta=Number(args.delta);
-            if(!member||!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>1000000||member.points+delta<0) {
-              result={error:'Invalid member or points adjustment. Lookup the member and verify the amount.'};
-            } else {
-              pending={id:crypto.randomUUID(),type:'points',memberId:member.id,memberName:member.name,delta,before:member.points,after:member.points+delta,reason:String(args.reason||'AI God Admin adjustment').slice(0,180),createdAt:Date.now()};
-              result={prepared:true,approvalRequired:true,preview:{member:member.name,delta,before:member.points,after:member.points+delta,reason:pending.reason}};
-            }
-          } else result={error:'Tool not available'};
-          chatMessages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
-        }
-        if (pending) {
-          try {
-            const follow=await callGroq(chatMessages,'none');
-            answer=follow.content||'Points adjustment is ready for your approval.';
-          } catch(error) {
-            answer='Points adjustment preview prepared. Review the approval card below. (AI follow-up text unavailable.)';
-          }
-          break;
-        }
-      }
-      if (!answer) answer='I could not complete that request. Please try a more specific command.';
-      messages.push({role:'assistant',content:answer});
-      row.messages=messages.slice(-24);row.pending_action=pending;
-      row.updated_at=new Date().toISOString();
-      await aiPut(row);
-      return send(res,200,{ok:true,answer,pendingAction:pending,sessionId:b.sessionId});
-    }
-    if (route === '/api/ai/approve' && req.method === 'POST') {
-      if (!/^[0-9a-f-]{36}$/i.test(String(b.sessionId||'')) || !required(b.actionId,80)) return bad(res,'Invalid approval request');
-      const row=await aiGet(b.sessionId);
-      const action=row?.pending_action;
-      if(!action||action.id!==b.actionId||!['points','arcade_scorecard'].includes(action.type))return bad(res,'Pending action not found or expired',404);
-      const member=db.members.find(m=>m.id===action.memberId);
-      if(!member)return bad(res,'Member no longer exists',404);
-      if(action.type==='points'){
-        if(member.points!==action.before||member.points+action.delta!==action.after)return bad(res,'Member points changed since preview. Generate a fresh preview.',409);
-        member.points=action.after;await save();
-        row.pending_action=null;row.updated_at=new Date().toISOString();
-        row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' general FFGC points '+(action.delta>0?'+':'')+action.delta+'. New balance: '+member.points+'.'}]).slice(-24);
-        await aiPut(row);
-        return send(res,200,{ok:true,message:member.name+' points updated successfully.',balance:member.points});
-      }
-      const current=arcadeScorecardForMember(member);
-      const same=['played','wins','losses','draws'].every(k=>current[k]===action.before[k]);
-      if(!same)return bad(res,'Arcade scorecard changed since preview. Generate a fresh preview.',409);
-      db.arcade ||= {scorecards:{},leaderboardHistory:[]};
-      db.arcade.scorecards ||= {};db.arcade.leaderboardHistory ||= [];
-      db.arcade.scorecards[member.id]={...action.after};
-      db.arcade.leaderboardHistory.push({at:new Date().toISOString(),rows:arcadeLeaderboard(30)});
-      db.arcade.leaderboardHistory=db.arcade.leaderboardHistory.slice(-100);
-      await save();
-      row.pending_action=null;row.updated_at=new Date().toISOString();
-      row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' Arcade scorecard updated. Played '+action.after.played+', wins '+action.after.wins+', losses '+action.after.losses+', draws '+action.after.draws+'. Arcade points: '+action.preview.points+'.'}]).slice(-24);
-      await aiPut(row);
-      return send(res,200,{ok:true,message:member.name+' Arcade scorecard updated successfully.',scorecard:action.preview});
-    }
-    if (route === '/api/ai/cancel' && req.method === 'POST') {
-      const row=await aiGet(b.sessionId);
-      if(!row)return bad(res,'Session not found',404);
-      row.pending_action=null;row.updated_at=new Date().toISOString();row.expires_at=new Date(Date.now()+72*3600000).toISOString();
-      await aiPut(row);return send(res,200,{ok:true});
-    }
-    if (route === '/api/ai/session' && req.method === 'GET') {
-      const sid=url.searchParams.get('id')||'';
-      if(!/^[0-9a-f-]{36}$/i.test(sid))return bad(res,'Invalid session',400);
-      const row=await aiGet(sid);
-      return send(res,200,{messages:row?.messages||[],pendingAction:row?.pending_action||null});
-    }
-    return bad(res,'Unknown AI endpoint',404);
-  }
-
   // Tester access is checked server-side; only IDs explicitly approved by God Admin bypass a site lock.
   if (route === '/api/tester-access' && req.method === 'POST') {
     if (!required(b.code,100)) return bad(res,'Enter your Private ID');
@@ -2259,8 +2061,6 @@ const allowedFiles = new Set([
   'voice-center.html',
   'app.js',
   'style.css',
-  'god-admin3.js',
-  'god-admin3.css',
 
   // Existing Arena
   'arena4.css',
@@ -2400,16 +2200,6 @@ const server = http.createServer((req, res) => {
     }
   );
 });
-
-
-async function cleanupAIGodAdminSessions() {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
-  const url=endpoint.replace('/rest/v1/arena_data','/rest/v1/ffgc_ai_sessions')+'?expires_at=lt.'+encodeURIComponent(new Date().toISOString());
-  const r=await fetch(url,{method:'DELETE',headers:{...headers,Prefer:'return=minimal'}});
-  if(!r.ok) console.error('FFGC AI cleanup failed: HTTP '+r.status);
-}
-setTimeout(()=>cleanupAIGodAdminSessions().catch(e=>console.error('FFGC AI cleanup:',e.message)),15000);
-setInterval(()=>cleanupAIGodAdminSessions().catch(e=>console.error('FFGC AI cleanup:',e.message)),6*60*60*1000);
 
 // BACKGROUND AUCTION SETTLEMENT
 setInterval(() => {
