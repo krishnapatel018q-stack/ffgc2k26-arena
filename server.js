@@ -529,6 +529,9 @@ async function api(req, res, url) {
       return (await r.json())[0];
     };
     if (route === '/api/ai/state' && req.method === 'GET') {
+      const expiredUrl=aiTable+'?expires_at=lt.'+encodeURIComponent(new Date().toISOString());
+      const expired=await fetch(expiredUrl,{method:'DELETE',headers:{...aiHeaders,Prefer:'return=minimal'}});
+      if(!expired.ok)throw Error('AI expiry cleanup failed: HTTP '+expired.status);
       const q = aiTable + '?admin_username=eq.' + encodeURIComponent(ADMIN_USER) +
         '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) +
         '&select=session_id,updated_at,expires_at,messages,pending_action&order=updated_at.desc&limit=12';
@@ -602,7 +605,7 @@ async function api(req, res, url) {
       if (!answer) answer='I could not complete that request. Please try a more specific command.';
       messages.push({role:'assistant',content:answer});
       row.messages=messages.slice(-24);row.pending_action=pending;
-      row.updated_at=new Date().toISOString();row.expires_at=new Date(Date.now()+72*3600000).toISOString();
+      row.updated_at=new Date().toISOString();
       await aiPut(row);
       return send(res,200,{ok:true,answer,pendingAction:pending,sessionId:b.sessionId});
     }
@@ -613,10 +616,8 @@ async function api(req, res, url) {
       if(!action||action.id!==b.actionId||action.type!=='points')return bad(res,'Pending action not found or expired',404);
       const member=db.members.find(m=>m.id===action.memberId);
       if(!member||member.points!==action.before||member.points+action.delta!==action.after)return bad(res,'Member points changed since preview. Generate a fresh preview.',409);
-      member.points=action.after;member.profile ||= {};member.profile.pointsHistory ||= [];
-      member.profile.pointsHistory.push({delta:action.delta,reason:action.reason,at:new Date().toISOString(),balance:member.points});
-      log('AI God Admin points adjustment',member.name+': '+(action.delta>0?'+':'')+action.delta+' ('+member.points+' total)');await save();
-      row.pending_action=null;row.updated_at=new Date().toISOString();row.expires_at=new Date(Date.now()+72*3600000).toISOString();
+      member.points=action.after;await save();
+      row.pending_action=null;row.updated_at=new Date().toISOString();
       row.messages=(row.messages||[]).concat([{role:'assistant',content:'Approved and completed: '+member.name+' points '+(action.delta>0?'+':'')+action.delta+'. New balance: '+member.points+'.'}]).slice(-24);
       await aiPut(row);
       return send(res,200,{ok:true,message:member.name+' points updated successfully.',balance:member.points});
