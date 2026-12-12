@@ -2202,6 +2202,8 @@ const allowedFiles = new Set([
   'voice-center.html',
   'app.js',
   'style.css',
+  'god-admin3.js',
+  'god-admin3.css',
 
   // Existing Arena
   'arena4.css',
