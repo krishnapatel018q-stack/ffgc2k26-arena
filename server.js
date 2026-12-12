@@ -1429,7 +1429,7 @@ async function api(req, res, url) {
       secureEq(x.codeHash, hash(b.code.trim().toUpperCase()))
     );
     if (!m) return bad(res, 'Invalid voting code', 403);
-    return send(res, 200, { alreadyVoted: p.votes.some(v => v.memberId === m.id) });
+    return send(res, 200, { memberId: m.id, alreadyVoted: p.votes.some(v => v.memberId === m.id) });
   }
 
   // VOTING
@@ -1492,7 +1492,7 @@ async function api(req, res, url) {
 
     await save();
 
-    return send(res, 200, { ok: true });
+    return send(res, 200, { ok: true, memberId: m.id });
   }
 
   // PROTECTED ADMIN ROUTES
