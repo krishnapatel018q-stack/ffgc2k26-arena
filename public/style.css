@@ -142,3 +142,16 @@
 .adminPollVoteRank.rank-3{--rank-bg:#40264e;--rank-border:#b17bd4;--rank-text:#e0b8ff}
 .adminPollVoteRank.rank-4{--rank-bg:#263b30;--rank-border:#62b889;--rank-text:#a9edc5}
 @media(max-width:600px){.adminPollVoteRank{grid-template-columns:28px minmax(0,1fr);gap:7px}.adminPollVoteRankCount{grid-column:2}}
+/* GOD ADMIN VOTE RANKING — CLEAN HORIZONTAL LINE LIST */
+.adminPollVoteRanking{margin:10px 0 14px;padding:4px 12px 8px;border:1px solid #4b402b;border-radius:9px;background:#0b0d12}
+.adminPollVoteRankingTitle{padding:8px 0;margin:0;color:#e8cc86;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #ffffff20}
+.adminPollVoteRank{display:flex;align-items:center;gap:12px;margin:0;padding:11px 3px;border:0;border-radius:0;border-bottom:1px solid var(--rank-line);background:transparent;color:#fff;box-shadow:none}
+.adminPollVoteRank:last-child{border-bottom:0}
+.adminPollVoteRankNo{flex:0 0 30px;font-size:12px;font-weight:900;color:var(--rank-line)}
+.adminPollVoteRank strong{flex:1;min-width:0;font-size:12px;font-weight:800;color:#f3f3f3}
+.adminPollVoteRankCount{flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:.4px;color:var(--rank-line)}
+.adminPollVoteRank.rank-1{--rank-line:#e5bd55;background:linear-gradient(90deg,#e5bd5512,transparent 72%)}
+.adminPollVoteRank.rank-2{--rank-line:#69bde9;background:linear-gradient(90deg,#69bde912,transparent 72%)}
+.adminPollVoteRank.rank-3{--rank-line:#c18be8;background:linear-gradient(90deg,#c18be812,transparent 72%)}
+.adminPollVoteRank.rank-4{--rank-line:#71c995;background:linear-gradient(90deg,#71c99512,transparent 72%)}
+@media(max-width:600px){.adminPollVoteRank{display:flex;flex-direction:row;align-items:center}.adminPollVoteRankCount{margin-left:auto}}
