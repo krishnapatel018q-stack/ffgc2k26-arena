@@ -514,7 +514,8 @@ async function api(req, res, url) {
     const aiTable = endpoint.replace('/rest/v1/arena_data', '/rest/v1/ffgc_ai_sessions');
     const aiGet = async (sid) => {
       const q = aiTable + '?session_id=eq.' + encodeURIComponent(sid) +
-        '&admin_username=eq.' + encodeURIComponent(ADMIN_USER) + '&select=*';
+        '&admin_username=eq.' + encodeURIComponent(ADMIN_USER) +
+        '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=*';
       const r = await fetch(q, { headers: aiHeaders });
       if (!r.ok) throw Error('AI session read failed: HTTP ' + r.status);
       const rows = await r.json(); return rows[0] || null;
