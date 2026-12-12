@@ -365,6 +365,7 @@ function publicData(admin, req) {
       .map(p => ({
         id: p.id,
         title: p.title,
+        description: p.description || '',
         type: p.type,
         status: p.status,
         choices: p.choices,
@@ -1831,9 +1832,10 @@ async function api(req, res, url) {
   if (route === '/api/poll' && req.method === 'POST') {
     if (
       !required(b.title, 150) ||
+      !required(b.description, 2000) ||
       !['normal', 'nomination'].includes(b.type)
     ) {
-      return bad(res, 'Invalid poll');
+      return bad(res, 'Enter a poll title, description and valid poll type');
     }
 
     const choices = b.type === 'nomination'
@@ -1865,6 +1867,7 @@ async function api(req, res, url) {
     const p = {
       id: crypto.randomUUID(),
       title: b.title.trim(),
+      description: String(b.description || '').trim(),
       type: b.type,
       choices,
       selectCount,
@@ -1908,6 +1911,10 @@ async function api(req, res, url) {
       }
     }
     p.title = b.title.trim();
+    if (b.description !== undefined) {
+      if (typeof b.description !== 'string' || b.description.trim().length > 2000) return bad(res, 'Description must be 1–2000 characters');
+      p.description = b.description.trim();
+    }
     p.selectCount = selectCount;
     log('Poll edited', p.title);
     await save();
