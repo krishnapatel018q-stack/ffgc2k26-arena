@@ -27,6 +27,7 @@ $('#dashboard').addEventListener('click',e=>{const b=e.target.closest('[data-che
 async function loadAdmin(){adminData=await call('/api/admin');$('#loginBox').classList.add('hidden');$('#dashboard').classList.remove('hidden');
 // Make the FFGC AI launcher visible after the authenticated dashboard is revealed.
 const aiDash=document.getElementById('dashboard');
+try { window.initGodAdminCommandCenter?.(); } catch (error) { console.error('FFGC command center retry failed:', error); }
 let aiWrap=document.querySelector('.ffgc-ai-direct-launch');
 let aiBtn=document.getElementById('ffgcAiDirectLaunch');
 if(!aiWrap){
