@@ -1,7 +1,6 @@
-(()=> {
+window.initGodAdminCommandCenter = function(){
   const dashboard=document.getElementById('dashboard');
-  if(!dashboard || dashboard.dataset.commandCenter==='3.1') return;
-  dashboard.dataset.commandCenter='3.1';
+  if(!dashboard || dashboard.dataset.commandCenter==='3.1') return false;
   const shell=document.createElement('div');
   shell.id='godAdminCommandCenter';
   shell.innerHTML=`
@@ -116,4 +115,9 @@
   }
 
   activate('overview');
-})();
+  dashboard.dataset.commandCenter='3.1';
+  return true;
+};
+
+// Initial attempt plus a second attempt after successful God Admin login.
+try { window.initGodAdminCommandCenter(); } catch (error) { console.error('FFGC command center initialization failed:', error); }
