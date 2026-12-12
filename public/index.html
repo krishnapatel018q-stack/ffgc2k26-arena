@@ -438,43 +438,32 @@
         <h3>Create Poll</h3>
 
         <form id="pollForm" class="form">
-          <input
-            name="title"
-            placeholder="Poll question / title"
-            required
-          >
-
-          <select name="type" id="pollType">
-            <option value="normal">Normal Poll</option>
-            <option value="nomination">Nomination Poll</option>
-          </select>
-
-          <textarea
-            name="choices"
-            placeholder="Normal poll options, one per line"
-          ></textarea>
-
-          <label>
-            Selections allowed per voter
-
-            <input
-              name="selectCount"
-              type="number"
-              min="1"
-              value="1"
-              required
-            >
+          <label>Poll Title
+            <input name="title" maxlength="150" placeholder="Enter poll title" required>
           </label>
-
+          <label>Description
+            <textarea name="description" maxlength="2000" placeholder="Explain what members are voting on..." required></textarea>
+          </label>
+          <div id="pollOptionsEditor">
+            <label>Option 1
+              <input name="pollOption" maxlength="120" placeholder="Enter first option" required>
+            </label>
+            <label>Option 2
+              <input name="pollOption" maxlength="120" placeholder="Enter second option" required>
+            </label>
+          </div>
+          <button type="button" class="ghost" id="addPollOption">＋ Add More Options</button>
+          <label>Poll Type
+            <select name="type" id="pollType">
+              <option value="normal">Normal Poll</option>
+              <option value="nomination">Nomination Poll</option>
+            </select>
+          </label>
           <label class="check">
-            <input
-              name="resultsVisible"
-              type="checkbox"
-            >
-            Show results while open
+            <input name="resultsVisible" type="checkbox">
+            Show live results to members
           </label>
-
-          <button>Create Draft Poll</button>
+          <button type="submit">Create Draft Poll</button>
         </form>
       </div>
 
