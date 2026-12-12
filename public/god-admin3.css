@@ -83,3 +83,13 @@
 #godAdminCommandCenter .ga3-ai-launch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 19px;border:1px solid #e4c477;border-radius:12px;background:linear-gradient(120deg,#e5c477,#a77b2c);color:#171107;font-size:.82rem;font-weight:950;letter-spacing:.04em;box-shadow:0 8px 28px #c69b4433;cursor:pointer;transition:transform .2s,filter .2s}
 #godAdminCommandCenter .ga3-ai-launch:hover{transform:translateY(-2px);filter:brightness(1.08)}
 @media(max-width:560px){#godAdminCommandCenter .ga3-heading-actions{width:100%;align-items:stretch;flex-direction:column}.ga3-ai-launch{width:100%}}
+
+
+/* Direct AI launch card inside the original God Admin dashboard */
+#dashboard .ffgc-ai-direct-launch{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:20px;border:1px solid #d9b45d;border-radius:16px;background:linear-gradient(120deg,#21162a,#101827);box-shadow:0 10px 32px #0005}
+#dashboard .ffgc-ai-direct-launch div{display:flex;flex-direction:column;gap:5px}
+#dashboard .ffgc-ai-direct-launch span{color:#e5c477;font-size:.7rem;font-weight:900;letter-spacing:.15em}
+#dashboard .ffgc-ai-direct-launch strong{color:#fff;font-size:1.15rem}
+#dashboard .ffgc-ai-direct-launch small{color:#c8c0d4;font-size:.82rem}
+#dashboard .ffgc-ai-direct-launch button{flex:0 0 auto;min-height:46px;padding:12px 18px;border:1px solid #e5c477;border-radius:11px;background:linear-gradient(120deg,#e5c477,#a77b2c);color:#171107;font-weight:900;cursor:pointer}
+@media(max-width:560px){#dashboard .ffgc-ai-direct-launch{align-items:stretch;flex-direction:column}#dashboard .ffgc-ai-direct-launch button{width:100%}}
