@@ -174,3 +174,22 @@
 .publicPollResultRow.result-rank-3{--result-bg:#3a245055;--result-border:#bd8ae488;--result-accent:#dbb5ff}
 .publicPollResultRow.result-rank-4{--result-bg:#1c3d3055;--result-border:#71c99588;--result-accent:#9ce8b9}
 @media(max-width:600px){.publicPollResults{padding:12px}.publicPollResultRow{padding:9px}.publicPollResultMeta{gap:7px}.publicPollResultMeta strong{font-size:11px}}
+
+/* FFGC ANNOUNCEMENT — animated royal spectrum frame */
+#newsCards .ffgcAnnouncementCard{position:relative;isolation:isolate;overflow:hidden;padding:2px;border:0!important;border-radius:19px;background:conic-gradient(from var(--ffgc-ann-angle,0deg),#f7d77a,#a855f7,#39d7ff,#ff4e82,#f7d77a);box-shadow:0 0 22px #a855f733,0 0 42px #39d7ff18;animation:ffgcAnnOrbit 7s linear infinite}
+#newsCards .ffgcAnnouncementCard:before{content:"";position:absolute;inset:2px;border-radius:17px;background:linear-gradient(145deg,#111321 0%,#090b13 72%,#171024 100%);z-index:-1}
+#newsCards .ffgcAnnGlow{position:absolute;inset:-55%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 68%,#ffffff20 75%,transparent 82%);animation:ffgcAnnSweep 9s linear infinite}
+#newsCards .ffgcAnnContent{position:relative;border-radius:17px;padding:20px 18px 19px;background:radial-gradient(ellipse at 0 0,#9b59ff20,transparent 48%),radial-gradient(ellipse at 100% 100%,#26c9e51b,transparent 42%),linear-gradient(145deg,#101321f5,#090b13f7);overflow:hidden}
+#newsCards .ffgcAnnEyebrow{display:flex;align-items:center;gap:8px;color:#d9c7ff;font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+#newsCards .ffgcAnnEyebrow time{margin-left:auto;color:#9da4b8;font-size:10px;letter-spacing:.5px;white-space:nowrap}
+#newsCards .ffgcAnnPulse{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ffcf67;box-shadow:0 0 8px #ffcf67,0 0 16px #ffcf67;animation:ffgcAnnPulse 1.6s ease-in-out infinite}
+#newsCards .ffgcAnnTitle{margin:17px 0 0!important;color:#ffe5a0!important;font-size:clamp(20px,5vw,27px);font-weight:950;line-height:1.2;letter-spacing:.5px;text-shadow:0 0 16px #f6c85a42;overflow-wrap:anywhere}
+#newsCards .ffgcAnnDivider{display:flex;align-items:center;gap:12px;margin:18px 0 17px;color:#c9a5ff;font-size:11px;letter-spacing:5px}
+#newsCards .ffgcAnnDivider i{height:1px;flex:1;background:linear-gradient(90deg,transparent,#b58aff,#4ed9e8)}
+#newsCards .ffgcAnnDivider i:last-child{background:linear-gradient(90deg,#4ed9e8,#b58aff,transparent)}
+#newsCards .ffgcAnnBody{margin:0!important;color:#f1edf9;line-height:1.8;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes ffgcAnnOrbit{to{--ffgc-ann-angle:360deg}}
+@property --ffgc-ann-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ffgcAnnSweep{to{transform:rotate(360deg)}}
+@keyframes ffgcAnnPulse{50%{opacity:.45;transform:scale(.72)}}
+@media(prefers-reduced-motion:reduce){#newsCards .ffgcAnnouncementCard,#newsCards .ffgcAnnGlow,#newsCards .ffgcAnnPulse{animation:none}}
