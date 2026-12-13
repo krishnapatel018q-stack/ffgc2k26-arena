@@ -859,29 +859,9 @@
     `;
 
     style.textContent += `
-      .home6-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 17px;padding:15px 17px;border-left:3px solid #d6b46a;border-radius:0 13px 13px 0;background:linear-gradient(100deg,#17243aee,#10172588 78%,transparent);box-shadow:inset 0 1px #ffffff0c}
-      .home6-welcome-copy{min-width:0}
-      .home6-welcome-copy>small,.home6-pulse-head small{color:#d6b46a;font-size:9px;font-weight:900;letter-spacing:1.6px}
-      .home6-welcome h1{margin:5px 0 3px;color:#f7f4ec;font-size:clamp(19px,4vw,25px);font-weight:850;letter-spacing:-.5px;line-height:1.2}
-      .home6-welcome p{margin:0;color:#b6c0cf;font-size:11px;line-height:1.4}
-      .home6-season{flex:none;color:#d7c28f;font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap}
-      .home6-season b{padding:0 3px;color:#a9b3c3}
-      .home6-pulse{margin:0 0 22px;padding:15px;border:1px solid #806d465e;border-radius:15px;background:linear-gradient(145deg,#111c2d,#0b1220)}
-      .home6-pulse-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
-      .home6-pulse-head h2{margin:3px 0 0;color:#f7f4ec;font-size:18px;font-weight:850}
-      .home6-pulse-head button{padding:7px 9px;border:1px solid #9b835b;border-radius:8px;background:#18253a;color:#e6c77f;font-size:9px;font-weight:900}
-      .home6-stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
-      .home6-stats span{padding:6px 9px;border:1px solid #6e624755;border-radius:20px;color:#b8c2d0;background:#172338;font-size:10px}
-      .home6-stats b{color:#e6c77f;margin-right:3px}
-      .home5-activity-list{display:grid;gap:7px}
-      .home5-activity-item{position:relative;display:grid;gap:3px;width:100%;padding:10px 30px 10px 11px;text-align:left;border:1px solid #75674755;border-radius:10px;background:#152238;color:#f7f3e9}
-      .home5-activity-tag{color:#d8b96c;font-size:8px;font-weight:900;letter-spacing:1px}
-      .home5-activity-item strong{font-size:12px;line-height:1.3}
-      .home5-activity-item small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#b7c1d0;font-size:10px;line-height:1.35}
-      .home5-activity-item>b{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#d8b96c}
-      .home5-empty{margin:0;padding:9px;color:#aeb9c8;font-size:11px;line-height:1.4}
-      .home5-feature-heading{margin:23px 0 13px}
-      @media(max-width:600px){.home6-welcome{margin:10px 0 13px;padding:12px 13px}.home6-welcome-copy>small{font-size:8px;letter-spacing:1.1px}.home6-welcome h1{font-size:20px}.home6-season{font-size:8px}.home6-pulse{padding:12px;margin-bottom:17px}.home6-pulse-head h2{font-size:17px}.home6-stats{gap:5px}.home6-stats span{font-size:9px;padding:5px 7px}}
+      .home6-welcome{display:flex;align-items:center;gap:9px;margin:12px 0 18px;padding:0 2px}
+      .home6-welcome>span{color:#d6b46a;font-size:15px;line-height:1}
+      .home6-welcome h1{margin:0;color:#f7f4ec;font-size:clamp(17px,3.8vw,21px);font-weight:800;letter-spacing:-.35px;line-height:1.3}
     `;
     document.head.appendChild(style);
   }
@@ -935,40 +915,6 @@
     $("v5Enter").addEventListener("click",close);
     $("v5OpenProfile")?.addEventListener("click",()=>{close();openRoute("profile")});
     setTimeout(close,16000);
-  }
-
-  function refreshHomeActivity() {
-    const tasks = $("taskCards");
-    const polls = $("pollCards");
-    const news = $("newsCards");
-    const taskCount = tasks?.querySelectorAll(".card").length || tasks?.children.length || 0;
-    const pollCount = polls?.querySelectorAll(".card").length || polls?.children.length || 0;
-    const newsCount = news?.querySelectorAll(".card").length || news?.children.length || 0;
-    if ($("home5TaskCount")) $("home5TaskCount").textContent = String(taskCount);
-    if ($("home5PollCount")) $("home5PollCount").textContent = String(pollCount);
-    if ($("home5NewsCount")) $("home5NewsCount").textContent = String(newsCount);
-    const target = $("home5ActivityList");
-    if (!target) return;
-    const sources = [
-      {node:tasks,label:"CHALLENGE",route:"events"},
-      {node:news,label:"OFFICIAL UPDATE",route:"news"},
-      {node:polls,label:"MEMBER POLL",route:"events"}
-    ];
-    const entries = [];
-    for (const source of sources) {
-      const cards = Array.from(source.node?.children || []).filter(el => el.matches(".card, article, .pollCard, .taskCard") || el.textContent.trim());
-      for (const card of cards.slice(0,2)) {
-        const heading = card.querySelector("h2,h3,h4,strong")?.textContent?.trim() || source.label;
-        const detail = card.querySelector("p,.muted,small")?.textContent?.trim() || card.textContent.trim();
-        entries.push({label:source.label,title:heading,detail:detail.slice(0,150),route:source.route});
-      }
-    }
-    target.innerHTML = entries.slice(0,4).map(item =>
-      '<button type="button" class="home5-activity-item" data-v5-route="' + item.route + '">' +
-      '<span class="home5-activity-tag">' + escapeHTML(item.label) + '</span>' +
-      '<strong>' + escapeHTML(item.title) + '</strong>' +
-      '<small>' + escapeHTML(item.detail) + '</small><b>↗</b></button>'
-    ).join("") || '<p class="home5-empty">No recent public activity yet. Check back when a new challenge or update is published.</p>';
   }
 
   async function syncMember(welcome = false) {
@@ -1198,26 +1144,10 @@
         <span>◉</span><div><b>UNLOCK YOUR ARENA IDENTITY</b><p>Log in using your private member ID to activate your personalized dashboard.</p></div>
         <button type="button" data-v5-route="profile">LOGIN →</button>
       </div>
-      <section class="home6-welcome" aria-label="Member welcome">
-        <div class="home6-welcome-copy">
-          <small>✦ WELCOME TO FFGC / SEASON 2026</small>
-          <h1 id="home6Greeting">Welcome back.</h1>
-          <p>Your arena is ready. Make your next move count.</p>
-        </div>
-        <span class="home6-season">FFGC <b>•</b> EST. 2019</span>
-      </section>
-      <section class="home6-pulse" aria-label="Live arena activity">
-        <div class="home6-pulse-head">
-          <div><small>LIVE ARENA / COMMAND FEED</small><h2>Arena Pulse</h2></div>
-          <button type="button" data-v5-route="events">ALL EVENTS ↗</button>
-        </div>
-        <div class="home6-stats">
-          <span><b id="home5TaskCount">—</b> Active tasks</span>
-          <span><b id="home5PollCount">—</b> Open polls</span>
-          <span><b id="home5NewsCount">—</b> Updates</span>
-        </div>
-        <div id="home5ActivityList" class="home5-activity-list"><p class="home5-empty">Loading arena activity…</p></div>
-      </section>
+      <div class="home6-welcome" aria-label="Member welcome">
+        <span aria-hidden="true">✦</span>
+        <h1 id="home6Greeting">Welcome back.</h1>
+      </div>
       <div class="v5-feature-heading home5-feature-heading">
         <small>✦ QUICK ACCESS / MEMBER DESTINATIONS</small>
         <h2>ENTER THE ARENA</h2>
@@ -1303,13 +1233,6 @@
     area.append(home, heading, main);
 
     document.body.appendChild(bottom);
-
-    refreshHomeActivity();
-    const activityObserver = new MutationObserver(refreshHomeActivity);
-    ["taskCards","pollCards","newsCards"].forEach(id => {
-      const node = $(id);
-      if (node) activityObserver.observe(node, {childList:true,subtree:true,characterData:true});
-    });
 
     // Preserve existing functional DOM and handlers.
     const originalHero = main.querySelector(":scope > .hero");
