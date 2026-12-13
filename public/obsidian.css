@@ -277,3 +277,14 @@ html body.v5-body #v5Home #spotlightCards > .spotlightCard.spotlight-expanded {
   .daily-checkin-date{grid-column:1}
 }
 @media(prefers-reduced-motion:reduce){.daily-checkin-card::before{animation:none}.daily-checkin-card button{transition:none!important}}
+
+
+/* DAILY CHECK-IN — SUCCESS STATE: GREEN AFTER CHECK-IN */
+.daily-checkin-card.is-checked-in{border-color:#35d68a!important;background:radial-gradient(ellipse at 90% 10%,#1d8c5a35,transparent 48%),linear-gradient(135deg,#09291f,#071b18 65%,#0b2920)!important;box-shadow:0 0 0 1px #35d68a35,0 12px 34px #16a76520!important}
+.daily-checkin-card.is-checked-in::before{background:linear-gradient(90deg,#21c77a,#73f0b2,#16a765)!important;animation:none!important}
+.daily-checkin-card.is-checked-in small{color:#8ef0bd!important}
+.daily-checkin-card.is-checked-in h3{color:#a5f3c7!important;background:none!important;-webkit-text-fill-color:#a5f3c7!important}
+.daily-checkin-card.is-checked-in p{color:#c4f3d9!important}
+.daily-checkin-success{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 11px;border:1px solid #42d99580;border-radius:999px;background:#0c714533;color:#8ef0bd!important;font-size:11px;font-weight:900;letter-spacing:.7px}
+.daily-checkin-card.is-checked-in button:disabled{border:1px solid #42d995!important;background:linear-gradient(135deg,#16794e,#0e5d3b)!important;color:#eafff3!important;opacity:1!important;box-shadow:0 5px 18px #20b87535!important}
+.daily-checkin-card.is-checked-in .daily-checkin-date{color:#a8eac8!important}
