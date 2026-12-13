@@ -2092,7 +2092,8 @@ const allowedFiles = new Set([
   'member5.css',
   'royale6.css',
   'obsidian.css',
-   'nebula.css',
+  'nebula.css',
+  'prism-unification.css',
 
   // Auction House
   'auction.js',
