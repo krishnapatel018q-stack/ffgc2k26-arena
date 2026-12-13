@@ -858,6 +858,35 @@
       }
     `;
 
+    style.textContent += `
+      .home5-command{position:relative;overflow:hidden;margin:18px 0 24px;padding:24px;border:1px solid #9b8350;border-radius:23px;background:radial-gradient(ellipse at 100% 0%,#b28b351c,transparent 44%),linear-gradient(145deg,#111d32,#090f1d 78%);box-shadow:0 18px 48px #0006,inset 0 1px #fff1}
+      .home5-command:after{content:"";position:absolute;right:-90px;top:-115px;width:260px;height:260px;border:1px solid #d2b56a22;border-radius:50%;box-shadow:0 0 0 24px #d2b56a08,0 0 0 52px #d2b56a06;pointer-events:none}
+      .home5-command-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+      .home5-command-head small,.home5-section-head small{color:#d8b96c;font-size:10px;font-weight:900;letter-spacing:2px}
+      .home5-command-head h1{margin:10px 0 7px;color:#fffaf0;font-size:clamp(27px,5vw,43px);font-weight:950;letter-spacing:-1.3px;line-height:1.05}
+      .home5-command-head p{margin:0;color:#b8c2d1;font-size:13px;line-height:1.5}
+      .home5-live{flex:none;padding:8px 10px;border:1px solid #4e806b88;border-radius:30px;background:#10271f;color:#9fe0b8;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+      .home5-live i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#69cf91;box-shadow:0 0 9px #69cf91}
+      .home5-metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+      .home5-metrics article{min-width:0;padding:15px 13px;border:1px solid #927b4b77;border-radius:15px;background:linear-gradient(145deg,#182943,#101a2b)}
+      .home5-metrics small,.home5-metrics span{display:block;color:#b9c2d0;font-size:9px;font-weight:800;letter-spacing:1px}
+      .home5-metrics strong{display:block;margin:7px 0 3px;color:#f1d18a;font-size:27px;line-height:1}
+      .home5-metrics span{font-size:10px;font-weight:500;letter-spacing:0}
+      .home5-live-panel{position:relative;z-index:1;padding:17px;border:1px solid #8d774955;border-radius:17px;background:#080f1c99}
+      .home5-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+      .home5-section-head h2{margin:5px 0 0;color:#fffaf0;font-size:21px}
+      .home5-section-head button{padding:9px 11px;border:1px solid #b59658;border-radius:9px;background:#182943;color:#f0d28d;font-size:10px;font-weight:900}
+      .home5-activity-list{display:grid;gap:8px}
+      .home5-activity-item{position:relative;display:grid;gap:5px;width:100%;padding:12px 35px 12px 13px;text-align:left;border:1px solid #7d704d55;border-radius:12px;background:#142238;color:#f7f3e9}
+      .home5-activity-tag{color:#d8b96c;font-size:9px;font-weight:900;letter-spacing:1.2px}
+      .home5-activity-item strong{font-size:13px;line-height:1.3}
+      .home5-activity-item small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#b7c1d0;font-size:11px;line-height:1.4}
+      .home5-activity-item>b{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#d8b96c}
+      .home5-empty{margin:0;padding:14px;color:#aeb9c8;font-size:12px;line-height:1.5}
+      .home5-feature-heading{margin:28px 0 16px}
+      @media(max-width:600px){.home5-command{padding:18px 15px;margin:14px 0 20px;border-radius:19px}.home5-command-head{display:block}.home5-live{display:inline-block;margin-top:13px}.home5-metrics{gap:7px;margin:17px 0}.home5-metrics article{padding:12px 9px}.home5-metrics small{font-size:8px;letter-spacing:.6px}.home5-metrics strong{font-size:24px}.home5-metrics span{font-size:9px}.home5-live-panel{padding:13px}.home5-section-head h2{font-size:18px}.home5-section-head button{font-size:9px;padding:8px}}
+      @media(prefers-reduced-motion:reduce){.home5-command *{animation:none!important;transition:none!important}}
+    `;
     document.head.appendChild(style);
   }
 
@@ -912,6 +941,40 @@
     setTimeout(close,16000);
   }
 
+  function refreshHomeActivity() {
+    const tasks = $("taskCards");
+    const polls = $("pollCards");
+    const news = $("newsCards");
+    const taskCount = tasks?.querySelectorAll(".card").length || tasks?.children.length || 0;
+    const pollCount = polls?.querySelectorAll(".card").length || polls?.children.length || 0;
+    const newsCount = news?.querySelectorAll(".card").length || news?.children.length || 0;
+    if ($("home5TaskCount")) $("home5TaskCount").textContent = String(taskCount);
+    if ($("home5PollCount")) $("home5PollCount").textContent = String(pollCount);
+    if ($("home5NewsCount")) $("home5NewsCount").textContent = String(newsCount);
+    const target = $("home5ActivityList");
+    if (!target) return;
+    const sources = [
+      {node:tasks,label:"CHALLENGE",route:"events"},
+      {node:news,label:"OFFICIAL UPDATE",route:"news"},
+      {node:polls,label:"MEMBER POLL",route:"events"}
+    ];
+    const entries = [];
+    for (const source of sources) {
+      const cards = Array.from(source.node?.children || []).filter(el => el.matches(".card, article, .pollCard, .taskCard") || el.textContent.trim());
+      for (const card of cards.slice(0,2)) {
+        const heading = card.querySelector("h2,h3,h4,strong")?.textContent?.trim() || source.label;
+        const detail = card.querySelector("p,.muted,small")?.textContent?.trim() || card.textContent.trim();
+        entries.push({label:source.label,title:heading,detail:detail.slice(0,150),route:source.route});
+      }
+    }
+    target.innerHTML = entries.slice(0,4).map(item =>
+      '<button type="button" class="home5-activity-item" data-v5-route="' + item.route + '">' +
+      '<span class="home5-activity-tag">' + escapeHTML(item.label) + '</span>' +
+      '<strong>' + escapeHTML(item.title) + '</strong>' +
+      '<small>' + escapeHTML(item.detail) + '</small><b>↗</b></button>'
+    ).join("") || '<p class="home5-empty">No recent public activity yet. Check back when a new challenge or update is published.</p>';
+  }
+
   async function syncMember(welcome = false) {
     if (syncing) return;
     syncing = true;
@@ -937,18 +1000,10 @@
       const previousName = member?.name;
       member = profile;
 
-      const heroTitle = $("v5HeroTitle");
       const playerName = $("v5PlayerName");
       const playerAvatar = $("v5PlayerAvatar");
       const playerPoints = $("v5PlayerPoints");
       const playerRank = $("v5PlayerRank");
-      if (heroTitle) {
-        heroTitle.innerHTML =
-          "WELCOME BACK,<br><em>" +
-          escapeHTML(profile.name.toUpperCase()) +
-          ".</em>";
-      }
-
       if (playerName) {
         playerName.textContent = profile.name;
       }
@@ -1143,28 +1198,26 @@
         <span>◉</span><div><b>UNLOCK YOUR ARENA IDENTITY</b><p>Log in using your private member ID to activate your personalized dashboard.</p></div>
         <button type="button" data-v5-route="profile">LOGIN →</button>
       </div>
-      <section class="home4-hero home4-royal-reference">
-        <div class="home4-hero-copy">
-          <small class="home4-eyebrow">✦ THE OBSIDIAN ROYAL ARENA</small>
-          <h1 id="v5HeroTitle">WELCOME BACK,<br><em>MEMBER.</em></h1>
-          <p>Every point builds your legacy. Every challenge moves your rank.</p>
-          <div class="home4-hero-actions">
-            <button type="button" data-v5-route="ranks">ENTER RANKINGS <b>↗</b></button>
-            <button type="button" data-v5-route="events">EXPLORE EVENTS <b>→</b></button>
-          </div>
+      <section class="home5-command" aria-label="FFGC Command Center">
+        <div class="home5-command-head">
+          <div><small>✦ FFGC / COMMAND CENTER</small><h1>THE ARENA IS ACTIVE.</h1><p>Your competition overview, live activity and member shortcuts.</p></div>
+          <span class="home5-live"><i></i> LIVE NETWORK</span>
         </div>
-        <div class="home4-signature-divider" aria-hidden="true"></div>
-        <div class="home4-signature-brand" aria-label="FFGC, established 2019, Royal Arena">
-          <strong>FFGC</strong>
-          <span>EST. 2019 · ROYAL ARENA</span>
+        <div class="home5-metrics">
+          <article><small>ACTIVE TASKS</small><strong id="home5TaskCount">—</strong><span>Current challenges</span></article>
+          <article><small>OPEN POLLS</small><strong id="home5PollCount">—</strong><span>Member decisions</span></article>
+          <article><small>UPDATES</small><strong id="home5NewsCount">—</strong><span>Official bulletins</span></article>
         </div>
+        <section class="home5-live-panel">
+          <div class="home5-section-head"><div><small>LIVE ARENA / RECENT ACTIVITY</small><h2>What's happening</h2></div><button type="button" data-v5-route="events">VIEW EVENTS ↗</button></div>
+          <div id="home5ActivityList" class="home5-activity-list"><p class="home5-empty">Loading arena activity…</p></div>
+        </section>
       </section>
-      <div class="v5-feature-heading home4-feature-heading">
-        <small>✦ DISCOVER THE ARENA / SELECT YOUR DESTINATION</small>
-        <h2>CHOOSE YOUR BATTLEGROUND</h2>
+      <div class="v5-feature-heading home5-feature-heading">
+        <small>✦ QUICK ACCESS / MEMBER DESTINATIONS</small>
+        <h2>ENTER THE ARENA</h2>
       </div>
       <div id="v5Quick" class="v5-quick home4-quick"></div>
-      <div class="v5-endcard home4-endcard"><span>✦</span><div><strong>GREATNESS IS EARNED.</strong><small>FFGC2K26 — EVERY POINT COUNTS.</small></div><b>✧</b></div>
     `;
 
     const heading = create(
@@ -1245,6 +1298,13 @@
     area.append(home, heading, main);
 
     document.body.appendChild(bottom);
+
+    refreshHomeActivity();
+    const activityObserver = new MutationObserver(refreshHomeActivity);
+    ["taskCards","pollCards","newsCards"].forEach(id => {
+      const node = $(id);
+      if (node) activityObserver.observe(node, {childList:true,subtree:true,characterData:true});
+    });
 
     // Preserve existing functional DOM and handlers.
     const originalHero = main.querySelector(":scope > .hero");
