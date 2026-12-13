@@ -209,3 +209,71 @@ html body.v5-body #v5Home #spotlightCards > .spotlightCard.spotlight-expanded {
   overflow: visible !important;
   align-self: flex-start !important;
 }
+
+
+/* DAILY CHECK-IN — PRISM AURORA DECORATION (visual-only; preserves existing behavior) */
+.daily-checkin-card{
+  position:relative!important;isolation:isolate;overflow:hidden!important;
+  padding:22px!important;gap:16px!important;
+  border:1px solid transparent!important;border-radius:22px!important;
+  background:
+    linear-gradient(125deg,#101323 0%,#17102b 38%,#101b2b 72%,#111827 100%) padding-box,
+    linear-gradient(110deg,#39d9ff,#8b70ff,#f15db7,#ffad55,#55e0ae,#39d9ff) border-box!important;
+  box-shadow:0 14px 38px #0008,0 0 28px #8b70ff20,inset 0 1px #ffffff12!important;
+}
+.daily-checkin-card::before{
+  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#39d9ff,#8b70ff,#f15db7,#ffad55,#55e0ae,#39d9ff);
+  background-size:200% 100%;animation:ffgcCheckinSpectrum 8s linear infinite;
+}
+.daily-checkin-card::after{
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:4%;top:-125px;
+  border-radius:50%;background:conic-gradient(from 20deg,#39d9ff55,#8b70ff55,#f15db755,#ffad5555,#55e0ae55,#39d9ff55);
+  filter:blur(42px);opacity:.42;pointer-events:none;
+}
+.daily-checkin-card>div{position:relative;min-width:0}
+.daily-checkin-card small{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px!important;
+  border:1px solid #8b70ff55;border-radius:999px;background:#8b70ff16;
+  color:#cbbaff!important;letter-spacing:1.35px!important;font-size:9px!important;font-weight:800;
+}
+.daily-checkin-card small::before{content:"";width:6px;height:6px;border-radius:50%;background:#55e0ae;box-shadow:0 0 10px #55e0ae}
+.daily-checkin-card h3{
+  margin:12px 0 6px!important;font-size:clamp(21px,4vw,27px)!important;
+  line-height:1.12!important;font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(95deg,#fff 5%,#b9a5ff 38%,#65ddf5 68%,#ff9bd1 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+}
+.daily-checkin-card p{color:#c6c9dc!important;font-size:12px!important;line-height:1.6!important}
+.daily-checkin-warning{
+  padding:9px 11px;margin-top:12px!important;border:1px solid #ff8b9c35;border-left:3px solid #ff8297;
+  border-radius:10px;background:linear-gradient(100deg,#ff829714,#ff829705);
+  color:#ffc0ca!important;font-size:10px!important;line-height:1.55!important;
+}
+.daily-checkin-card button{
+  position:relative;min-width:142px;min-height:48px;padding:13px 18px!important;
+  border:1px solid #ffffff65!important;border-radius:13px!important;
+  background:linear-gradient(105deg,#287fe9 0%,#7956e8 38%,#d34eaa 72%,#e78a45 100%)!important;
+  background-size:180% 100%!important;color:#fff!important;font-size:12px!important;
+  font-weight:900!important;letter-spacing:.2px;box-shadow:0 8px 24px #8a55df50,inset 0 1px #ffffff55!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+.daily-checkin-card button:not(:disabled):active{transform:scale(.97)}
+.daily-checkin-card button:not(:disabled):hover{filter:brightness(1.12);box-shadow:0 10px 30px #a45bdf70!important}
+.daily-checkin-card button:disabled{
+  opacity:1!important;cursor:default!important;border-color:#55e0ae65!important;
+  background:linear-gradient(105deg,#116c61,#168b75,#277e91)!important;
+  box-shadow:0 7px 22px #1ebc9650,inset 0 1px #ffffff35!important;
+}
+.daily-checkin-date{
+  display:inline-flex;align-items:center;justify-self:start;grid-column:1/-1;
+  padding:7px 11px;border:1px solid #ffffff16;border-radius:999px;
+  background:#ffffff09;color:#d1d5e8!important;font-size:10px!important;
+}
+@keyframes ffgcCheckinSpectrum{to{background-position:200% 0}}
+@media(max-width:520px){
+  .daily-checkin-card{grid-template-columns:1fr!important;padding:18px!important;border-radius:18px!important}
+  .daily-checkin-card button{width:100%;min-height:46px}
+  .daily-checkin-date{grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){.daily-checkin-card::before{animation:none}.daily-checkin-card button{transition:none!important}}
