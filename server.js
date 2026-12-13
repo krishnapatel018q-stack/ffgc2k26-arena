@@ -2094,6 +2094,11 @@ const allowedFiles = new Set([
   'obsidian.css',
   'nebula.css',
 
+  // God Admin Command Center
+  'god-admin2.css',
+  'god-admin3.css',
+  'god-admin3.js',
+
   // Auction House
   'auction.js',
   'auction.css',
