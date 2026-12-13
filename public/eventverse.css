@@ -16,3 +16,68 @@
 .ev-cert-footer div{display:grid;gap:4px;min-width:0}.ev-cert-footer small{font-size:8px;letter-spacing:.12em;color:#bca36d}.ev-cert-footer b{font-size:10px;color:#f3e6c8;overflow-wrap:anywhere}
 .ev-cert-ribbon{display:inline-block;margin-top:16px;padding:7px 17px;border:1px solid #d8b86d;border-radius:3px;background:linear-gradient(90deg,#6d4d1d,#d2ad60,#6d4d1d);color:#171108;font-size:10px;font-weight:1000;letter-spacing:.2em;box-shadow:0 5px 15px #0006}
 @media(max-width:420px){.ev-winner-cert{padding:18px 14px}.ev-cert-footer{flex-direction:column;gap:8px}.ev-winner-cert:before{left:7px}.ev-winner-cert:after{right:7px}}
+
+
+/* EVENTVERSE 2.0 — ROYAL NOIR EXPERIENCE */
+#eventverseOverlay{background:radial-gradient(ellipse at 50% -12%,#73552230,transparent 43%),radial-gradient(ellipse at 100% 45%,#80602a12,transparent 35%),#07080c;color:#f6f0e4}
+#eventverseOverlay:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#b9974a0b 1px,transparent 1px),linear-gradient(90deg,#b9974a0b 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 82%)}
+.ev-topbar{background:linear-gradient(110deg,#090a0d 0%,#19150d 52%,#090a0d 100%);border-bottom:1px solid #8f7138;box-shadow:0 8px 30px #0009;padding-top:16px;padding-bottom:16px}
+.ev-topbar small{font-size:9px;letter-spacing:.28em;color:#c9a75d}
+.ev-topbar h2{font-family:Georgia,serif;font-size:clamp(19px,3vw,25px);letter-spacing:.16em;color:#f4dfaa;text-shadow:0 2px 18px #c39b4b40}
+.ev-close,.ev-btn{border:1px solid #c6a45c;background:linear-gradient(135deg,#e7cf91,#b58a3d 58%,#8c6426);color:#171108;border-radius:8px;box-shadow:0 5px 16px #0005;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.ev-close:hover,.ev-btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 8px 22px #bd97452c}
+.ev-shell{position:relative;z-index:1;width:min(1180px,100%);padding:22px 17px 58px}
+.ev-tabs{gap:9px;padding:7px 2px 20px;scrollbar-width:thin;scrollbar-color:#8f7138 #111}
+.ev-tabs button{background:linear-gradient(145deg,#171717,#0c0d10);border:1px solid #393124;color:#d8cfbd;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:750;letter-spacing:.025em;transition:.18s ease}
+.ev-tabs button:hover{border-color:#9c7a3e;color:#f6e4b7}
+.ev-tabs button.on{background:linear-gradient(135deg,#e6cf94,#b58a3d);border-color:#e0c27b;color:#171108;box-shadow:0 5px 18px #c59d4a30}
+.ev-hero,.ev-panel,.ev-card,.ev-task{background:linear-gradient(145deg,#171717 0%,#101114 55%,#0b0c0f 100%);border:1px solid #3b3325;border-radius:15px;box-shadow:0 14px 38px #0008,inset 0 1px #ffffff08}
+.ev-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,36px);border-color:#8a6b35;background:radial-gradient(ellipse at 90% 5%,#c19a4930,transparent 37%),linear-gradient(135deg,#201a10,#121315 56%,#0a0b0d)}
+.ev-hero:after{content:"✦";position:absolute;right:7%;top:12%;font-size:clamp(70px,13vw,150px);line-height:1;color:#d1ad6120;text-shadow:0 0 50px #d1ad6120;pointer-events:none}
+.ev-hero small,.ev-kicker{color:#d8b96f;letter-spacing:.2em;font-size:9px}
+.ev-hero h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.015em;color:#f4e2b5;text-shadow:0 3px 24px #c5a05a35}
+.ev-hero p,.ev-card p,.ev-task p,.ev-panel p{color:#c9c0ae}
+.ev-stats,.ev-progressgrid{gap:10px}
+.ev-stats div,.ev-progressgrid div{background:linear-gradient(145deg,#ffffff0b,#ffffff04);border:1px solid #ffffff14;border-radius:11px;padding:13px}
+.ev-stats b,.ev-progressgrid b{color:#e5c77f;font-family:Georgia,serif;font-size:25px}
+.ev-stats span,.ev-progressgrid span{color:#bdb29c;letter-spacing:.04em}
+.ev-section-title{font-family:Georgia,serif;color:#f0dba7;font-size:22px;letter-spacing:.025em}
+.ev-grid{gap:16px}
+.ev-card{position:relative;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ev-card:hover{transform:translateY(-3px);border-color:#8b6e39;box-shadow:0 18px 42px #0009,0 0 0 1px #c09a4b12}
+.ev-card h3,.ev-task h4{font-family:Georgia,serif;color:#f1dfb5;font-size:20px;font-weight:600}
+.ev-cardtop{align-items:center}
+.ev-status{background:#ffffff08;border-color:#665536;color:#e2c98f;letter-spacing:.12em;font-weight:800}
+.ev-active,.ev-open,.ev-upcoming,.ev-evaluated{border-color:#547c62;color:#9cddb0;background:#18332255}
+.ev-paused,.ev-closed,.ev-urgent{border-color:#8e6540;color:#edbd8b;background:#39251655}
+.ev-meta{color:#b8aa8d}
+.ev-secondary{background:linear-gradient(145deg,#24221c,#131416);color:#e8ddc5;border-color:#625234}
+.ev-danger{background:linear-gradient(145deg,#55212a,#291116);color:#ffe1e2;border-color:#8b4148}
+.ev-task{padding:17px;border-color:#393225}
+.ev-task .ev-progress{background:#ffffff08;border-color:#4b402b}
+.ev-progressbar{background:#28251e}
+.ev-progressbar i{background:linear-gradient(90deg,#8e672b,#d7b96e,#f0dfaa);box-shadow:0 0 12px #d0a65055}
+.ev-form input,.ev-form textarea,.ev-form select,.ev-login input,.ev-eval input,.ev-eval select,.ev-panel select,.ev-panel textarea{background:#0a0b0e;border:1px solid #4a402e;border-radius:8px;color:#f4eddf}
+.ev-form input:focus,.ev-form textarea:focus,.ev-form select:focus,.ev-login input:focus,.ev-eval input:focus,.ev-eval select:focus,.ev-panel select:focus,.ev-panel textarea:focus{outline:1px solid #c6a45c;border-color:#c6a45c;box-shadow:0 0 0 3px #c6a45c20}
+.ev-form label,.ev-panel label{color:#d4c6a8}
+.ev-cover{border:1px solid #74603b;box-shadow:0 8px 24px #0008}
+.ev-leaderboard{border-color:#55472e;border-radius:11px}
+.ev-leaderboard>div{border-color:#403725}
+.ev-leaderboard strong{color:#e9ce8b}
+.ev-pass{border-color:#b18c4b;background:#c6a45c0b;color:#f0d89e}
+.ev-achievements span{border-color:#9a7a42;background:linear-gradient(145deg,#c5a05218,#c5a05205);color:#ebd49a}
+.ev-manage-row,.ev-progressrow,.ev-notice,.ev-history,.ev-team,.ev-submission{border-color:#393326}
+.ev-manage-row small,.ev-progressrow small,.ev-history small{color:#b9aa8d}
+.ev-modal{background:#020204e8;backdrop-filter:blur(9px)}
+.ev-modal .ev-panel{border-color:#8d713d;box-shadow:0 24px 70px #000c}
+.ev-x{background:#282319;border:1px solid #766039;color:#f5e4b8}
+.ev-comments p{border-color:#3d3425}
+.ev-comments small{color:#bba981}
+.ev-rules{background:#ffffff08;border:1px solid #ffffff10;color:#d7c9a9}
+.ev-completed{background:linear-gradient(135deg,#1b1710,#0c0d0f 70%);border-color:#826635}
+.ev-completed h3{font-family:Georgia,serif;color:#f2d99f;letter-spacing:.02em}
+.ev-completed .ev-cardtop{justify-content:flex-end}
+.ev-loading{color:#e0c681;letter-spacing:.12em}
+#eventverseOverlay button{font-family:inherit}
+@media(max-width:680px){.ev-shell{padding:14px 12px 40px}.ev-hero{padding:22px 18px}.ev-hero:after{right:4%;top:10%;font-size:78px}.ev-tabs{margin:0 -2px}.ev-card,.ev-panel{padding:15px}.ev-topbar{padding:12px}.ev-topbar small{font-size:8px}.ev-close{font-size:11px}.ev-stats b,.ev-progressgrid b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#eventverseOverlay *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
