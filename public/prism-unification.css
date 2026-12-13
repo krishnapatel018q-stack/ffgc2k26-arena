@@ -1,0 +1,65 @@
+/* FFGC PRISM AURORA — VISUAL CONSISTENCY LAYER
+   Presentation only. No layout, data, navigation, or interaction logic is changed. */
+:root{
+  --ffgc-prism-cyan:#63e8e0;
+  --ffgc-prism-violet:#a78bfa;
+  --ffgc-prism-pink:#f18acb;
+  --ffgc-prism-gold:#f2ce83;
+  --ffgc-prism-green:#75e5a9;
+}
+#publicContent .panel{
+  border-color:rgba(167,139,250,.24)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  transition:border-color .22s ease,box-shadow .22s ease!important;
+}
+#publicContent .panel:hover{
+  border-color:rgba(99,232,224,.34)!important;
+  box-shadow:0 20px 52px rgba(0,0,0,.32),0 0 22px rgba(167,139,250,.07),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+#publicContent .sectionHeading{
+  border-bottom:1px solid rgba(167,139,250,.2);
+}
+#publicContent .sectionHeading h2{
+  background:linear-gradient(100deg,#f7f3ff 0%,#c8b5ff 34%,#8de9e2 68%,#f2ce83 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+#publicContent .sectionHeading small,
+#publicContent .arcade-section-title small{
+  color:#c6b8f3;
+}
+#publicContent .card,
+#publicContent .teamCard,
+#publicContent .spotlightCard,
+#publicContent .arcade-room,
+#publicContent .cf-card,
+#publicContent .chamberPrivate,
+#publicContent .chamberChat,
+#publicContent .chamberHistory{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+#publicContent .card:hover,
+#publicContent .teamCard:hover,
+#publicContent .spotlightCard:hover,
+#publicContent .arcade-room:hover{
+  border-color:rgba(99,232,224,.42)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 18px rgba(99,232,224,.06);
+}
+#publicContent :is(button,a,input,textarea,select):focus-visible{
+  outline:2px solid #78e9df!important;
+  outline-offset:3px;
+}
+#publicContent .badge,
+#publicContent .r3-count{
+  border-color:rgba(167,139,250,.4);
+}
+::selection{background:rgba(167,139,250,.42);color:#fff}
+@media(prefers-reduced-motion:reduce){
+  #publicContent .panel,
+  #publicContent .card,
+  #publicContent .teamCard,
+  #publicContent .spotlightCard,
+  #publicContent .arcade-room{transition:none!important}
+}
