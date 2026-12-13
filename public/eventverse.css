@@ -81,3 +81,127 @@
 #eventverseOverlay button{font-family:inherit}
 @media(max-width:680px){.ev-shell{padding:14px 12px 40px}.ev-hero{padding:22px 18px}.ev-hero:after{right:4%;top:10%;font-size:78px}.ev-tabs{margin:0 -2px}.ev-card,.ev-panel{padding:15px}.ev-topbar{padding:12px}.ev-topbar small{font-size:8px}.ev-close{font-size:11px}.ev-stats b,.ev-progressgrid b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){#eventverseOverlay *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* EVENTVERSE 2.1 — PRISM AURORA / FULL SPECTRUM */
+#eventverseOverlay{
+  background:
+    radial-gradient(ellipse at 8% 8%,#6b42ff22,transparent 30%),
+    radial-gradient(ellipse at 92% 18%,#ff3f9b1b,transparent 30%),
+    radial-gradient(ellipse at 50% 100%,#00c7c722,transparent 36%),
+    #070811;
+  color:#f5f3ff;
+}
+#eventverseOverlay:before{
+  opacity:.16;
+  background-image:linear-gradient(#9b8bff0b 1px,transparent 1px),linear-gradient(90deg,#9b8bff0b 1px,transparent 1px);
+}
+.ev-topbar{
+  background:linear-gradient(105deg,#090b17 0%,#17102a 35%,#101b2b 68%,#090b17 100%);
+  border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,#35d8ff,#8b5cff,#ff55a5,#ffb347,#35d8ff) 1;
+  box-shadow:0 8px 34px #000b,0 1px 18px #8b5cff18;
+}
+.ev-topbar small,.ev-hero small,.ev-kicker{
+  background:linear-gradient(90deg,#55dcff,#a98aff,#ff72b5,#ffc36b,#55e2c0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.ev-topbar h2,.ev-hero h1{
+  background:linear-gradient(100deg,#67e5ff 0%,#a58aff 24%,#ff79ba 48%,#ffc36b 72%,#67e5c1 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;
+}
+.ev-close,.ev-btn{
+  color:#090914;border:1px solid #ffffff55;
+  background:linear-gradient(110deg,#61ddff,#9b83ff 30%,#ff75b5 58%,#ffc46b 80%,#65e4c2);
+  box-shadow:0 5px 20px #8e6aff30;
+}
+.ev-close:hover,.ev-btn:hover{box-shadow:0 8px 26px #c56aff45;filter:brightness(1.08)}
+.ev-hero,.ev-panel,.ev-card,.ev-task{
+  background:linear-gradient(145deg,#17182a 0%,#101321 58%,#0b0d18 100%);
+  border:1px solid #7770a044;
+  box-shadow:0 14px 38px #0009,inset 0 1px #ffffff0c;
+}
+.ev-hero{
+  border-color:#8d72d477;
+  background:
+    radial-gradient(ellipse at 8% 0%,#42dfff20,transparent 34%),
+    radial-gradient(ellipse at 92% 10%,#ff65b820,transparent 36%),
+    radial-gradient(ellipse at 70% 100%,#55dfbd12,transparent 35%),
+    linear-gradient(135deg,#1a1730,#111522 58%,#0a101b);
+}
+.ev-hero:after{color:#b99aff20;text-shadow:0 0 55px #ff70bd30}
+.ev-hero p,.ev-card p,.ev-task p,.ev-panel p{color:#c9c8dc}
+.ev-tabs button{
+  background:linear-gradient(145deg,#1a1b2e,#101321);
+  border:1px solid #716c984d;color:#d8d5ee;
+}
+.ev-tabs button:hover{border-color:#a58aff;color:#fff}
+.ev-tabs button.on{
+  color:#0b0b17;border-color:#ffffff88;
+  background:linear-gradient(105deg,#61ddff,#a38aff 32%,#ff78b7 62%,#ffc36b 82%,#62e2c2);
+  box-shadow:0 5px 22px #a26cff35;
+}
+.ev-stats div,.ev-progressgrid div{
+  background:linear-gradient(145deg,#ffffff0d,#ffffff04);
+  border:1px solid #ffffff18;
+}
+.ev-stats div:nth-child(5n+1),.ev-progressgrid div:nth-child(5n+1){border-color:#4ddfff66}
+.ev-stats div:nth-child(5n+2),.ev-progressgrid div:nth-child(5n+2){border-color:#a78bfa66}
+.ev-stats div:nth-child(5n+3),.ev-progressgrid div:nth-child(5n+3){border-color:#ff72b766}
+.ev-stats div:nth-child(5n+4),.ev-progressgrid div:nth-child(5n+4){border-color:#ffc36b66}
+.ev-stats div:nth-child(5n),.ev-progressgrid div:nth-child(5n){border-color:#55dfbd66}
+.ev-stats b,.ev-progressgrid b{
+  background:linear-gradient(100deg,#65ddff,#b195ff 38%,#ff82bd 68%,#ffd078);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.ev-stats span,.ev-progressgrid span{color:#c0bdd7}
+.ev-section-title,.ev-card h3,.ev-task h4{
+  background:linear-gradient(95deg,#75dfff,#b69aff 42%,#ff91c6 75%,#ffd083);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.ev-card{position:relative;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ev-card:before,.ev-task:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,#48dfff,#9878ff,#ff69ad,#ffc36b,#4de0bd);
+  opacity:.8;pointer-events:none;
+}
+.ev-card:hover{transform:translateY(-3px);border-color:#a58affaa;box-shadow:0 18px 42px #0009,0 0 24px #a36bff20}
+.ev-status{background:#ffffff0a;border-color:#7770a066;color:#e7e3fa}
+.ev-active,.ev-open,.ev-upcoming,.ev-evaluated{border-color:#45d8ae;color:#7af0c3;background:#12392e88}
+.ev-paused,.ev-closed,.ev-urgent{border-color:#ffad64;color:#ffd09b;background:#40261588}
+.ev-meta{color:#bdb9d2}
+.ev-secondary{background:linear-gradient(120deg,#20243b,#25203a);color:#e9e5ff;border-color:#8173b8}
+.ev-danger{background:linear-gradient(120deg,#572039,#321323);color:#ffe2ef;border-color:#bd5b89}
+.ev-task{border-color:#625a824d}
+.ev-task .ev-progress{background:#ffffff08;border-color:#7770a055}
+.ev-progressbar{background:#25243a}
+.ev-progressbar i{background:linear-gradient(90deg,#42dfff,#9276ff,#ff70b4,#ffc36b,#55dfbd);box-shadow:0 0 14px #a879ff55}
+.ev-form input,.ev-form textarea,.ev-form select,.ev-login input,.ev-eval input,.ev-eval select,.ev-panel select,.ev-panel textarea{
+  background:#0b0e1b;border:1px solid #716b995c;color:#f4f1ff;
+}
+.ev-form input:focus,.ev-form textarea:focus,.ev-form select:focus,.ev-login input:focus,.ev-eval input:focus,.ev-eval select:focus,.ev-panel select:focus,.ev-panel textarea:focus{
+  outline:1px solid #9c85ff;border-color:#9c85ff;box-shadow:0 0 0 3px #9c85ff25;
+}
+.ev-form label,.ev-panel label{color:#d8d2ef}
+.ev-cover{border:1px solid #9a83d477;box-shadow:0 8px 24px #0009}
+.ev-leaderboard{border-color:#6c62915c;border-radius:11px}
+.ev-leaderboard>div{border-color:#ffffff14}
+.ev-leaderboard strong{color:#8ce5ff}
+.ev-pass{border-color:#a58aff;background:#a58aff12;color:#d7c5ff}
+.ev-achievements span{border-color:#a58aff88;background:linear-gradient(120deg,#55dfff16,#a58aff16,#ff70b516);color:#e5d8ff}
+.ev-manage-row,.ev-progressrow,.ev-notice,.ev-history,.ev-team,.ev-submission{border-color:#625a824d}
+.ev-manage-row small,.ev-progressrow small,.ev-history small{color:#bdb8d4}
+.ev-modal{background:#02030be8;backdrop-filter:blur(10px)}
+.ev-modal .ev-panel{border-color:#a58aff88;box-shadow:0 24px 70px #000c,0 0 35px #805dff18}
+.ev-x{background:#24213a;border:1px solid #8173b8;color:#f5efff}
+.ev-comments p{border-color:#625a824d}
+.ev-comments small{color:#bdb8d4}
+.ev-rules{background:#ffffff08;border:1px solid #ffffff14;color:#d8d2ef}
+.ev-completed{background:linear-gradient(135deg,#20172e,#111421 70%);border-color:#a58aff77}
+.ev-completed h3{color:#e8d7ff}
+.ev-loading{color:#8ee5ff;letter-spacing:.12em}
+#eventverseOverlay button{font-family:inherit}
+@media(max-width:680px){
+  .ev-hero{background:radial-gradient(ellipse at 0% 0%,#42dfff20,transparent 45%),radial-gradient(ellipse at 100% 0%,#ff65b820,transparent 45%),linear-gradient(135deg,#1a1730,#111522 65%,#0a101b)}
+}
