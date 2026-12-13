@@ -1,65 +1,249 @@
-/* FFGC PRISM AURORA — VISUAL CONSISTENCY LAYER
-   Presentation only. No layout, data, navigation, or interaction logic is changed. */
+/* FFGC PRISM AURORA — FULL SPECTRUM VISUAL SYSTEM
+   Replaces the previous Obsidian/black-gold visual treatment.
+   Presentation-only: no layout structure, data, permissions, or behavior changes. */
 :root{
-  --ffgc-prism-cyan:#63e8e0;
-  --ffgc-prism-violet:#a78bfa;
-  --ffgc-prism-pink:#f18acb;
-  --ffgc-prism-gold:#f2ce83;
-  --ffgc-prism-green:#75e5a9;
+  color-scheme:dark;
+  --prism-pink:#ff4fa3;--prism-violet:#a66bff;--prism-blue:#4bc9ff;
+  --prism-cyan:#45f0df;--prism-green:#51e6a4;--prism-yellow:#ffe36e;
+  --prism-orange:#ff985c;--prism-text:#fbf7ff;--prism-muted:#c9bfdc;
+  --prism-glass:rgba(17,13,35,.76);--prism-line:rgba(194,151,255,.34);
+  --prism-spectrum:linear-gradient(110deg,#ff4fa3 0%,#ff985c 16%,#ffe36e 31%,#51e6a4 47%,#45f0df 62%,#4bc9ff 77%,#a66bff 90%,#ff4fa3 100%);
 }
-#publicContent .panel{
-  border-color:rgba(167,139,250,.24)!important;
-  box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035)!important;
-  transition:border-color .22s ease,box-shadow .22s ease!important;
+html{scroll-behavior:smooth;background:#080611}
+body,html body.v5-body{
+  color:var(--prism-text)!important;
+  background:linear-gradient(125deg,#090511 0%,#160923 18%,#091329 37%,#16091f 56%,#081b20 75%,#10091b 100%)!important;
+  background-size:380% 380%!important;
+  animation:prismAuroraDrift 28s ease-in-out infinite!important;
 }
-#publicContent .panel:hover{
-  border-color:rgba(99,232,224,.34)!important;
-  box-shadow:0 20px 52px rgba(0,0,0,.32),0 0 22px rgba(167,139,250,.07),inset 0 1px 0 rgba(255,255,255,.05)!important;
+@keyframes prismAuroraDrift{0%,100%{background-position:0% 45%}50%{background-position:100% 55%}}
+@keyframes prismSpectrumShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes prismBorderFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes prismGlowPulse{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes prismSheen{0%{transform:translateX(-130%) rotate(18deg)}100%{transform:translateX(230%) rotate(18deg)}}
+
+/* A soft, full-page aurora field. It sits behind all interactive content. */
+body{position:relative;isolation:isolate}
+body:before{
+  content:"";position:fixed;inset:-28%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 14% 20%,rgba(255,54,160,.23),transparent 34%),
+    radial-gradient(ellipse at 82% 18%,rgba(84,80,255,.25),transparent 35%),
+    radial-gradient(ellipse at 70% 78%,rgba(25,221,207,.18),transparent 34%),
+    radial-gradient(ellipse at 24% 82%,rgba(255,151,65,.15),transparent 32%);
+  filter:blur(34px);animation:prismGlowPulse 11s ease-in-out infinite alternate;
 }
-#publicContent .sectionHeading{
-  border-bottom:1px solid rgba(167,139,250,.2);
+body.v5-body .v5-shell,body.v5-body .v5-work,body.v5-body .v5-area,
+body.v5-body main,body.v5-body #publicContent{background:transparent!important;position:relative;z-index:1}
+body.v5-body .v5-shell{isolation:isolate}
+
+/* Global brand, header and navigation */
+body>header,body.v5-body .v5-sidebar,body.v5-body .v5-top,body.v5-body .v5-bottom{
+  background:linear-gradient(120deg,rgba(18,10,34,.94),rgba(9,18,38,.94),rgba(25,10,35,.94))!important;
+  background-size:220% 220%!important;border-color:rgba(196,126,255,.48)!important;
+  box-shadow:0 12px 42px rgba(0,0,0,.35),0 0 28px rgba(163,89,255,.12)!important;
+  backdrop-filter:blur(22px) saturate(150%);
 }
-#publicContent .sectionHeading h2{
-  background:linear-gradient(100deg,#f7f3ff 0%,#c8b5ff 34%,#8de9e2 68%,#f2ce83 100%);
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-  -webkit-text-fill-color:transparent;
+body>header{border-bottom:1px solid transparent!important;border-image:var(--prism-spectrum) 1!important}
+body>header .logo,body.v5-body .v5-brand{color:#fff!important;text-shadow:0 0 22px rgba(184,119,255,.42)}
+body>header .logo span,body.v5-body .v5-brand span{
+  background:var(--prism-spectrum);background-size:250% 250%;background-clip:text;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:prismSpectrumShift 8s linear infinite;
 }
-#publicContent .sectionHeading small,
-#publicContent .arcade-section-title small{
-  color:#c6b8f3;
+body>header nav a,body.v5-body .v5-nav-btn,body.v5-body .v5-side-label,
+body.v5-body .v5-brand small,body.v5-body .v5-top small{color:#e7dcff!important}
+body>header nav a:hover{color:#fff!important;text-shadow:0 0 14px var(--prism-cyan)}
+body.v5-body .v5-nav-btn{
+  border:1px solid transparent!important;border-radius:14px!important;
+  background:rgba(255,255,255,.025)!important;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s!important;
 }
-#publicContent .card,
-#publicContent .teamCard,
-#publicContent .spotlightCard,
-#publicContent .arcade-room,
-#publicContent .cf-card,
-#publicContent .chamberPrivate,
-#publicContent .chamberChat,
-#publicContent .chamberHistory{
-  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+body.v5-body .v5-nav-btn:hover,body.v5-body .v5-nav-btn.active{
+  color:#fff!important;border-color:rgba(197,129,255,.7)!important;
+  background:linear-gradient(105deg,rgba(255,79,163,.2),rgba(166,107,255,.23),rgba(69,240,223,.16))!important;
+  box-shadow:inset 0 0 22px rgba(166,107,255,.14),0 0 22px rgba(166,107,255,.2)!important;
 }
-#publicContent .card:hover,
-#publicContent .teamCard:hover,
-#publicContent .spotlightCard:hover,
-#publicContent .arcade-room:hover{
-  border-color:rgba(99,232,224,.42)!important;
-  box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 18px rgba(99,232,224,.06);
+body.v5-body .v5-nav-btn.active{border-left:3px solid #ff62b5!important}
+body.v5-body .v5-nav-btn span{filter:drop-shadow(0 0 8px rgba(186,115,255,.8))}
+
+/* Main hero and home dashboard */
+body.v5-body .v5-hero,body.v5-body .home4-hero,.home3-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 80% 15%,rgba(255,75,173,.25),transparent 34%),
+    radial-gradient(ellipse at 12% 90%,rgba(48,210,231,.2),transparent 36%),
+    linear-gradient(125deg,rgba(38,14,57,.96),rgba(13,20,48,.96) 48%,rgba(29,12,43,.96))!important;
+  border:1px solid rgba(200,133,255,.62)!important;
+  box-shadow:0 24px 75px rgba(0,0,0,.4),0 0 42px rgba(171,86,255,.18),inset 0 1px rgba(255,255,255,.13)!important;
 }
-#publicContent :is(button,a,input,textarea,select):focus-visible{
-  outline:2px solid #78e9df!important;
-  outline-offset:3px;
+body.v5-body .v5-hero:after,body.v5-body .home4-hero:after,.home3-hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.17;
+  background:repeating-linear-gradient(115deg,transparent 0 32px,rgba(255,255,255,.13) 33px,transparent 34px 66px);
+  mask-image:linear-gradient(110deg,transparent,#000 45%,transparent);
 }
-#publicContent .badge,
-#publicContent .r3-count{
-  border-color:rgba(167,139,250,.4);
+body.v5-body .v5-hero h1 em,body.v5-body .home4-hero h1 em,.home3-hero h1 em,
+body.v5-body .v5-kicker,body.v5-body .home4-eyebrow,.home3-hero .eyebrow{
+  background:var(--prism-spectrum);background-size:250% 250%;background-clip:text;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:prismSpectrumShift 9s linear infinite;
 }
-::selection{background:rgba(167,139,250,.42);color:#fff}
+body.v5-body .v5-hero p,body.v5-body .home4-hero p,.home3-hero p{color:#e4d9f5!important}
+body.v5-body .v5-crest,body.v5-body .home4-crest{border-color:rgba(220,153,255,.8)!important;box-shadow:0 0 55px rgba(183,95,255,.3),inset 0 0 35px rgba(61,227,224,.14)!important}
+body.v5-body .v5-crest-inner{border-color:rgba(255,255,255,.55)!important;color:#fff!important}
+body.v5-body .v5-quick .v5-tile,body.v5-body .home4-tile{
+  background:linear-gradient(145deg,rgba(35,19,58,.86),rgba(12,23,47,.9),rgba(28,14,42,.88))!important;
+  border:1px solid rgba(175,125,255,.48)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1)!important;
+}
+body.v5-body .v5-tile:hover,body.v5-body .home4-tile:hover{
+  border-color:#ff79c5!important;box-shadow:0 14px 38px rgba(0,0,0,.35),0 0 28px rgba(255,79,163,.22)!important;
+}
+body.v5-body .v5-tile>span,body.v5-body .home4-tile>span{color:#e6b4ff!important;text-shadow:0 0 18px rgba(185,100,255,.65)}
+body.v5-body .v5-player,body.v5-body .v5-login-note,body.v5-body .v5-endcard{
+  background:linear-gradient(110deg,rgba(255,79,163,.13),rgba(166,107,255,.17),rgba(69,240,223,.1))!important;
+  border:1px solid rgba(192,139,255,.55)!important;box-shadow:0 14px 38px rgba(0,0,0,.3)!important;
+}
+
+/* Shared glass panels, cards and headings */
+.panel,body.v5-body .panel,body.v5-body .v5-section.panel,#publicContent .panel{
+  color:var(--prism-text)!important;
+  background:linear-gradient(145deg,rgba(24,15,43,.88),rgba(10,18,38,.9) 55%,rgba(25,12,37,.88))!important;
+  border:1px solid rgba(177,126,255,.43)!important;border-radius:21px!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.075)!important;
+  backdrop-filter:blur(18px) saturate(135%);
+}
+#publicContent .panel:hover{border-color:rgba(255,110,193,.65)!important}
+.card,body.v5-body .card,body.v5-body .v5-player,body.v5-body .v5-tile,
+.teamCard,.spotlightCard,.arcade-room,.adminCard{
+  color:var(--prism-text)!important;
+  background:linear-gradient(145deg,rgba(38,20,61,.88),rgba(13,23,46,.92),rgba(27,14,43,.9))!important;
+  border:1px solid rgba(167,130,255,.42)!important;border-radius:16px!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)!important;
+}
+#publicContent .card:hover,#publicContent .teamCard:hover,#publicContent .spotlightCard:hover,
+#publicContent .arcade-room:hover{border-color:rgba(69,240,223,.72)!important;box-shadow:0 14px 35px rgba(0,0,0,.32),0 0 24px rgba(69,240,223,.13)!important}
+.sectionHeading,body.v5-body .v5-section .sectionHeading{border-color:rgba(177,126,255,.35)!important}
+.sectionHeading h2,body.v5-body .v5-page-heading h1,body.v5-body .v5-feature-heading h2{
+  background:var(--prism-spectrum);background-size:250% 250%;background-clip:text;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:prismSpectrumShift 12s linear infinite;
+}
+.sectionHeading small,body.v5-body .v5-page-heading small,body.v5-body .v5-feature-heading small,
+#publicContent .arcade-section-title small{color:#e8b7ff!important}
+body.v5-body .v5-page-heading{border-color:rgba(190,129,255,.4)!important}
+body.v5-body .v5-page-heading p,.muted,.card p{color:var(--prism-muted)!important}
+
+/* Buttons: full-spectrum gradient with readable foreground */
+button,.primary,.secondary,a.primary,body.v5-body button,body.v5-body .primary,
+#eventverseOverlay button,.ev-btn{
+  color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;
+  background:var(--prism-spectrum)!important;background-size:260% 260%!important;
+  box-shadow:0 7px 22px rgba(120,68,205,.22),inset 0 1px rgba(255,255,255,.22)!important;
+  text-shadow:0 1px 3px rgba(20,8,35,.55);
+  transition:filter .22s,transform .22s,box-shadow .22s!important;
+}
+button:hover,.primary:hover,.secondary:hover,a.primary:hover,body.v5-body button:hover,
+#eventverseOverlay button:hover,.ev-btn:hover{
+  filter:brightness(1.13) saturate(1.18)!important;background-position:100% 50%!important;
+  box-shadow:0 9px 28px rgba(185,92,255,.3),0 0 20px rgba(255,79,163,.16)!important;
+}
+button:active,body.v5-body button:active{transform:scale(.985)}
+.ghost,body.v5-body .ghost,.secondary,body.v5-body .v5-hero-actions button+button{
+  color:#f5eaff!important;background:linear-gradient(110deg,rgba(255,79,163,.16),rgba(166,107,255,.2),rgba(69,240,223,.13))!important;
+  border:1px solid rgba(196,143,255,.52)!important;text-shadow:none!important;
+}
+.badge,.status,#publicContent .r3-count{
+  color:#f4dfff!important;background:linear-gradient(100deg,rgba(255,79,163,.17),rgba(166,107,255,.18),rgba(69,240,223,.13))!important;
+  border:1px solid rgba(198,145,255,.52)!important;
+}
+
+/* Forms, search and focus states */
+input,textarea,select,body.v5-body input,body.v5-body textarea,body.v5-body select,
+#eventverseOverlay input,#eventverseOverlay textarea,#eventverseOverlay select{
+  color:#fff!important;background:rgba(8,12,29,.86)!important;
+  border:1px solid rgba(166,139,255,.48)!important;border-radius:11px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045)!important;
+}
+input::placeholder,textarea::placeholder{color:#a99bbd!important}
+input:focus,textarea:focus,select:focus{outline:none!important;border-color:#55e8df!important;box-shadow:0 0 0 3px rgba(69,240,223,.13),0 0 18px rgba(69,240,223,.12)!important}
+:focus-visible{outline:2px solid #ff78c6!important;outline-offset:3px}
+::selection{background:rgba(255,79,163,.38);color:#fff}
+
+/* Ranking, leadership and status accents */
+#publicContent .r3-leadership-grid .r3-leader-role,
+#publicContent .r3-champions>*,
+#publicContent .r3-member-grid>*{
+  background:linear-gradient(145deg,rgba(255,79,163,.1),rgba(166,107,255,.13),rgba(69,240,223,.08))!important;
+  border-color:rgba(185,137,255,.45)!important;
+}
+#publicContent .r3-leadership-heading span{background:var(--prism-spectrum);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#publicContent .r3-role-icon{filter:drop-shadow(0 0 10px rgba(255,119,205,.5))}
+#publicContent .r3-footnote,footer{color:#c9bfdc!important}
+
+/* Check-in success remains green and unmistakably completed */
+body.v5-body .is-checked-in,#publicContent .is-checked-in{
+  border-color:#51e6a4!important;box-shadow:0 0 25px rgba(81,230,164,.2)!important;
+}
+body.v5-body .is-checked-in :is(h2,h3,strong,.success-label),
+#publicContent .is-checked-in :is(h2,h3,strong,.success-label){color:#72f0b4!important}
+
+/* God Admin / command centre receives the same visual system */
+#admin,#godAdminCommandCenter,#godAdminCommandCenter .ga3-content,
+#admin .adminCard,#godAdminCommandCenter .adminCard{
+  color:var(--prism-text)!important;
+}
+#admin .adminCard,#godAdminCommandCenter .adminCard,
+#godAdminCommandCenter .ga3-content .adminRow{
+  background:linear-gradient(145deg,rgba(35,19,57,.94),rgba(11,20,40,.95),rgba(28,13,42,.94))!important;
+  border-color:rgba(183,130,255,.48)!important;
+}
+#godAdminCommandCenter .ga3-content .adminRow:hover{border-color:#ff70bd!important}
+#admin .adminSub,#godAdminCommandCenter h2,#godAdminCommandCenter h3{
+  color:#f0c7ff!important;text-shadow:0 0 18px rgba(166,107,255,.22)
+}
+
+/* Eventverse overlay: full-spectrum redesign while retaining its existing layout */
+#eventverseOverlay{
+  color:#fbf7ff!important;
+  background:linear-gradient(125deg,#090511,#170923 22%,#09152b 48%,#1a0b25 74%,#071c20)!important;
+  background-size:380% 380%!important;animation:prismAuroraDrift 28s ease-in-out infinite!important;
+}
+#eventverseOverlay:before{
+  opacity:.28!important;background:
+    radial-gradient(ellipse at 15% 15%,rgba(255,79,163,.22),transparent 38%),
+    radial-gradient(ellipse at 85% 20%,rgba(87,100,255,.24),transparent 38%),
+    radial-gradient(ellipse at 65% 85%,rgba(69,240,223,.16),transparent 35%)!important;
+}
+#eventverseOverlay .ev-topbar{
+  background:rgba(13,10,31,.9)!important;border-bottom:1px solid rgba(189,130,255,.55)!important;
+  backdrop-filter:blur(20px) saturate(150%);
+}
+#eventverseOverlay .ev-topbar small,#eventverseOverlay .ev-kicker,
+#eventverseOverlay .ev-hero small{color:#efbaff!important}
+#eventverseOverlay .ev-hero,#eventverseOverlay .ev-panel,#eventverseOverlay .ev-card,
+#eventverseOverlay .ev-task{
+  color:#fbf7ff!important;
+  background:linear-gradient(145deg,rgba(38,19,60,.9),rgba(12,22,45,.94),rgba(28,13,43,.92))!important;
+  border:1px solid rgba(179,132,255,.48)!important;
+  box-shadow:0 13px 36px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08)!important;
+}
+#eventverseOverlay .ev-stats div,#eventverseOverlay .ev-progressgrid div,
+#eventverseOverlay .ev-progress{background:rgba(255,255,255,.055)!important;border-color:rgba(181,137,255,.3)!important}
+#eventverseOverlay .ev-stats b,#eventverseOverlay .ev-progressgrid b{color:#f0c4ff!important}
+#eventverseOverlay .ev-tabs button{background:rgba(255,255,255,.06)!important;color:#f3eaff!important;border-color:rgba(182,137,255,.38)!important}
+#eventverseOverlay .ev-tabs button.on{background:var(--prism-spectrum)!important;color:#fff!important}
+#eventverseOverlay .ev-active,#eventverseOverlay .ev-open,#eventverseOverlay .ev-upcoming,
+#eventverseOverlay .ev-evaluated{border-color:#51e6a4!important;color:#8bf2bd!important}
+#eventverseOverlay .ev-paused,#eventverseOverlay .ev-closed,#eventverseOverlay .ev-urgent{border-color:#ff985c!important;color:#ffc092!important}
+
+/* Mobile polish and accessibility */
+@media(max-width:700px){
+  body>header{align-items:flex-start;flex-wrap:wrap;padding:13px 15px!important}
+  body>header nav{gap:8px;flex-wrap:wrap}
+  body>header nav button{padding:9px 11px!important;font-size:11px!important}
+  .panel,body.v5-body .v5-section.panel,#publicContent .panel{backdrop-filter:blur(12px)!important}
+  body.v5-body .v5-work{padding-left:12px!important;padding-right:12px!important}
+}
 @media(prefers-reduced-motion:reduce){
-  #publicContent .panel,
-  #publicContent .card,
-  #publicContent .teamCard,
-  #publicContent .spotlightCard,
-  #publicContent .arcade-room{transition:none!important}
+  html{scroll-behavior:auto!important}
+  body,html body.v5-body,#eventverseOverlay{animation:none!important;background-position:50% 50%!important}
+  body:before{animation:none!important}
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
