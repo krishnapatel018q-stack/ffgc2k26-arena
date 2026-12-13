@@ -247,3 +247,21 @@ body.v5-body .is-checked-in :is(h2,h3,strong,.success-label),
   body:before{animation:none!important}
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Preserve semantic action states above the shared spectrum button treatment. */
+body.v5-body button.danger,#admin button.danger,#godAdminCommandCenter button.danger,
+#confessionRoom button.cf-danger,#eventverseOverlay button.ev-danger{
+  color:#fff!important;background:linear-gradient(120deg,#8e263e,#d94d65)!important;
+  border-color:rgba(255,142,160,.72)!important;text-shadow:0 1px 3px #350713!important;
+  box-shadow:0 7px 22px rgba(217,54,91,.2)!important;
+}
+#eventverseOverlay button.ev-secondary,body.v5-body button.ghost,body.v5-body button.secondary,
+#admin button.ghost,#godAdminCommandCenter button.ghost{
+  color:#f5eaff!important;
+  background:linear-gradient(110deg,rgba(255,79,163,.16),rgba(166,107,255,.2),rgba(69,240,223,.13))!important;
+  border:1px solid rgba(196,143,255,.52)!important;text-shadow:none!important;
+}
+#eventverseOverlay button.ev-danger:hover,body.v5-body button.danger:hover,
+#admin button.danger:hover,#godAdminCommandCenter button.danger:hover{
+  background:linear-gradient(120deg,#a52d49,#ed5c75)!important;
+}
