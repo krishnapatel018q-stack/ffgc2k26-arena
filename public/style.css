@@ -222,3 +222,32 @@
 #podium .r3-place-3{--r3-rainbow-a:#d18aff;--r3-rainbow-b:#ff83b7;--r3-rainbow-c:#bb8aff;--r3-rainbow-glow:#c17aff44}
 @media(max-width:600px){#podium.r3-champions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 17px}#podium .r3-champion{padding:10px 5px 9px!important;border-radius:10px!important}#podium .r3-champion-top{font-size:6px;letter-spacing:.3px}#podium .r3-champion-top b{font-size:12px}#podium .r3-champion-label{font-size:5px;letter-spacing:.5px}#podium .r3-champion-name{font-size:11px!important}#podium .r3-champion-points{font-size:15px}#podium .r3-champion-stats{gap:6px;margin-top:7px;padding-top:6px}#podium .r3-champion-stats b{font-size:9px}#podium .r3-champion-stats small{font-size:5px;letter-spacing:0}#podium .r3-champion-team{font-size:7px}}
 @media(prefers-reduced-motion:no-preference){#podium .r3-champion{transition:transform .2s ease,box-shadow .2s ease}#podium .r3-champion:hover{transform:translateY(-3px)!important;box-shadow:0 8px 22px var(--r3-rainbow-glow),inset 0 1px #ffffff18!important}}
+
+/* TEAM LEADERBOARD — PREMIUM BLACK & GOLD */
+#teams .teamCardV2{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:0;min-width:0;padding:18px;border:1px solid rgba(218,180,105,.27);border-radius:17px;background:radial-gradient(ellipse at 100% 0%,rgba(201,158,78,.12),transparent 42%),linear-gradient(145deg,#15130f,#0b0b0c 68%,#17130c);box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,235,190,.045)}
+#teams .teamCardV2:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,#d9b56e 30%,#8b6737 75%,transparent)}
+#teams .teamV2-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#teams .teamV2-rank{display:inline-flex;align-items:center;gap:6px;color:#f2d394;font-size:17px;font-weight:950}
+#teams .teamV2-rank small,#teams .teamV2-mark{color:#bba477;font-size:8px;font-weight:900;letter-spacing:1.1px}
+#teams .teamV2-mark{padding:5px 7px;border:1px solid rgba(218,180,105,.2);border-radius:99px;background:rgba(218,180,105,.06)}
+#teams .teamCardV2 h3{margin:14px 0 13px;color:#fff5df;font-size:clamp(21px,3vw,27px);font-weight:950;letter-spacing:.2px}
+#teams .teamV2-captain{display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid rgba(218,180,105,.18);border-radius:11px;background:rgba(255,255,255,.025)}
+#teams .teamV2-crown{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(218,180,105,.27);border-radius:9px;color:#f0d08d;background:rgba(218,180,105,.08);font-size:17px}
+#teams .teamV2-captain>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+#teams .teamV2-captain small{color:#b99b65;font-size:8px;font-weight:900;letter-spacing:1px}
+#teams .teamV2-captain strong{color:#f5eee0;font-size:13px}
+#teams .teamV2-score{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 8px}
+#teams .teamV2-score>div{display:flex;flex-direction:column;gap:3px}
+#teams .teamV2-score strong{color:#f2d394;font-size:clamp(25px,4vw,32px);font-weight:950;line-height:1}
+#teams .teamV2-score span:not(.teamV2-score-star){color:#b8aa8e;font-size:8px;font-weight:900;letter-spacing:1.1px}
+#teams .teamV2-score .teamV2-score-star{color:#d9b56e;font-size:25px}
+#teams .teamV2-progress{height:4px;overflow:hidden;border-radius:99px;background:#ffffff12}
+#teams .teamV2-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8f6b37,#f1d394);box-shadow:0 0 12px rgba(225,184,105,.25)}
+#teams .teamV2-secondary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-bottom:13px;border-bottom:1px solid rgba(218,180,105,.13)}
+#teams .teamV2-secondary span{color:#a99b80;font-size:8px;font-weight:850;letter-spacing:.6px}
+#teams .teamV2-secondary strong{color:#e6d7b8;font-size:13px}
+#teams .teamV2-members{margin-top:12px}
+#teams .teamV2-members>small{display:block;margin-bottom:8px;color:#b99b65;font-size:8px;font-weight:900;letter-spacing:1px}
+#teams .teamV2-members>div{display:flex;flex-wrap:wrap;gap:6px}
+#teams .teamV2-members>div span{padding:5px 8px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.035);color:#d6cbb7;font-size:10px;font-weight:650}
+@media(max-width:520px){#teams .teamCardV2{padding:14px;border-radius:14px}#teams .teamCardV2 h3{margin:11px 0;font-size:21px}#teams .teamV2-score strong{font-size:27px}#teams .teamV2-mark{font-size:7px}}
