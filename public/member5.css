@@ -401,3 +401,25 @@ body.v5-body .home4-endcard{border-color:#6e5538;background:linear-gradient(110d
 .r3-leader-role.coadmin{border-color:#65d9f088}.r3-leader-role.coadmin .r3-role-icon{color:#78e6ff}
 .r3-leader-role.mainadmin{border-color:#c18cff99}.r3-leader-role.mainadmin .r3-role-icon{color:#d5a8ff}
 @media(max-width:520px){.r3-leadership{padding:9px;margin-bottom:14px}.r3-leadership-grid{gap:6px}.r3-leader-role{display:block;padding:8px 6px;text-align:center}.r3-leader-role .r3-role-icon{width:23px;height:23px;margin:0 auto 5px;font-size:14px}.r3-leader-role small{font-size:6px;letter-spacing:.35px}.r3-leader-role strong{font-size:11px}.r3-leader-role em{font-size:6px;letter-spacing:.3px}}
+
+
+/* FFGC LEADERSHIP COUNCIL — PREMIUM BLACK & GOLD */
+.r3-leadership{position:relative;overflow:hidden;margin:0 0 20px;padding:15px;border:1px solid rgba(218,180,105,.34);border-radius:17px;background:linear-gradient(145deg,#11100d 0%,#0a0a0b 58%,#17130c 100%);box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,231,177,.06)}
+.r3-leadership:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,#e8c77f 28%,#9b7138 72%,transparent);opacity:.9}
+.r3-leadership:after{content:"";position:absolute;right:-55px;top:-75px;width:180px;height:180px;border:1px solid rgba(221,184,111,.08);border-radius:50%;box-shadow:0 0 0 18px rgba(221,184,111,.025),0 0 0 38px rgba(221,184,111,.018);pointer-events:none}
+.r3-leadership-heading{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;color:#f0d49a;font-size:10px;font-weight:950;letter-spacing:1.7px}
+.r3-leadership-heading small{padding:5px 8px;border:1px solid rgba(214,178,106,.22);border-radius:999px;background:rgba(214,178,106,.07);color:#c5a66d;font-size:8px;font-weight:850;letter-spacing:1.1px}
+.r3-leadership-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.r3-leader-role{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:83px;padding:12px;border:1px solid rgba(218,180,105,.2);border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.035);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.r3-leader-role:before{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(221,184,111,.52),transparent)}
+.r3-leader-role .r3-role-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:1px solid rgba(226,191,121,.35);border-radius:12px;background:linear-gradient(145deg,rgba(222,184,109,.19),rgba(222,184,109,.045));color:#f1d08b;font-size:21px;text-shadow:0 0 14px rgba(229,190,111,.25)}
+.r3-leader-role>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px}
+.r3-leader-role small{color:#c6a86f;font-size:8px;font-weight:950;letter-spacing:1.05px;white-space:nowrap}
+.r3-leader-role strong{color:#fff8e9;font-size:15px;font-weight:900;line-height:1.15;letter-spacing:.1px}
+.r3-leader-role em{max-width:100%;color:#c4b99f;font-size:8px;font-style:normal;font-weight:850;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r3-leader-role .r3-role-mark{display:inline-flex;max-width:100%;margin-top:3px;padding:3px 6px;border:1px solid rgba(218,180,105,.2);border-radius:5px;background:rgba(218,180,105,.075);color:#e4c98f;font-size:7px;font-weight:950;letter-spacing:.65px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r3-leader-role.captain,.r3-leader-role.coadmin,.r3-leader-role.mainadmin{border-color:rgba(218,180,105,.25)}
+.r3-leader-role.captain .r3-role-icon,.r3-leader-role.coadmin .r3-role-icon,.r3-leader-role.mainadmin .r3-role-icon{color:#f1d08b}
+@media(hover:hover){.r3-leader-role:hover{transform:translateY(-2px);border-color:rgba(235,199,127,.58);background:linear-gradient(135deg,rgba(218,180,105,.11),rgba(255,255,255,.02))}}
+@media(max-width:620px){.r3-leadership{padding:11px;margin-bottom:16px;border-radius:14px}.r3-leadership-heading{font-size:9px;letter-spacing:1.2px}.r3-leadership-heading small{font-size:7px;padding:4px 6px}.r3-leadership-grid{gap:6px}.r3-leader-role{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:7px;min-height:116px;padding:10px 5px;text-align:center}.r3-leader-role .r3-role-icon{width:32px;height:32px;flex-basis:32px;border-radius:10px;font-size:18px}.r3-leader-role>div{align-items:center;width:100%;gap:3px}.r3-leader-role small{font-size:7px;letter-spacing:.55px}.r3-leader-role strong{font-size:12px}.r3-leader-role em{font-size:7px;letter-spacing:.35px}.r3-leader-role .r3-role-mark{font-size:6px;letter-spacing:.25px;padding:3px 4px}}
+@media(max-width:360px){.r3-leadership-grid{grid-template-columns:1fr}.r3-leader-role{min-height:0;flex-direction:row;justify-content:flex-start;text-align:left;padding:9px}.r3-leader-role>div{align-items:flex-start}.r3-leader-role .r3-role-icon{margin:0}}
