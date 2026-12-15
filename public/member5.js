@@ -22,6 +22,7 @@
       "decisionChamber"
     ]],
     ["arcade", "♟", "Arcade", ["arcadeHall"]],
+    ["confession", "☏", "Confession Room", ["confessionRoom"]],
     ["spotlight", "✦", "Hall", ["spotlightSection"]],
     ["vip", "♛", "VIP Lounge", ["vipLounge"]],
     ["news", "▤", "News", ["announcements"]],
