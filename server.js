@@ -259,6 +259,7 @@ function safeProfile(m, detailed=false) {
     taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},
     bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',position:pr.position||'',team:team?.name||'',captain:team?.captainId===m.id,
     achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility==='private'?'private':'members',
+    isVip:pr.vipEligible===true,vipSince:pr.vipSince||'',featuredVip:pr.vipFeatured===true,
     performance,eventStats:{eventsJoined:visibleEvents.length}
   };
   if (!detailed) return publicProfile;
@@ -1389,6 +1390,17 @@ async function api(req, res, url) {
     return send(res,200,{profile:safeProfile(m,false)});
   }
 
+  // VIP Lounge is member-only; private profiles stay private even when VIP-enabled.
+  if (route === '/api/vip/lounge' && req.method === 'GET') {
+    const viewer=memberSession(req);
+    if (!admin && !viewer) return bad(res,'Member login required to view the VIP Lounge',401);
+    const profiles=db.members
+      .filter(m=>m.profile?.vipEligible===true && m.profile?.visibility!=='private')
+      .map(m=>({id:m.id,name:m.name,photo:m.profile?.photo||'',bio:m.profile?.bio||'',vipSince:m.profile?.vipSince||'',featured:m.profile?.vipFeatured===true}))
+      .sort((a,b)=>Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name));
+    return send(res,200,{profiles});
+  }
+
   // PRIVATE SUPPORT: server-enforced per-message 24-hour retention.
   if (route.startsWith('/api/support/')) {
     const member = memberSession(req);
@@ -1554,6 +1566,20 @@ async function api(req, res, url) {
     } else if (b.action==='delete-record') {
       if (!['achievements','records'].includes(b.kind)) return bad(res,'Invalid record type');
       m.profile[b.kind]=(m.profile[b.kind]||[]).filter(x=>x.id!==b.recordId);
+    } else if (b.action==='vip-settings') {
+      if (typeof b.vipEligible!=='boolean' || typeof b.featured!=='boolean') return bad(res,'Invalid VIP settings');
+      if (b.featured && !b.vipEligible) return bad(res,'Only an eligible VIP can be featured');
+      const wasVip=m.profile.vipEligible===true;
+      if (b.vipEligible) {
+        m.profile.vipEligible=true;
+        if (!wasVip || !m.profile.vipSince) m.profile.vipSince=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+        m.profile.vipFeatured=b.featured;
+        if (b.featured) for (const other of db.members) if (other.id!==m.id && other.profile) other.profile.vipFeatured=false;
+      } else {
+        m.profile.vipEligible=false;
+        m.profile.vipFeatured=false;
+        m.profile.vipSince='';
+      }
     } else return bad(res,'Invalid action');
     log('Profile admin edit',m.name); await save(); return send(res,200,{ok:true});
   }
