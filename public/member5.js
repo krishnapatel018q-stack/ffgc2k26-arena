@@ -58,8 +58,8 @@
       ".vip-featured-wrap>small{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#e5caff;letter-spacing:2px;font-weight:950;font-size:10px}",
       ".vip-featured-wrap>small:before{content:'♛';font-size:17px;color:#d7b5ff;text-shadow:0 0 12px #b68aff}",
       ".vip-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}",
-      ".vip-profile-card{display:block;width:100%;text-align:left!important;padding:18px!important;border:1px solid #54452d!important;border-radius:16px!important;background:linear-gradient(145deg,#202020,#111)!important;color:#f7f1e7!important;transition:border-color .2s,transform .2s}",
-      ".vip-profile-card:hover{border-color:#d2ad65!important;transform:translateY(-2px)}",
+      ".vip-profile-card{display:block;width:100%;text-align:left!important;padding:18px!important;border:1px solid #54452d!important;border-radius:16px!important;background:linear-gradient(145deg,#202020,#111)!important;color:#f7f1e7!important;cursor:default;transition:border-color .2s,transform .2s}",
+      ".vip-profile-card:hover{border-color:#54452d!important;transform:none}",
       ".vip-profile-card.is-featured{position:relative;isolation:isolate;overflow:hidden;border:1px solid #b58cff!important;background:radial-gradient(ellipse at 88% 0%,#9b6aff55,transparent 48%),linear-gradient(120deg,#30204c,#171021 72%)!important;box-shadow:0 0 0 1px #8b62c944,0 10px 30px #0008,inset 0 0 30px #a879ff12}",
       ".vip-profile-card.is-featured:after{content:'♛ FEATURED • EXCLUSIVE';display:block;margin-top:14px;padding:8px 11px;border:1px solid #9e78d7;border-radius:9px;background:linear-gradient(90deg,#4b2d70,#251a38);color:#ead8ff;font-size:9px;font-weight:950;letter-spacing:1.8px;text-align:center}",
       ".vip-profile-card.is-featured .vip-card-top{color:#e0c8ff}",
@@ -89,10 +89,10 @@
     const since = profile.vipSince
       ? new Date(profile.vipSince + "T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})
       : "Date unavailable";
-    return '<button type="button" class="vip-profile-card' + (featured ? ' is-featured' : '') + '" data-vip-profile="' + escapeHTML(profile.id) + '">' +
+    return '<div class="vip-profile-card' + (featured ? ' is-featured' : '') + '">' +
       '<div class="vip-card-top"><span>' + (featured ? '♛ EXCLUSIVE VIP' : '✦ VIP MEMBER') + '</span><span>' + (featured ? 'SPOTLIGHT' : 'VERIFIED') + '</span></div>' +
       '<div class="vip-card-identity">' + photo + '<div class="vip-card-copy"><h3>' + escapeHTML(profile.name) + '</h3><p>' + (profile.bio ? escapeHTML(profile.bio) : 'No bio added yet.') + '</p></div></div>' +
-      '<small class="vip-card-since">VIP SINCE · ' + escapeHTML(since) + '</small></button>';
+      '<small class="vip-card-since">VIP SINCE · ' + escapeHTML(since) + '</small></div>';
   }
 
   function renderVipDirectory() {
@@ -1336,12 +1336,6 @@
     vipSection.id = "vipLounge";
     area.appendChild(vipSection);
     vipSection.querySelector("#vipDirectorySearch")?.addEventListener("input", renderVipDirectory);
-    vipSection.addEventListener("click", event => {
-      const card = event.target.closest("[data-vip-profile]");
-      if (card && typeof window.showPublicProfile === "function") {
-        window.showPublicProfile(card.dataset.vipProfile).catch(error => console.warn("VIP profile could not be opened:", error));
-      }
-    });
 
     document.body.appendChild(bottom);
 
