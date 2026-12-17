@@ -423,3 +423,25 @@ body.v5-body .home4-endcard{border-color:#6e5538;background:linear-gradient(110d
 @media(hover:hover){.r3-leader-role:hover{transform:translateY(-2px);border-color:rgba(235,199,127,.58);background:linear-gradient(135deg,rgba(218,180,105,.11),rgba(255,255,255,.02))}}
 @media(max-width:620px){.r3-leadership{padding:11px;margin-bottom:16px;border-radius:14px}.r3-leadership-heading{font-size:9px;letter-spacing:1.2px}.r3-leadership-heading small{font-size:7px;padding:4px 6px}.r3-leadership-grid{gap:6px}.r3-leader-role{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:7px;min-height:116px;padding:10px 5px;text-align:center}.r3-leader-role .r3-role-icon{width:32px;height:32px;flex-basis:32px;border-radius:10px;font-size:18px}.r3-leader-role>div{align-items:center;width:100%;gap:3px}.r3-leader-role small{font-size:7px;letter-spacing:.55px}.r3-leader-role strong{font-size:12px}.r3-leader-role em{font-size:7px;letter-spacing:.35px}.r3-leader-role .r3-role-mark{font-size:6px;letter-spacing:.25px;padding:3px 4px}}
 @media(max-width:360px){.r3-leadership-grid{grid-template-columns:1fr}.r3-leader-role{min-height:0;flex-direction:row;justify-content:flex-start;text-align:left;padding:9px}.r3-leader-role>div{align-items:flex-start}.r3-leader-role .r3-role-icon{margin:0}}
+
+
+/* VIP tier identity — permanent distinction across every member profile surface */
+.arena-profile-vip{border-color:#c6a45f!important;box-shadow:0 22px 60px #0008,0 0 0 1px #c6a45f35,0 0 30px #c6a45f20!important}
+.arena-profile-vip .profile20-banner{background:radial-gradient(ellipse at 78% 18%,#c49b4d66,transparent 48%),linear-gradient(115deg,#4a3820,#1a2032 62%,#090e1d)!important;border-bottom-color:#c6a45f88!important}
+.arena-profile-vip .profile20-avatar{border-color:#e1bd70!important;box-shadow:0 0 0 5px #17130c,0 0 28px #d2a94d66!important}
+.arena-profile-vip .profile20-identity-copy>small{color:#e6c274!important}
+.arena-profile-featured{border:1px solid #b58cff!important;background:linear-gradient(145deg,#171126,#17132a 58%,#251638)!important;box-shadow:0 22px 65px #0009,0 0 0 1px #a77aff55,0 0 42px #8b5bdc35!important}
+.arena-profile-featured .profile20-banner{background:radial-gradient(ellipse at 80% 10%,#a46aff88,transparent 52%),linear-gradient(115deg,#42265f,#201936 58%,#0d0b19)!important;border-bottom:1px solid #b58cff99!important}
+.arena-profile-featured .profile20-avatar{border-color:#d6b7ff!important;box-shadow:0 0 0 5px #1b112b,0 0 34px #b58cff99!important}
+.arena-profile-featured .profile20-identity-copy>small{color:#d9baff!important}
+.arena-profile-featured .profile20-identity-copy h2{color:#fff4ff!important;text-shadow:0 0 22px #b58cff55}
+.ffgc-vip-badge{margin-left:9px!important;padding:5px 10px!important;border-radius:7px!important;font-size:9px!important;letter-spacing:1.1px!important}
+.arena-profile-vip .ffgc-vip-badge{border:1px solid #d1ad62!important;background:linear-gradient(110deg,#46351b,#241b10)!important;color:#f5d68d!important}
+.arena-profile-featured .ffgc-featured-badge{border:1px solid #c7a0ff!important;background:linear-gradient(110deg,#56327b,#29183e)!important;color:#f1ddff!important;box-shadow:0 0 18px #a879ff55}
+.arena-vip-membership-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border-radius:9px;font-size:9px;font-weight:900;letter-spacing:1px}
+.arena-vip-membership-line small{font-size:8px;letter-spacing:.7px}
+.arena-profile-vip .arena-vip-membership-line{border:1px solid #b18c4b88;background:linear-gradient(90deg,#4b371b66,#241c1266);color:#f1d18b}
+.arena-profile-vip .arena-vip-membership-line small{color:#d6c19a}
+.arena-profile-featured .arena-vip-membership-line{border:1px solid #b58cff99;background:linear-gradient(90deg,#613b8866,#281b3c88);color:#efd9ff}
+.arena-profile-featured .arena-vip-membership-line small{color:#d4b9f0}
+@media(max-width:650px){.arena-vip-membership-line{gap:5px;padding:7px 8px}.ffgc-vip-badge{display:inline-flex;margin:5px 0 0 5px!important}}
