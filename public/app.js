@@ -6,9 +6,9 @@ function renderRanking20(){
  const list=state?.leaderboard||[],profiles=new Map((state?.publicProfiles||[]).map(p=>[p.id,p]));
  const query=($('#rankingSearch')?.value||'').trim().toLowerCase();
  const matches=list.filter(m=>String(m.name||'').toLowerCase().includes(query));
- const featured=matches.filter(m=>profiles.get(m.id)?.featuredVip===true);
- const vip=matches.filter(m=>profiles.get(m.id)?.isVip===true && profiles.get(m.id)?.featuredVip!==true);
- const normal=matches.filter(m=>profiles.get(m.id)?.isVip!==true);
+ const featured=matches.filter(m=>m.membershipTier==='featured');
+ const vip=matches.filter(m=>m.membershipTier==='vip');
+ const normal=matches.filter(m=>m.membershipTier==='normal'||!m.membershipTier);
  const row=(m,index,kind)=>{const p=profiles.get(m.id)||{},ts=p.taskStats||{},rank=index+1;
   const tag=kind==='featured'?'FEATURED VIP':kind==='vip'?'VIP MEMBER':'NORMAL MEMBER';
   return '<article class="rank-row"><div class="rank-position"><small>RANK</small><strong>'+String(rank).padStart(2,'0')+'</strong></div><div class="rank-member"><button type="button" class="rank-member-name" data-profile="'+esc(m.id)+'">'+esc(m.name)+'</button><div class="rank-member-meta">'+(p.team?'<span>'+esc(p.team)+'</span>':'<span>FFGC COMPETITOR</span>')+'<i>·</i><span>'+tag+'</span></div></div><div class="rank-performance"><span><strong>'+Number(ts.won||0).toLocaleString('en-IN')+'</strong><small>WINS</small></span><span><strong>'+Number(ts.winRate||0)+'%</strong><small>WIN RATE</small></span></div><div class="rank-points"><strong>'+Number(m.points||0).toLocaleString('en-IN')+'</strong><small>POINTS</small></div></article>';
