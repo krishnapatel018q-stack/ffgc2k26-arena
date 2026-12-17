@@ -4,20 +4,11 @@ async function run(fn){try{await fn()}catch(e){toast(e.message)}}
 function options(p){return p.choices.map(c=>({id:c,label:p.type==='nomination'?(state.leaderboard.find(m=>m.id===c)?.name||'Member'):c}))}
 function renderRanking20(){
  const list=state?.leaderboard||[],profiles=new Map((state?.publicProfiles||[]).map(p=>[p.id,p]));
- const query=($('#rankingSearch')?.value||'').trim().toLowerCase();
- const matches=list.filter(m=>String(m.name||'').toLowerCase().includes(query));
- const featured=matches.filter(m=>m.membershipTier==='featured');
- const vip=matches.filter(m=>m.membershipTier==='vip');
- const normal=matches.filter(m=>m.membershipTier==='normal'||!m.membershipTier);
- const row=(m,index,kind)=>{const p=profiles.get(m.id)||{},ts=p.taskStats||{},rank=index+1;
-  const tag=kind==='featured'?'FEATURED VIP':kind==='vip'?'VIP MEMBER':'NORMAL MEMBER';
-  return '<article class="rank-row"><div class="rank-position"><small>RANK</small><strong>'+String(rank).padStart(2,'0')+'</strong></div><div class="rank-member"><button type="button" class="rank-member-name" data-profile="'+esc(m.id)+'">'+esc(m.name)+'</button><div class="rank-member-meta">'+(p.team?'<span>'+esc(p.team)+'</span>':'<span>FFGC COMPETITOR</span>')+'<i>·</i><span>'+tag+'</span></div></div><div class="rank-performance"><span><strong>'+Number(ts.won||0).toLocaleString('en-IN')+'</strong><small>WINS</small></span><span><strong>'+Number(ts.winRate||0)+'%</strong><small>WIN RATE</small></span></div><div class="rank-points"><strong>'+Number(m.points||0).toLocaleString('en-IN')+'</strong><small>POINTS</small></div></article>';
- };
- const render=(id,arr,kind,countId)=>{const host=$(id),count=$(countId);if(count)count.textContent=arr.length+' MEMBERS';if(host)host.innerHTML=arr.map((m,i)=>row(m,i,kind)).join('')||'<div class="rank-empty">'+(query?'No members match this search.':'No members in this division yet.')+'</div>';};
- $('#rankingTotal').textContent=list.length.toLocaleString('en-IN');
- render('#normalRows',normal,'normal','#normalCount');
- render('#vipRows',vip,'vip','#vipCount');
- render('#featuredRows',featured,'featured','#featuredCount');
+ const query=($('#rankingSearch')?.value||'').trim().toLowerCase(),tier=$('#rankingTier')?.value||'all';
+ const visible=list.filter(m=>{const r=Number(m.rank)||999;const ok=tier==='all'||(tier==='legend'&&r>=1&&r<=3)||(tier==='excellent'&&r>=4&&r<=8)||(tier==='good'&&r>=9&&r<=18);return ok&&String(m.name||'').toLowerCase().includes(query)});
+ const leadership={'divya':'TEAM CAPTAIN · THUNDERBOLT','pratham':'CO-ADMIN','krishna':'MAIN ADMIN · DOMINATORS'};
+ $('#rankingCount').textContent=visible.length+' / '+list.length+' MEMBERS';
+ $('#leaderRows').innerHTML=visible.map(m=>{const p=profiles.get(m.id)||{},ts=p.taskStats||{},r=Number(m.rank)||0,t=m.membershipTier||(p.featuredVip?'featured':p.isVip?'vip':'normal'),featured=t==='featured',vip=t==='vip'||featured,role=leadership[String(m.name||'').trim().toLowerCase()]||'',group=r>=1&&r<=3?'LEGEND':r>=4&&r<=8?'EXCELLENT':r>=9&&r<=18?'GOOD':'',symbol=r===1?'♚':r===2?'✧':r===3?'⬡':r<=8?'◈':'·',identity=featured?'<span class="rank-tier-tag featured-tag">FEATURED VIP</span>':vip?'<span class="rank-tier-tag vip-tag">VIP MEMBER</span>':'',roleTag=role?'<span class="rank-role-tag">'+esc(role)+'</span>':'';return '<article class="r3-member-card '+(r<=3?'is-top ':'')+(featured?'is-featured-vip':vip?'is-vip':'is-normal')+'"><div class="r3-member-rank"><span>'+symbol+'</span><b>'+String(r).padStart(2,'0')+'</b></div><div class="r3-member-main"><div class="rank-name-line"><button type="button" class="r3-member-name" data-profile="'+esc(m.id)+'">'+esc(m.name)+'</button>'+identity+roleTag+'</div><div class="r3-member-meta">'+(p.team?'<span>'+esc(p.team)+'</span>':'<span>FFGC COMPETITOR</span>')+'<i>·</i><span>'+group+'</span></div></div><div class="r3-member-score"><strong>'+Number(m.points||0).toLocaleString('en-IN')+'</strong><small>OFFICIAL PTS</small></div><div class="r3-member-performance"><span><b>'+Number(ts.won||0).toLocaleString('en-IN')+'</b><small>WINS</small></span><span><b>'+Number(ts.winRate||0)+'%</b><small>WIN RATE</small></span></div></article>'}).join('')||'<div class="r3-empty">No competitors match this search or filter.</div>';
 }
 $('#rankingSearch')?.addEventListener('input',renderRanking20);
 $('#rankingTier')?.addEventListener('change',renderRanking20);
