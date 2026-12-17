@@ -65,6 +65,19 @@ let db = initial;
 
 // Five shared rooms live only in process memory. They are never written to Supabase.
 const arcadeRooms = Array(5).fill(null);
+const ARCADE_ROOM_SETUP_TIMEOUT_MS = 2 * 60 * 1000;
+
+// Expire abandoned setup rooms independently of browser activity.
+function expireWaitingArcadeRooms(now = Date.now()) {
+  for (let i = 0; i < arcadeRooms.length; i++) {
+    const room = arcadeRooms[i];
+    if (room && room.status === 'waiting' &&
+        Number(room.setupExpiresAt) > 0 && now >= Number(room.setupExpiresAt)) {
+      arcadeRooms[i] = null;
+    }
+  }
+}
+setInterval(expireWaitingArcadeRooms, 1000).unref?.();
 
 const SUPABASE_URL =
   (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -887,7 +900,7 @@ async function api(req, res, url) {
     const board = () => db.members.map(viewCard).sort((a,b)=>b.points-a.points||b.winRate-a.winRate||a.name.localeCompare(b.name))
       .map((x,i)=>({...x,rank:i+1}));
     const mine = () => arcadeRooms.find(r=>r && r.players.some(p=>p.memberId===member?.id));
-    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,turnStartedAt:(r.game==='chess'||r.game==='checkers'||r.game==='colorsequence')&&r.status==='playing'?(Number(r.turnStartedAt)||null):null});
+    const roomPublic = r => ({room:r.room,status:r.status,game:r.game,capacity:r.capacity,joined:r.players.length,result:r.result||null,setupExpiresAt:r.status==='waiting'?(Number(r.setupExpiresAt)||null):null,turnStartedAt:(r.game==='chess'||r.game==='checkers'||r.game==='colorsequence')&&r.status==='playing'?(Number(r.turnStartedAt)||null):null});
     const finishRoom = async (room,winnerId,isDraw=false) => {
       if(room.status==='finished') return;
       for(const p of room.players){const c=ensureCard(p.memberId);c.played++;if(isDraw)c.draws++;else if(p.memberId===winnerId)c.wins++;else c.losses++;}
@@ -963,6 +976,7 @@ async function api(req, res, url) {
       return send(res,200,{ok:true,room:roomIndex+1,full});
     }
     if (route === '/api/arcade/state' && req.method === 'GET') {
+      expireWaitingArcadeRooms();
       if (!member && !admin) return bad(res,'Login with your private member ID first',401);
       if(member){
         const active=mine();
@@ -982,6 +996,7 @@ async function api(req, res, url) {
         leaderboard:board(),scorecard:member?viewCard(member):null});
     }
     if (route === '/api/arcade/room/create' && req.method === 'POST') {
+      expireWaitingArcadeRooms();
       if (!member) return bad(res,'Member login required',401);
       if (mine()) return bad(res,'Leave your current room first');
       const roomIndex=Number(b.room)-1, game=String(b.game||'').toLowerCase(), capacity=Number(b.capacity);
@@ -992,11 +1007,12 @@ async function api(req, res, url) {
       if (capacity!==2) return bad(res,'This game requires exactly 2 players');
       let code; do { code=String(crypto.randomInt(10000,100000)); } while(arcadeRooms.some(r=>r?.code===code));
       const room={id:crypto.randomUUID(),room:roomIndex+1,game,capacity,code,hostId:member.id,
-        players:[{memberId:member.id,name:member.name,lastSeenAt:Date.now()}],status:'waiting',createdAt:Date.now(),lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
+        players:[{memberId:member.id,name:member.name,lastSeenAt:Date.now()}],status:'waiting',createdAt:Date.now(),setupExpiresAt:Date.now()+ARCADE_ROOM_SETUP_TIMEOUT_MS,lastActivityAt:Date.now(),turnStartedAt:null,gameState:null};
       arcadeRooms[roomIndex]=room;
       return send(res,200,{ok:true,room:roomPublic(room),code});
     }
     if (route === '/api/arcade/room/join' && req.method === 'POST') {
+      expireWaitingArcadeRooms();
       if (!member) return bad(res,'Member login required',401);
       if (mine()) return bad(res,'You are already in a room');
       const code=String(b.code||'').trim();
@@ -1006,7 +1022,7 @@ async function api(req, res, url) {
       if (room.players.some(p=>p.memberId===member.id)) return bad(res,'Already joined');
       if (room.players.length>=room.capacity) return bad(res,'Room is full');
       room.players.push({memberId:member.id,name:member.name,lastSeenAt:Date.now()}); room.lastActivityAt=Date.now();
-      if(room.players.length===room.capacity){room.status='playing';room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();room.turnStartedAt=Date.now();}else if(room.game==='colorsequence'){room.gameState={sequence:Array.from({length:3},()=>crypto.randomInt(0,4)),turn:0,round:1,revision:0,inputProgress:0,replayUsed:false,revealIndex:3,revealedColors:[]};room.gameState.revealedColors=[...room.gameState.sequence];room.turnStartedAt=Date.now()+4500;room.adminPreviewIndex=0;room.adminPreviewColor=null;}}
+      if(room.players.length===room.capacity){room.status='playing';room.setupExpiresAt=null;room.code=null;if(room.game==='chess'){room.gameState={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',pgn:'',turn:'w',revision:0};room.turnStartedAt=Date.now();}else if(room.game==='dots'){room.gameState={h:Array.from({length:6},()=>Array(5).fill(null)),v:Array.from({length:5},()=>Array(6).fill(null)),boxes:Array.from({length:5},()=>Array(5).fill(null)),turn:0,moves:0,revision:0};}else if(room.game==='checkers'){room.gameState=initialCheckers();room.turnStartedAt=Date.now();}else if(room.game==='colorsequence'){room.gameState={sequence:Array.from({length:3},()=>crypto.randomInt(0,4)),turn:0,round:1,revision:0,inputProgress:0,replayUsed:false,revealIndex:3,revealedColors:[]};room.gameState.revealedColors=[...room.gameState.sequence];room.turnStartedAt=Date.now()+4500;room.adminPreviewIndex=0;room.adminPreviewColor=null;}}
       return send(res,200,{ok:true,room:roomPublic(room),players:room.players.map(p=>({id:p.memberId,name:p.name}))});
     }
     if (route === '/api/arcade/room/leave' && req.method === 'POST') {
