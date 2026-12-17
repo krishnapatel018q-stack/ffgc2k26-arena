@@ -371,7 +371,7 @@ function publicData(admin, req) {
   return {
     settings: publicSettings,
     locked,
-    leaderboard: locked ? [] : ranked(),
+    leaderboard: locked ? [] : ranked().map(entry => { const member=db.members.find(m=>m.id===entry.id); const profile=member?.profile||{}; return {...entry,membershipTier:profile.vipEligible===true?(profile.vipFeatured===true?'featured':'vip'):'normal'}; }),
     tasks: locked ? [] : db.tasks,
     announcements: locked ? [] : (db.announcements || []).filter(a => !a.hidden).sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned)),
     polls: locked ? [] : db.polls
