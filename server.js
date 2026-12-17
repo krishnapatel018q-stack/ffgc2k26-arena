@@ -1590,7 +1590,6 @@ async function api(req, res, url) {
         m.profile.vipEligible=true;
         if (!wasVip || !m.profile.vipSince) m.profile.vipSince=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
         m.profile.vipFeatured=b.featured;
-        if (b.featured) for (const other of db.members) if (other.id!==m.id && other.profile) other.profile.vipFeatured=false;
       } else {
         m.profile.vipEligible=false;
         m.profile.vipFeatured=false;
