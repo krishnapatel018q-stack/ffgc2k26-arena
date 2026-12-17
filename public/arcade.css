@@ -117,3 +117,7 @@
 .color-reveal-result span{display:block;font-size:9px;letter-spacing:.14em;color:#cbb98f}.color-reveal-result b{display:block;margin-top:5px;font-size:24px;color:var(--admin-color);text-shadow:0 0 15px var(--admin-color)}
 
 .color-member-revealed{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035)}.color-member-revealed>span{font-size:11px;letter-spacing:.12em;opacity:.75}.color-member-lights{display:flex;gap:9px;flex-wrap:wrap}.color-member-light{display:inline-block;width:23px;height:23px;border-radius:50%;background:var(--admin-color);box-shadow:0 0 14px var(--admin-color),inset 0 1px 4px rgba(255,255,255,.6)}.color-member-light.is-latest{animation:colorRevealBlink .95s ease-out 1}.color-reveal-flash{animation:colorRevealBlink .95s ease-out 1}@keyframes colorRevealBlink{0%{filter:brightness(1);transform:scale(.78);opacity:.55}28%{filter:brightness(2.5);transform:scale(1.22);opacity:1;box-shadow:0 0 34px var(--admin-color),0 0 70px var(--admin-color),inset 0 1px 8px #fff}100%{filter:brightness(1);transform:scale(1);opacity:1}}
+
+
+/* Two-minute room setup countdown */
+.arcade-setup-timer{margin:8px 0 12px;padding:9px 12px;border:1px solid rgba(205,164,82,.38);border-radius:10px;background:rgba(205,164,82,.08);color:#e8c77e;font-size:12px;font-weight:700;letter-spacing:.02em}.arcade-setup-timer.urgent{border-color:rgba(220,80,80,.65);background:rgba(220,80,80,.1);color:#ff9c9c}
