@@ -99,27 +99,36 @@
 
 <div id="publicContent">
 
-<section id="leaderboard" class="panel ranking3-shell">
-  <div class="r3-leadership">
-    <div class="r3-leadership-heading"><span>✦ FFGC'S VIP'S</span><small>OFFICIAL ROLES</small></div>
-    <div class="r3-leadership-grid">
-      <article class="r3-leader-role captain"><span class="r3-role-icon">♛</span><div><small>TEAM CAPTAIN</small><strong>Divya</strong><em>THUNDERBOLT</em></div></article>
-      <article class="r3-leader-role coadmin"><span class="r3-role-icon">◆</span><div><small>CO-ADMIN</small><strong>Pratham</strong><em>ARENA ADMINISTRATION</em></div></article>
-      <article class="r3-leader-role mainadmin"><span class="r3-role-icon">♚</span><div><small>MAIN ADMIN · TEAM LEADER</small><strong>Krishna</strong><em>DOMINATORS</em></div></article>
+<section id="leaderboard" class="panel ffgc-rankings">
+  <div class="rank-leadership">
+    <div class="rank-leadership-head"><span>FFGC / LEADERSHIP</span><small>OFFICIAL ROLES</small></div>
+    <div class="rank-leadership-grid">
+      <article class="rank-leader rank-captain"><span>CAPTAIN</span><strong>Divya</strong><small>THUNDERBOLT</small></article>
+      <article class="rank-leader rank-coadmin"><span>CO-ADMIN</span><strong>Pratham</strong><small>ARENA ADMINISTRATION</small></article>
+      <article class="rank-leader rank-mainadmin"><span>MAIN ADMIN · TEAM LEADER</span><strong>Krishna</strong><small>DOMINATORS</small></article>
     </div>
   </div>
-  <div class="r3-divider"><span>01 / THE CROWN CIRCLE</span><small>TOP THREE COMPETITORS</small></div>
-  <div id="podium" class="r3-champions"></div>
-  <div class="r3-list-heading">
-    <div><small>02 / COMPLETE STANDINGS</small><h3>Competitor Index</h3><p>Every member. Every earned point. One official order.</p></div>
-    <span class="r3-count" id="rankingCount"></span>
+  <div class="rank-hero">
+    <div><span class="rank-eyebrow">FFGC COMPETITIVE INDEX / LIVE STANDINGS</span><h2>THE <em>RANKINGS</em></h2><p>Three membership divisions. One official points system.</p></div>
+    <div class="rank-total"><strong id="rankingTotal">0</strong><span>COMPETITORS</span></div>
   </div>
-  <div class="r3-controls">
-    <label class="r3-search"><span>⌕</span><input id="rankingSearch" type="search" placeholder="Find a competitor..." aria-label="Search competitors"></label>
-    <select id="rankingTier" aria-label="Filter by ranking group"><option value="all">All members</option><option value="legend">Legend · Top 3</option><option value="excellent">Excellent · 4–8</option><option value="good">Good · 9–18</option></select>
+  <div class="rank-toolbar">
+    <label class="rank-search"><span>⌕</span><input id="rankingSearch" type="search" placeholder="Search any member..." aria-label="Search leaderboard members"></label>
+    <span class="rank-order-note">ORDERED BY OFFICIAL POINTS</span>
   </div>
-  <div id="leaderRows" class="r3-member-grid" aria-live="polite"></div>
-  <p class="r3-footnote">Rank positions are determined by the existing official total-points system. Task performance is shown separately and does not change the official score.</p>
+  <div class="rank-category rank-normal">
+    <div class="rank-category-head"><div><span>DIVISION 01</span><h3>Normal Members</h3><p>Open competitor standings</p></div><b id="normalCount">0 MEMBERS</b></div>
+    <div id="normalRows" class="rank-rows" aria-live="polite"></div>
+  </div>
+  <div class="rank-category rank-vip">
+    <div class="rank-category-head"><div><span>DIVISION 02</span><h3>VIP Members</h3><p>Gold membership division</p></div><b id="vipCount">0 MEMBERS</b></div>
+    <div id="vipRows" class="rank-rows" aria-live="polite"></div>
+  </div>
+  <div class="rank-category rank-featured">
+    <div class="rank-category-head"><div><span>DIVISION 03</span><h3>Featured VIPs</h3><p>Featured membership division</p></div><b id="featuredCount">0 MEMBERS</b></div>
+    <div id="featuredRows" class="rank-rows" aria-live="polite"></div>
+  </div>
+  <p class="rank-footnote">All three divisions use the existing official points totals. Membership status changes the division and visual identity only; it never adds leaderboard points.</p>
 </section>
 
 <section id="teams" class="panel">
