@@ -102,14 +102,14 @@
     if (!grid || !featuredHost) return;
     const query = ($("vipDirectorySearch")?.value || "").trim().toLowerCase();
     const visible = vipProfilesCache.filter(p => (p.name || "").toLowerCase().includes(query));
-    const featured = visible.find(p => p.featured);
+    const featured = visible.filter(p => p.featured);
     const others = visible.filter(p => !p.featured);
     if (count) count.textContent = visible.length + " VIP MEMBER" + (visible.length === 1 ? "" : "S");
-    featuredHost.innerHTML = featured
-      ? '<div class="vip-featured-wrap"><small>♛ FEATURED VIP</small>' + vipCardMarkup(featured, true) + '</div>'
+    featuredHost.innerHTML = featured.length
+      ? '<div class="vip-featured-wrap"><small>♛ FEATURED VIP · PREMIUM MEMBERS</small><div class="vip-directory-grid">' + featured.map(p => vipCardMarkup(p, true)).join("") + '</div></div>'
       : "";
     grid.innerHTML = others.map(p => vipCardMarkup(p, false)).join("") ||
-      (!featured ? '<div class="vip-empty">No VIP members have been added yet.</div>' :
+      (!featured.length ? '<div class="vip-empty">No VIP members have been added yet.</div>' :
       (query ? '<div class="vip-empty">No other VIP members match this search.</div>' : ""));
   }
 
