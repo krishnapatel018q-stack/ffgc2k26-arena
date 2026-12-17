@@ -445,3 +445,19 @@ body.v5-body .home4-endcard{border-color:#6e5538;background:linear-gradient(110d
 .arena-profile-featured .arena-vip-membership-line{border:1px solid #b58cff99;background:linear-gradient(90deg,#613b8866,#281b3c88);color:#efd9ff}
 .arena-profile-featured .arena-vip-membership-line small{color:#d4b9f0}
 @media(max-width:650px){.arena-vip-membership-line{gap:5px;padding:7px 8px}.ffgc-vip-badge{display:inline-flex;margin:5px 0 0 5px!important}}
+
+/* FFGC unified leaderboard — single compact list with inline VIP identity */
+.ffgc-single-ranking{padding:clamp(14px,2.5vw,25px)!important;border-radius:18px!important}
+.ffgc-single-ranking .r3-list-heading{margin:4px 0 16px!important}
+.ffgc-single-ranking .r3-member-grid{display:grid;grid-template-columns:1fr!important;gap:7px!important}
+.ffgc-single-ranking .r3-member-card{grid-template-columns:42px minmax(0,1fr) auto!important;grid-template-areas:"rank main score" "rank perf perf";padding:12px 14px!important;border-radius:11px!important;min-height:0!important}
+.ffgc-single-ranking .r3-member-card.is-vip{border:1px solid #c49b4d88!important;border-left:3px solid #d4aa55!important;background:linear-gradient(100deg,#2a2418,#121722 58%)!important}
+.ffgc-single-ranking .r3-member-card.is-featured-vip{border:1px solid #a77bdc99!important;border-left:3px solid #b58ae8!important;background:linear-gradient(100deg,#241b35,#121722 58%)!important}
+.ffgc-single-ranking .rank-name-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ffgc-single-ranking .rank-tier-tag,.ffgc-single-ranking .rank-role-tag{display:inline-flex;align-items:center;padding:3px 6px;border-radius:5px;font-size:7px;font-weight:950;letter-spacing:.65px;line-height:1.2;white-space:nowrap}
+.ffgc-single-ranking .vip-tag{color:#f2d58c;background:#5c482455;border:1px solid #c49b4d88}
+.ffgc-single-ranking .featured-tag{color:#e2caff;background:#583b7a55;border:1px solid #b58ae899}
+.ffgc-single-ranking .rank-role-tag{color:#b9d7ec;background:#253d5266;border:1px solid #668aa766}
+.ffgc-single-ranking .is-vip .r3-member-name{color:#ffe4a5!important}.ffgc-single-ranking .is-featured-vip .r3-member-name{color:#e4caff!important}
+.ffgc-single-ranking .is-vip .r3-member-score strong{color:#f1cf7d!important}.ffgc-single-ranking .is-featured-vip .r3-member-score strong{color:#d8b6ff!important}
+@media(max-width:600px){.ffgc-single-ranking .r3-member-card{grid-template-columns:30px minmax(0,1fr) auto!important;gap:5px 8px!important;padding:10px!important}.ffgc-single-ranking .rank-tier-tag,.ffgc-single-ranking .rank-role-tag{font-size:6px;padding:3px 5px}.ffgc-single-ranking .rank-name-line{gap:4px}}
