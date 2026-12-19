@@ -989,7 +989,7 @@ async function api(req, res, url) {
       }
       const current = admin && !member ? (arcadeRooms.find(r=>r && r.status==='playing' && r.game==='colorsequence') || arcadeRooms.find(r=>r && r.status==='playing') || null) : mine();
       if(current && current.status==='playing'){await expireChessTurn(current);await expireCheckersTurn(current);await expireColorSequenceTurn(current);}
-      return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,
+      return send(res,200,{admin,member:member?{id:member.id,name:member.name,eventverseStats:{eventsJoined:Number(member.profile?.eventverseStats?.eventsJoined)||0,tasksSubmitted:Number(member.profile?.eventverseStats?.tasksSubmitted)||0,tasksEvaluated:Number(member.profile?.eventverseStats?.tasksEvaluated)||0}}:null,
         rooms:arcadeRooms.map((r,i)=>r?roomPublic(r):((db.settings?.arcadeRoomLocks||{})[String(i+1)]?({room:i+1,status:'playing',locked:true,adminFull:true,game:'adminfull',capacity:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2,joined:Number(db.settings?.arcadeManualFullDisplayRoom)===i+1?4:2}):({room:i+1,status:'available',locked:false,game:null,capacity:2,joined:0}))),
         currentRoom:current?{...roomPublic(current),id:current.id,code:current.players[0]?.memberId===member?.id?current.code:null,
           players:current.players.map(p=>({id:p.memberId,name:p.name})),gameState:current.game==='colorsequence'?colorSequenceView(current,member,admin):current.gameState||null}:null,
