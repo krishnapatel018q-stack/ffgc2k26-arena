@@ -273,14 +273,14 @@ function safeProfile(m, detailed=false) {
     bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',position:pr.position||'',team:team?.name||'',captain:team?.captainId===m.id,
     achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility==='private'?'private':'members',
     isVip:pr.vipEligible===true,vipSince:pr.vipSince||'',featuredVip:pr.vipFeatured===true,
-    performance,eventStats:{eventsJoined:Math.max(Number(evStats.eventsJoined)||0,visibleEvents.length),tasksSubmitted:Math.max(0,Number(evStats.tasksSubmitted)||0),tasksEvaluated:Math.max(0,Number(evStats.tasksEvaluated)||0)}
+    performance,eventStats:{eventsJoined:Math.max(0,Number(evStats.eventsJoined)||0),tasksSubmitted:Math.max(0,Number(evStats.tasksSubmitted)||0),tasksEvaluated:Math.max(0,Number(evStats.tasksEvaluated)||0)}
   };
   if (!detailed) return publicProfile;
   const pointsHistory=Array.isArray(pr.pointsHistory)?pr.pointsHistory:[];
   const requestView=(r,kind)=>r?{id:r.id,status:r.status||'pending',text:r.text||'',value:kind==='bio'?'':(r.value||''),submittedAt:r.submittedAt||'',reason:r.reason||''}:null;
   return {...publicProfile,achievements:pr.achievements||[],records:pr.records||[],
     bioRequest:requestView(pr.bioRequest,'bio'),photoRequest:requestView(pr.photoRequest,'photo'),bannerRequest:requestView(pr.bannerRequest,'banner'),
-    privateStats:{eventverseStats:{eventsJoined:Math.max(Number(evStats.eventsJoined)||0,visibleEvents.length),tasksSubmitted:Math.max(0,Number(evStats.tasksSubmitted)||0),tasksEvaluated:Math.max(0,Number(evStats.tasksEvaluated)||0)},taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id&&n.title!=='Task evaluated').slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:Math.max(Number(evStats.eventsJoined)||0,events.length),evaluatedTasks:Math.max(Number(evStats.tasksEvaluated)||0,evaluated.length),eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
+    privateStats:{eventverseStats:{eventsJoined:Math.max(0,Number(evStats.eventsJoined)||0),tasksSubmitted:Math.max(0,Number(evStats.tasksSubmitted)||0),tasksEvaluated:Math.max(0,Number(evStats.tasksEvaluated)||0)},taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},notifications:(db.eventverse?.notifications||[]).filter(n=>n.memberId===m.id&&n.title!=='Task evaluated').slice(0,8).map(n=>({title:n.title,body:n.body,at:n.at,read:!!n.read})),eventsJoined:Math.max(0,Number(evStats.eventsJoined)||0),evaluatedTasks:Math.max(0,Number(evStats.tasksEvaluated)||0),eventPoints:evaluated.reduce((sum,x)=>sum+x.score,0),
       recentEvaluations:evaluated.sort((x,y)=>new Date(y.at||0)-new Date(x.at||0)).slice(0,12),pointsHistory:pointsHistory.slice(-30).reverse()}
   };
 }
