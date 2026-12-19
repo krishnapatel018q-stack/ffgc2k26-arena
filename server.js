@@ -1222,7 +1222,7 @@ async function api(req, res, url) {
       const notifications=member?ev.notifications.filter(n=>n.memberId===member.id).slice(0,60):[];
       const history=admin?ev.history.filter(x=>Date.now()-new Date(x.at).getTime()<=7*86400000):undefined;
       const allEvents=admin?ev.events.map(e=>eventView(e,true,'')):publicEvents;
-      return send(res,200,{admin,member:member?{id:member.id,name:member.name}:null,events:allEvents,myEvents:mine,teams:myTeams,allTeams:admin?ev.teams:undefined,templates:admin?ev.templates:undefined,notifications,history,members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
+      return send(res,200,{admin,member:member?{id:member.id,name:member.name,eventverseStats:{eventsJoined:Number(member.profile?.eventverseStats?.eventsJoined)||0,tasksSubmitted:Number(member.profile?.eventverseStats?.tasksSubmitted)||0,tasksEvaluated:Number(member.profile?.eventverseStats?.tasksEvaluated)||0}}:null,events:allEvents,myEvents:mine,teams:myTeams,allTeams:admin?ev.teams:undefined,templates:admin?ev.templates:undefined,notifications,history,members:admin?db.members.map(m=>({id:m.id,name:m.name})):undefined});
     }
     if(route==='/api/eventverse/admin'&&req.method==='POST'){
       if(!admin)return bad(res,'God Admin authentication required',403);
