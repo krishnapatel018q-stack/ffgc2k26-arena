@@ -1883,6 +1883,83 @@ async function api(req, res, url) {
     return send(res, 200, {ok:true});
   }
 
+
+  // FEATURED VIP SUPPORT ASSISTANT — every action is verified against the member session.
+  if (route.startsWith('/api/fvip/')) {
+    const viewer=memberSession(req);
+    const isFeatured=!!(viewer&&viewer.profile?.vipEligible===true&&viewer.profile?.vipFeatured===true);
+    const isFvipAdmin=admin;
+    db.fvipRequests ||= [];
+    const labelFor = type => ({confession:'Confession Room Request',poll:'Poll Request',help:'VIP Help Desk',review:'Member Review Request',score:'Score Correction Request',suggest:'VIP Suggestion'})[type]||'VIP Request';
+    const summaryFor = (type,p) => {
+      if(type==='confession')return 'Participants: '+(p.memberIds||[]).map(id=>db.members.find(m=>m.id===id)?.name||'Unknown').join(', ');
+      if(type==='poll')return 'Poll: '+String(p.title||'')+' · '+String(p.type||'normal')+' · '+(p.options||[]).length+' options';
+      if(type==='review')return 'Member: '+(db.members.find(m=>m.id===p.targetId)?.name||'Unknown')+' · '+String(p.reason||'');
+      if(type==='score')return 'Member: '+(db.members.find(m=>m.id===p.targetId)?.name||'Unknown')+' · '+p.currentScore+' → '+p.expectedScore;
+      if(type==='help'||type==='suggest')return String(p.category||'')+' · '+String(p.details||'').slice(0,500);
+      return '';
+    };
+    if(route==='/api/fvip/state'&&req.method==='GET'){
+      if(!isFeatured)return bad(res,'Featured VIP access required',403);
+      return send(res,200,{eligible:true,name:viewer.name,members:db.members.map(m=>({id:m.id,name:m.name}))});
+    }
+    if(route==='/api/fvip/checkins'&&req.method==='GET'){
+      if(!isFeatured)return bad(res,'Featured VIP access required',403);
+      const data=ensureDailyCheckIns(),today=indiaDateString();
+      const rows=db.members.map(m=>({id:m.id,name:m.name,checkedIn:data.records.some(x=>x.memberId===m.id&&x.date===today)}));
+      return send(res,200,{date:today,normal:rows.filter(x=>db.members.find(m=>m.id===x.id)?.profile?.vipEligible!==true),vip:rows.filter(x=>db.members.find(m=>m.id===x.id)?.profile?.vipEligible===true)});
+    }
+    if(route==='/api/fvip/requests'&&req.method==='GET'){
+      if(!isFeatured)return bad(res,'Featured VIP access required',403);
+      return send(res,200,{requests:db.fvipRequests.filter(x=>x.memberId===viewer.id).map(x=>({id:x.id,label:x.label,status:x.status,createdAt:x.createdAt,summary:x.summary,adminReply:x.adminReply||''}))});
+    }
+    if(route==='/api/fvip/requests'&&req.method==='POST'){
+      if(!isFeatured)return bad(res,'Featured VIP access required',403);
+      const type=String(b.type||''),p=b.payload&&typeof b.payload==='object'?b.payload:{};
+      if(!['confession','poll','help','review','score','suggest'].includes(type))return bad(res,'Invalid request type');
+      if(type==='confession'){
+        const ids=Array.isArray(p.memberIds)?[...new Set(p.memberIds)]:[];
+        if(!ids.length||ids.length>30||ids.some(id=>!db.members.some(m=>m.id===id)))return bad(res,'Select between 1 and 30 valid participants');
+        p.memberIds=ids;
+      }
+      if(type==='poll'){
+        if(!required(p.title,150)||!required(p.description,2000)||!['normal','nomination'].includes(p.type))return bad(res,'Enter a title, description and poll type');
+        const options=Array.isArray(p.options)?p.options.map(x=>String(x).trim()).filter(Boolean):[];
+        if(p.type==='normal'&&(options.length<2||options.length>20||options.some(x=>x.length>120)||new Set(options.map(x=>x.toLowerCase())).size!==options.length))return bad(res,'Normal polls need 2–20 different options');
+        if(p.type==='nomination'&&options.length)return bad(res,'Nomination poll options are generated from eligible members');
+        p.options=options;p.resultsVisible=p.type==='normal'&&!!p.resultsVisible;
+      }
+      if(type==='help'&&(!['problem','correction','message'].includes(p.category)||!required(p.details,1500)))return bad(res,'Choose a help type and enter details');
+      if(type==='review'&&(!db.members.some(m=>m.id===p.targetId)||!required(p.reason,250)||!required(p.details,1500)))return bad(res,'Complete the member review details');
+      if(type==='score'&&(!db.members.some(m=>m.id===p.targetId)||!Number.isSafeInteger(Number(p.currentScore))||!Number.isSafeInteger(Number(p.expectedScore))||Number(p.currentScore)<0||Number(p.expectedScore)<0||!required(p.reason,1000)))return bad(res,'Complete the score correction details');
+      if(type==='suggest'&&(!['website','feature','general','next-vip'].includes(p.category)||!required(p.details,1500)))return bad(res,'Choose a suggestion category and enter details');
+      const request={id:crypto.randomUUID(),memberId:viewer.id,memberName:viewer.name,type,label:labelFor(type),payload:p,summary:summaryFor(type,p),status:'pending',createdAt:new Date().toISOString(),adminReply:''};
+      db.fvipRequests.unshift(request);log('Featured VIP request submitted',viewer.name+' · '+request.label);await save();
+      return send(res,200,{ok:true,message:'Your '+request.label.toLowerCase()+' has been submitted to God Admin.'});
+    }
+    if(route==='/api/fvip/admin'&&req.method==='GET'){
+      if(!isFvipAdmin)return bad(res,'God Admin required',403);
+      return send(res,200,{requests:db.fvipRequests.map(r=>({...r,payload:r.payload}))});
+    }
+    if(route==='/api/fvip/admin'&&req.method==='POST'){
+      if(!isFvipAdmin)return bad(res,'God Admin required',403);
+      const r=db.fvipRequests.find(x=>x.id===b.id);if(!r)return bad(res,'Request not found',404);
+      if(r.status!=='pending')return bad(res,'This request has already been reviewed',409);
+      if(b.action==='approve'){
+        if(r.type==='poll'){
+          const p=r.payload||{},choices=p.type==='nomination'?db.members.filter(m=>!m.excluded).map(m=>m.id):(p.options||[]);
+          if(choices.length<2||choices.length>100)return bad(res,'Poll cannot be created: not enough eligible options');
+          db.polls.unshift({id:crypto.randomUUID(),title:p.title.trim(),description:String(p.description||'').trim(),type:p.type,choices,selectCount:1,status:'draft',resultsVisible:p.type==='nomination'?false:!!p.resultsVisible,votes:[],autoNominationCount:3,manualNominations:{}});
+          log('VIP poll request approved and draft created',p.title);
+        }
+        r.status='approved';r.reviewedAt=new Date().toISOString();
+      }else if(b.action==='reject'){r.status='rejected';r.reviewedAt=new Date().toISOString();}
+      else return bad(res,'Unknown request action');
+      await save();return send(res,200,{ok:true,status:r.status});
+    }
+    return bad(res,'Unknown Featured VIP endpoint',404);
+  }
+
   // CREATE POLL
   if (route === '/api/poll' && req.method === 'POST') {
     if (
