@@ -64,23 +64,9 @@
       node=next;
     }
   });
-  // Re-home complete admin sections as indivisible heading + content groups.
-  // The earlier sibling mover could leave a section heading separated from its panel.
-  const moveSection=(needle,key)=>{
-    const heading=[...dashboard.querySelectorAll('h3.adminSub')].find(h=>h.textContent.toLowerCase().includes(needle));
-    if(!heading) return;
-    const nodes=[];
-    let node=heading;
-    while(node){
-      if(node!==heading && node.matches('h3.adminSub')) break;
-      nodes.push(node);
-      node=node.nextElementSibling;
-    }
-    nodes.forEach(item=>move(item,key));
-  };
-  moveSection('nomination control center','arena');
-  moveSection('daily check-in penalties','arena');
-  moveSection('activity history','activity');
+  // Do not move these sections a second time. The primary heading pass above
+  // already moves each heading with its following content until the next heading.
+  // A second append pass reordered adjacent sections.
   const navs=[...shell.querySelectorAll('[data-ga-page]')];
   function activate(key){
     shell.querySelectorAll('[data-ga-panel]').forEach(p=>p.classList.toggle('active',p.dataset.gaPanel===key));
