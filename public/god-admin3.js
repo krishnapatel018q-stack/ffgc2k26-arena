@@ -50,13 +50,22 @@
   move(dashboard.querySelector('.confession-launch-card'),'confession');
   move(dashboard.querySelector('#confessionAdminDedicated'),'confession');
   move(dashboard.querySelector('.eventverse-admin-launch'),'eventverse');
-  // Wrap each admin heading and its complete content in one stable section.
-  // Move only wrappers, never individual siblings.
+  // Split the original dashboard's direct children into independent heading-led groups.
+  // Build every group BEFORE moving nodes; otherwise later headings become nested
+  // inside earlier wrappers and are accidentally moved to the wrong admin page.
   const originalChildren=[...dashboard.children];
-  for(let i=0;i<originalChildren.length;i++){
-    const heading=originalChildren[i];
-    if(!heading.matches('h3.adminSub')) continue;
-    const label=heading.textContent.toLowerCase();
+  const groups=[];
+  let currentGroup=null;
+  for(const node of originalChildren){
+    if(node.matches('h3.adminSub')){
+      currentGroup={heading:node,nodes:[node]};
+      groups.push(currentGroup);
+    }else if(currentGroup){
+      currentGroup.nodes.push(node);
+    }
+  }
+  for(const group of groups){
+    const label=group.heading.textContent.toLowerCase().replace(/\\s+/g,' ').trim();
     let key='arena';
     if(label.includes('daily check-in')) key='checkin';
     else if(label.includes('arcade')) key='arcade';
@@ -66,13 +75,7 @@
     const section=document.createElement('div');
     section.className='ga3-admin-section';
     section.dataset.gaSection=key;
-    heading.parentNode.insertBefore(section,heading);
-    let j=i;
-    while(j<originalChildren.length && (j===i || !originalChildren[j].matches('h3.adminSub'))){
-      section.appendChild(originalChildren[j]);
-      j++;
-    }
-    i=j-1;
+    group.nodes.forEach(node=>section.appendChild(node));
     move(section,key);
   }
   const navs=[...shell.querySelectorAll('[data-ga-page]')];
