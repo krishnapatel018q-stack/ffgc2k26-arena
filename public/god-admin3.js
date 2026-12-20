@@ -53,7 +53,9 @@
   // Split the original dashboard's direct children into independent heading-led groups.
   // Build every group BEFORE moving nodes; otherwise later headings become nested
   // inside earlier wrappers and are accidentally moved to the wrong admin page.
-  const originalChildren=[...dashboard.children];
+  // Only group the ORIGINAL dashboard content. The command-center shell was
+  // appended immediately above and must never be absorbed into the final group.
+  const originalChildren=[...dashboard.children].filter(node=>node!==shell);
   const groups=[];
   let currentGroup=null;
   for(const node of originalChildren){
