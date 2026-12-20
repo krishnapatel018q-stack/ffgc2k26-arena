@@ -55,7 +55,7 @@
   async function myRequests(){step='mine';show(nav('My Submitted Requests','Your request history and current status.'));try{const d=await endpoint('/api/fvip/requests');const list=d.requests||[];show(nav('My Submitted Requests','Your request history and current status.')+(list.map(r=>'<div class="fvip-request"><strong>'+esc(r.label)+'</strong><small>'+esc(r.status.toUpperCase())+' · '+esc(new Date(r.createdAt).toLocaleString())+'</small><p>'+esc(r.summary||'')+'</p>'+(r.adminReply?'<small>God Admin: '+esc(r.adminReply)+'</small>':'')+'</div>').join('')||'<div class="fvip-status">You have not submitted any requests yet.</div>')+actions());}catch(e){show(nav('Unable to load requests')+'<div class="fvip-status bad">'+esc(e.message)+'</div>'+actions());}}
   async function start(){
     try{const d=await endpoint('/api/fvip/state');if(!d.eligible)throw new Error('Featured VIP access required');active=true;memberName=d.name;members=d.members||[];history=[];welcome();}
-    catch(e){active=false;throw e;}
+    catch(e){active=false;if(e.message==='Member login required. Sign in with your own FFGC Private ID; God Admin login is not needed.')throw new Error('First log in to your own Member Profile using your FFGC Private ID. You do not need God Admin credentials.');throw e;}
   }
   function openForm(kind){
     if(kind==='confession')return renderConfession();
