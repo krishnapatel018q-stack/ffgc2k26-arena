@@ -1324,8 +1324,28 @@ async function api(req, res, url) {
   if (route === '/api/checkin/admin' && req.method === 'GET') {
     if (!admin) return bad(res, 'Admin authentication required', 401);
     const data = ensureDailyCheckIns();
+    const today = indiaDateString();
+    const todayMembers = db.members.map(member => ({ memberId: member.id, memberName: member.name, checkedIn: data.records.some(r => r.memberId === member.id && r.date === today) }));
     await save();
-    return send(res, 200, { pending: dailyCheckInPending(), deductions: data.deductions.slice(-100).reverse(), startDate: data.startDate });
+    return send(res, 200, { pending: dailyCheckInPending(), deductions: data.deductions.slice(-100).reverse(), startDate: data.startDate, todayMembers });
+  }
+  if (route === '/api/checkin/admin/auto' && req.method === 'POST') {
+    if (!admin) return bad(res, 'Admin authentication required', 401);
+    const ids = [...new Set((Array.isArray(b.memberIds) ? b.memberIds : []).filter(id => typeof id === 'string'))];
+    if (!ids.length || ids.length > 500) return bad(res, 'Select between 1 and 500 members.');
+    const members = ids.map(id => db.members.find(m => m.id === id));
+    if (members.some(member => !member)) return bad(res, 'One or more selected members could not be found.');
+    const data = ensureDailyCheckIns();
+    const today = indiaDateString();
+    let checkedIn = 0, alreadyCheckedIn = 0;
+    for (const member of members) {
+      if (data.records.some(r => r.memberId === member.id && r.date === today)) { alreadyCheckedIn++; continue; }
+      data.records.push({ memberId: member.id, date: today, at: new Date().toISOString(), markedBy: ADMIN_USER, markedByName: 'God Admin' });
+      checkedIn++;
+    }
+    log('Admin bulk daily check-in', checkedIn + ' members checked in for ' + today + ' (selected ' + ids.length + ')');
+    await save();
+    return send(res, 200, { ok: true, checkedIn, alreadyCheckedIn, date: today });
   }
   if (route === '/api/checkin/admin/clear' && req.method === 'POST') {
     if (!admin) return bad(res, 'Admin authentication required', 401);
