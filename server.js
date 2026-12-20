@@ -1527,8 +1527,8 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, memberId: m.id });
   }
 
-  // PROTECTED ADMIN ROUTES
-  if (!admin) {
+  // PROTECTED ADMIN ROUTES. FVIP routes have their own member-session / God Admin checks below.
+  if (!admin && !route.startsWith('/api/fvip/')) {
     return bad(res, 'Admin authentication required', 401);
   }
 
