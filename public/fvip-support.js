@@ -88,11 +88,14 @@
     if(active){e.preventDefault();e.stopImmediatePropagation();input.value='';const note=host().querySelector('.fvip-command-hint');if(note)note.textContent='Use the menu buttons. Type FVIP to reset the menu.';}
   },true);
   async function renderAdmin(){
-    const box=$('fvipAdminRequests');if(!box)return;
+    const box=$('fvipAdminRequests'),pollBox=$('fvipAdminPollRequests');if(!box&&!pollBox)return;
     try{
       const d=await endpoint('/api/fvip/admin');const reqs=d.requests||[];
-      box.innerHTML=reqs.map(r=>'<article class="fvip-admin-item"><div class="fvip-kicker">'+esc(r.type.toUpperCase())+' · '+esc(r.status.toUpperCase())+'</div><strong>'+esc(r.memberName)+' — '+esc(r.label)+'</strong><small>'+esc(new Date(r.createdAt).toLocaleString())+'</small><p>'+esc(r.summary||'')+'</p><details><summary>View submitted details</summary><pre style="white-space:pre-wrap;color:#d7c8a8">'+esc(JSON.stringify(r.payload,null,2))+'</pre></details>'+(r.status==='pending'?'<div class="fvip-admin-actions"><button data-fvip-admin="approve" data-id="'+esc(r.id)+'">Approve</button><button data-fvip-admin="reject" data-id="'+esc(r.id)+'">Reject</button></div>':'')+'</article>').join('')||'<p class="muted">No Featured VIP requests yet.</p>';
-    }catch(e){box.innerHTML='<p class="muted">Featured VIP request inbox is unavailable until God Admin logs in.</p>';}
+      const card=r=>'<article class="fvip-admin-item"><div class="fvip-kicker">'+esc(r.type.toUpperCase())+' · '+esc(r.status.toUpperCase())+'</div><strong>'+esc(r.memberName)+' — '+esc(r.label)+'</strong><small>'+esc(new Date(r.createdAt).toLocaleString())+'</small><p>'+esc(r.summary||'')+'</p><details><summary>View submitted details</summary><pre style="white-space:pre-wrap;color:#d7c8a8">'+esc(JSON.stringify(r.payload,null,2))+'</pre></details>'+(r.status==='pending'?'<div class="fvip-admin-actions"><button data-fvip-admin="approve" data-id="'+esc(r.id)+'">Approve</button><button data-fvip-admin="reject" data-id="'+esc(r.id)+'">Reject</button></div>':'')+'</article>';
+      const pollReqs=reqs.filter(r=>r.type==='poll'),otherReqs=reqs.filter(r=>r.type!=='poll');
+      if(pollBox)pollBox.innerHTML=pollReqs.map(card).join('')||'<p class="muted">No Featured VIP poll requests.</p>';
+      if(box)box.innerHTML=otherReqs.map(card).join('')||'<p class="muted">No other Featured VIP requests yet.</p>';
+    }catch(e){if(box)box.innerHTML='<p class="muted">Featured VIP request inbox is unavailable until God Admin logs in.</p>';if(pollBox)pollBox.innerHTML='<p class="muted">Poll requests are unavailable until God Admin logs in.</p>';}
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-fvip-admin]');if(!b)return;
