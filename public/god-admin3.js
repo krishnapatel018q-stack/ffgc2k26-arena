@@ -64,6 +64,21 @@
       node=next;
     }
   });
+  // Keep check-in controls in Arena Control and activity logs in Activity Logs.
+  // The generic heading mover can otherwise mis-parent adjacent sections after DOM moves.
+  const directHeading=(needle)=>[...dashboard.querySelectorAll('h3.adminSub')].find(h=>h.textContent.toLowerCase().includes(needle));
+  const checkInHeading=directHeading('daily check-in penalties');
+  if(checkInHeading){
+    const checkInCard=checkInHeading.nextElementSibling;
+    move(checkInHeading,'arena');
+    move(checkInCard,'arena');
+  }
+  const activityHeading=directHeading('activity history');
+  if(activityHeading){
+    const historyList=dashboard.querySelector('#history');
+    move(activityHeading,'activity');
+    move(historyList,'activity');
+  }
   const navs=[...shell.querySelectorAll('[data-ga-page]')];
   function activate(key){
     shell.querySelectorAll('[data-ga-panel]').forEach(p=>p.classList.toggle('active',p.dataset.gaPanel===key));
