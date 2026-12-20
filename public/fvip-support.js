@@ -82,7 +82,7 @@
     if(value.toUpperCase()==='FVIP'){
       e.preventDefault();e.stopImmediatePropagation();
       if(active){menu();return;}
-      start().catch(()=>{});
+      start().catch(err=>{show(nav('Featured VIP access required')+'<div class="fvip-status bad">'+esc(err.message||'This assistant is available only to Featured VIP members.')+'</div><div class="fvip-actions"><button type="button" class="fvip-action" data-fvip="cancel">Close</button></div>');});
       return;
     }
     if(active){e.preventDefault();e.stopImmediatePropagation();input.value='';const note=host().querySelector('.fvip-command-hint');if(note)note.textContent='Use the menu buttons. Type FVIP to reset the menu.';}
