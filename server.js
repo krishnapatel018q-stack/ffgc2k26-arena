@@ -1900,6 +1900,7 @@ async function api(req, res, url) {
       return '';
     };
     if(route==='/api/fvip/state'&&req.method==='GET'){
+      if(!viewer)return bad(res,'Member login required. Sign in with your own FFGC Private ID; God Admin login is not needed.',401);
       if(!isFeatured)return bad(res,'Featured VIP access required',403);
       return send(res,200,{eligible:true,name:viewer.name,members:db.members.map(m=>({id:m.id,name:m.name}))});
     }
