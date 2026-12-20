@@ -53,17 +53,14 @@
   }
   async function checkins(group){
     step='checkins-'+group;
-    show(nav(group==='normal'?'Normal Member List':'VIP Member List','Select members using the checkboxes, then choose Auto Check-in.'));
+    show(nav(group==='normal'?'Normal Member List':'VIP Member List','Today’s check-in status (view only).'));
     try{
       const d=await endpoint('/api/fvip/checkins'),rows=d[group]||[];
       const checked=rows.filter(x=>x.checkedIn),pending=rows.filter(x=>!x.checkedIn);
-      const list=rows.map(x=>'<label class="fvip-request fvip-checkin-row"><span><input type="checkbox" class="fvip-auto-checkin-member" value="'+esc(x.id)+'"> <strong>'+esc(x.name)+'</strong></span><small>'+(x.checkedIn?'✓ Already checked in today':'◷ Pending check-in')+'</small></label>').join('');
+      const list=rows.map(x=>'<div class="fvip-request fvip-checkin-row"><strong>'+esc(x.name)+'</strong><small>'+(x.checkedIn?'✓ Already checked in today':'◷ Pending check-in')+'</small></div>').join('');
       const html='<div class="fvip-status ok">Checked In · '+checked.length+' &nbsp; | &nbsp; Pending · '+pending.length+'</div>'+
-        '<div class="fvip-actions" style="align-items:center"><button type="button" class="fvip-action primary" data-fvip-auto-checkin="'+group+'">✓ Auto Check-in Selected</button><span class="fvip-kicker" id="fvipSelectedCount">0 selected</span></div>'+
         (list||'<div class="fvip-status">No members found.</div>');
-      show(nav(group==='normal'?'Normal Member List':'VIP Member List','Tick only the members you want to check in.')+html+actions());
-      const updateCount=()=>{const n=host().querySelectorAll('.fvip-auto-checkin-member:checked').length;const el=$('fvipSelectedCount');if(el)el.textContent=n+' selected';};
-      host().querySelectorAll('.fvip-auto-checkin-member').forEach(input=>input.addEventListener('change',updateCount));
+      show(nav(group==='normal'?'Normal Member List':'VIP Member List','Check-in list is view-only in FVIP. God Admin controls check-ins from the Admin Panel.')+html+actions());
     }catch(e){show(nav('Check-in unavailable')+'<div class="fvip-status bad">'+esc(e.message)+'</div>'+actions());}
   }
   async function myRequests(){step='mine';show(nav('My Submitted Requests','Your request history and current status.'));try{const d=await endpoint('/api/fvip/requests');const list=d.requests||[];show(nav('My Submitted Requests','Your request history and current status.')+(list.map(r=>'<div class="fvip-request"><strong>'+esc(r.label)+'</strong><small>'+esc(r.status.toUpperCase())+' · '+esc(new Date(r.createdAt).toLocaleString())+'</small><p>'+esc(r.summary||'')+'</p>'+(r.adminReply?'<small>God Admin: '+esc(r.adminReply)+'</small>':'')+'</div>').join('')||'<div class="fvip-status">You have not submitted any requests yet.</div>')+actions());}catch(e){show(nav('Unable to load requests')+'<div class="fvip-status bad">'+esc(e.message)+'</div>'+actions());}}
@@ -79,24 +76,6 @@
     if(kind==='score')return form('Request for a Score Correction','<label>Select Member<select name="targetId" required><option value="">Choose member</option>'+memberOptions()+'</select></label><label>Current Score<input name="currentScore" type="number" min="0" max="10000000" required></label><label>Expected Correction<input name="expectedScore" type="number" min="0" max="10000000" required></label><label>Reason<textarea name="reason" maxlength="1000" required></textarea></label><button class="fvip-action primary" type="submit">Submit Request</button>','score');
     if(kind==='suggest')return form('VIP Suggestions','<label>Suggestion Category<select name="category"><option value="website">Website Improvement</option><option value="feature">New Feature Suggestion</option><option value="general">General FFGC Suggestion</option><option value="next-vip">Next VIP Suggestion</option></select></label><label>Your Suggestion<textarea name="details" maxlength="1500" required placeholder="Write your suggestion"></textarea></label><button class="fvip-action primary" type="submit">Submit Suggestion</button>','suggest');
   }
-  document.addEventListener('click',async e=>{
-    const auto=e.target.closest('[data-fvip-auto-checkin]');
-    if(!auto||!active)return;
-    const ids=[...host().querySelectorAll('.fvip-auto-checkin-member:checked')].map(x=>x.value);
-    if(!ids.length){const box=host().querySelector('.fvip-status');if(box){box.className='fvip-status bad';box.textContent='Select at least one member first.';}return;}
-    if(!window.confirm('Auto check-in '+ids.length+' selected member(s) for today?'))return;
-    auto.disabled=true;auto.textContent='Processing…';
-    try{
-      const result=await endpoint('/api/fvip/checkins/auto',{memberIds:ids});
-      await checkins(auto.dataset.fvipAutoCheckin);
-      const status=host().querySelector('.fvip-status');
-      if(status){status.className='fvip-status ok';status.textContent='✓ Auto check-in complete: '+result.checkedIn+' checked in, '+result.alreadyCheckedIn+' were already checked in.';}
-    }catch(err){
-      auto.disabled=false;auto.textContent='✓ Auto Check-in Selected';
-      const status=host().querySelector('.fvip-status');
-      if(status){status.className='fvip-status bad';status.textContent=err.message;}
-    }
-  });
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-fvip]');if(!b||!active)return;
     const a=b.dataset.fvip;
