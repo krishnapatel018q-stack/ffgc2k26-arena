@@ -1913,6 +1913,24 @@ async function api(req, res, url) {
       const rows=db.members.map(m=>({id:m.id,name:m.name,checkedIn:data.records.some(x=>x.memberId===m.id&&x.date===today)}));
       return send(res,200,{date:today,normal:rows.filter(x=>db.members.find(m=>m.id===x.id)?.profile?.vipEligible!==true),vip:rows.filter(x=>db.members.find(m=>m.id===x.id)?.profile?.vipEligible===true)});
     }
+    if(route==='/api/fvip/checkins/auto'&&req.method==='POST'){
+      if(!isFeatured)return bad(res,'Featured VIP access required',403);
+      const ids=Array.isArray(b.memberIds)?[...new Set(b.memberIds.filter(x=>typeof x==='string'))]:[];
+      if(!ids.length||ids.length>500)return bad(res,'Select at least one member (maximum 500)');
+      const selected=ids.map(id=>db.members.find(m=>m.id===id));
+      if(selected.some(m=>!m))return bad(res,'One or more selected members could not be found');
+      const data=ensureDailyCheckIns(),today=indiaDateString(),at=new Date().toISOString();
+      const already=new Set(data.records.filter(x=>x.date===today).map(x=>x.memberId));
+      const added=[];
+      for(const member of selected){
+        if(already.has(member.id))continue;
+        data.records.push({memberId:member.id,date:today,at,markedBy:viewer.id,markedByName:viewer.name});
+        added.push(member.name);
+      }
+      log('FVIP bulk daily check-in',viewer.name+' · '+added.length+' members');
+      await save();
+      return send(res,200,{ok:true,date:today,checkedIn:added.length,alreadyCheckedIn:selected.length-added.length,names:added});
+    }
     if(route==='/api/fvip/requests'&&req.method==='GET'){
       if(!isFeatured)return bad(res,'Featured VIP access required',403);
       return send(res,200,{requests:db.fvipRequests.filter(x=>x.memberId===viewer.id).map(x=>({id:x.id,label:x.label,status:x.status,createdAt:x.createdAt,summary:x.summary,adminReply:x.adminReply||''}))});
