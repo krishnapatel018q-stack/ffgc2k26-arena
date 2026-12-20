@@ -48,25 +48,25 @@
   move(dashboard.querySelector('.confession-launch-card'),'confession');
   move(dashboard.querySelector('#confessionAdminDedicated'),'confession');
   move(dashboard.querySelector('.eventverse-admin-launch'),'eventverse');
-  const headings=[...dashboard.querySelectorAll(':scope > h3.adminSub')];
-  headings.forEach(h=>{
-    let label=h.textContent.toLowerCase(),key='arena';
+  // Build section groups from a frozen snapshot of the original DOM order.
+  // Never discover next siblings after moving nodes: appendChild changes the live DOM.
+  const originalChildren=[...dashboard.children];
+  for(let i=0;i<originalChildren.length;i++){
+    const heading=originalChildren[i];
+    if(!heading.matches('h3.adminSub')) continue;
+    let key='arena';
+    const label=heading.textContent.toLowerCase();
     if(label.includes('arcade')) key='arcade';
-    else if(label.includes('member profile')) key='members';
-    else if(label.includes('team control')||label.includes('members &')) key='members';
+    else if(label.includes('member profile')||label.includes('team control')||label.includes('members &')) key='members';
     else if(label.includes('task controls')) key='eventverse';
     else if(label.includes('announcement')||label.includes('support')||label.includes('activity')) key='activity';
-    let node=h;
-    while(node){
-      const next=node.nextElementSibling;
-      if(node!==h && node.matches('h3.adminSub')) break;
-      move(node,key);
-      node=next;
+    const group=[heading];
+    for(let j=i+1;j<originalChildren.length;j++){
+      if(originalChildren[j].matches('h3.adminSub')) break;
+      group.push(originalChildren[j]);
     }
-  });
-  // Do not move these sections a second time. The primary heading pass above
-  // already moves each heading with its following content until the next heading.
-  // A second append pass reordered adjacent sections.
+    group.forEach(node=>move(node,key));
+  }
   const navs=[...shell.querySelectorAll('[data-ga-page]')];
   function activate(key){
     shell.querySelectorAll('[data-ga-panel]').forEach(p=>p.classList.toggle('active',p.dataset.gaPanel===key));
