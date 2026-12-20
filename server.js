@@ -521,6 +521,9 @@ async function api(req, res, url) {
 
   const route = url.pathname;
   const admin = isAdmin(req);
+  // Featured VIP members may use only their dedicated support API while the Arena is in restricted mode.
+  const fvipMember = route.startsWith('/api/fvip/') ? memberSession(req) : null;
+  const fvipSupportAccess = !!(fvipMember && fvipMember.profile?.vipEligible === true && fvipMember.profile?.vipFeatured === true);
   // Tester access is checked server-side; only IDs explicitly approved by God Admin bypass a site lock.
   if (route === '/api/tester-access' && req.method === 'POST') {
     if (!required(b.code,100)) return bad(res,'Enter your Private ID');
@@ -531,7 +534,7 @@ async function api(req, res, url) {
     return send(res,200,{ok:true,name:m.name});
   }
   // Any non-public mode is closed to ordinary members. Only God Admin and explicitly approved testers pass.
-  if (db.settings.siteMode !== 'public' && !admin && !isTester(req)) {
+  if (db.settings.siteMode !== 'public' && !admin && !isTester(req) && !fvipSupportAccess) {
     if (route === '/api/public' && req.method === 'GET') return send(res,200,{settings:{siteMode:db.settings.siteMode},locked:true,leaderboard:[],tasks:[],announcements:[],polls:[],teams:[],spotlight:[],publicProfiles:[],admin:false});
     if (route === '/api/login' && req.method === 'POST') { /* allow God Admin login */ }
     else return bad(res,'Arena is in restricted mode. Approved tester access is required.',503);
