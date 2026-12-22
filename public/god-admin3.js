@@ -15,6 +15,7 @@
         <button class="ga3-nav" data-ga-page="requests"><b>◈</b><span>Profile Requests</span></button>
         <button class="ga3-nav" data-ga-page="arena"><b>⚔</b><span>Arena Control</span></button>
         <button class="ga3-nav" data-ga-page="checkin"><b>✓</b><span>Daily Check-In</span></button>
+        <button class="ga3-nav" data-ga-page="tasks"><b>▣</b><span>Tasks</span></button>
         <button class="ga3-nav" data-ga-page="arcade"><b>♟</b><span>Arcade</span></button>
         <button class="ga3-nav" data-ga-page="confession"><b>☏</b><span>Confession Room</span></button>
         <button class="ga3-nav" data-ga-page="activity"><b>▤</b><span>Activity Logs</span></button>
@@ -22,7 +23,7 @@
       </aside>
       <div class="ga3-main">
         <div class="ga3-mobile-nav" aria-label="Admin navigation">
-          <button class="ga3-nav active" data-ga-page="overview">Dashboard</button><button class="ga3-nav" data-ga-page="members">Members</button><button class="ga3-nav" data-ga-page="eventverse">Eventverse</button><button class="ga3-nav" data-ga-page="requests">Requests</button><button class="ga3-nav" data-ga-page="arena">Arena</button><button class="ga3-nav" data-ga-page="checkin">Check-In</button><button class="ga3-nav" data-ga-page="arcade">Arcade</button><button class="ga3-nav" data-ga-page="confession">Confession</button><button class="ga3-nav" data-ga-page="activity">Activity</button>
+          <button class="ga3-nav active" data-ga-page="overview">Dashboard</button><button class="ga3-nav" data-ga-page="members">Members</button><button class="ga3-nav" data-ga-page="eventverse">Eventverse</button><button class="ga3-nav" data-ga-page="requests">Requests</button><button class="ga3-nav" data-ga-page="arena">Arena</button><button class="ga3-nav" data-ga-page="checkin">Check-In</button><button class="ga3-nav" data-ga-page="tasks">Tasks</button><button class="ga3-nav" data-ga-page="arcade">Arcade</button><button class="ga3-nav" data-ga-page="confession">Confession</button><button class="ga3-nav" data-ga-page="activity">Activity</button>
         </div>
         <div class="ga3-page active" data-ga-panel="overview"><div class="ga3-page-title"><div><small>OVERVIEW / 01</small><h3>Command Dashboard</h3><p>Website access and quick status controls.</p></div></div><div class="ga3-content" data-ga-content="overview"></div></div>
         <div class="ga3-page" data-ga-panel="members"><div class="ga3-page-title"><div><small>PEOPLE / 02</small><h3>Member Management</h3><p>Member records, points, teams and profile administration.</p></div></div><div class="ga3-content" data-ga-content="members"></div></div>
@@ -30,6 +31,7 @@
         <div class="ga3-page" data-ga-panel="requests"><div class="ga3-page-title"><div><small>APPROVAL QUEUE / 04</small><h3>Profile Requests</h3><p>Review member profile, banner and bio submissions.</p></div></div><div class="ga3-content" data-ga-content="requests"></div></div>
         <div class="ga3-page" data-ga-panel="arena"><div class="ga3-page-title"><div><small>COMPETITION SYSTEMS / 05</small><h3>Arena Control</h3><p>Polls, nominations, check-ins, auctions and competition tools.</p></div></div><div class="ga3-content" data-ga-content="arena"></div></div>
         <div class="ga3-page" data-ga-panel="checkin"><div class="ga3-page-title"><div><small>ATTENDANCE / 06</small><h3>Daily Check-In Control</h3><p>Today’s attendance, missed check-ins and manual deductions.</p></div></div><div class="ga3-content" data-ga-content="checkin"></div></div>
+        <div class="ga3-page" data-ga-panel="tasks"><div class="ga3-page-title"><div><small>TASK OPERATIONS / 07</small><h3>Task Controls</h3><p>Manage published tasks and task availability.</p></div></div><div class="ga3-content" data-ga-content="tasks"></div></div>
         <div class="ga3-page" data-ga-panel="arcade"><div class="ga3-page-title"><div><small>ARCADE OPERATIONS / 06</small><h3>FFGC Arcade</h3><p>Set room availability and manage Arcade scorecards.</p></div></div><div class="ga3-content" data-ga-content="arcade"><div class="adminCard"><h3>Room Availability</h3><p class="muted">Set each room to FULL or FREE. Members will see FULL rooms as matches in progress.</p><div id="arcadeRoomAdminControls">Loading Arcade rooms…</div></div></div></div>
         <div class="ga3-page" data-ga-panel="confession"><div class="ga3-page-title"><div><small>PRIVATE SESSIONS / 06</small><h3>Confession Room</h3><p>Manage invitations, participants and room messages.</p></div></div><div class="ga3-content" data-ga-content="confession"></div></div>
         <div class="ga3-page" data-ga-panel="activity"><div class="ga3-page-title"><div><small>RECORDS / 07</small><h3>Activity & Communications</h3><p>Announcements, support inbox and administrative history.</p></div></div><div class="ga3-content" data-ga-content="activity"></div></div>
@@ -71,7 +73,7 @@
     // Exact routing prevents adjacent admin lists from landing in the wrong panel.
     const sectionRoutes={
       '📅 daily check-in penalties':'checkin',
-      'task controls':'eventverse',
+      'task controls':'tasks',
       'activity history':'activity'
     };
     let key=sectionRoutes[label] || 'arena';
