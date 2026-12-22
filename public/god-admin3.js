@@ -67,13 +67,19 @@
     }
   }
   for(const group of groups){
-    const label=group.heading.textContent.toLowerCase().replace(/\\s+/g,' ').trim();
-    let key='arena';
-    if(label.includes('daily check-in')) key='checkin';
-    else if(label.includes('arcade')) key='arcade';
-    else if(label.includes('member profile')||label.includes('team control')||label.includes('members &')) key='members';
-    else if(label.includes('task controls')) key='eventverse';
-    else if(label.includes('announcement')||label.includes('support')||label.includes('activity history')) key='activity';
+    const label=group.heading.textContent.replace(/\s+/g,' ').trim().toLowerCase();
+    // Exact routing prevents adjacent admin lists from landing in the wrong panel.
+    const sectionRoutes={
+      '📅 daily check-in penalties':'checkin',
+      'task controls':'eventverse',
+      'activity history':'activity'
+    };
+    let key=sectionRoutes[label] || 'arena';
+    if(!sectionRoutes[label]){
+      if(label.includes('arcade')) key='arcade';
+      else if(label.includes('member profile')||label.includes('team control')||label.includes('members &')) key='members';
+      else if(label.includes('announcement')||label.includes('support')) key='activity';
+    }
     const section=document.createElement('div');
     section.className='ga3-admin-section';
     section.dataset.gaSection=key;
