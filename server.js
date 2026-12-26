@@ -507,7 +507,7 @@ async function api(req, res, url) {
 
       for await (const c of req) {
         size += c.length;
-        if (size > (url.pathname === '/api/voice/admin' ? 64 * 1024 * 1024 : url.pathname.startsWith('/api/confession/media') ? 11 * 1024 * 1024 : url.pathname.startsWith('/api/eventverse/') ? 220000 : url.pathname.startsWith('/api/member/profile') ? 1100000 : 100000)) throw Error('Payload too large');
+        if (size > (url.pathname === '/api/voice/admin' ? 64 * 1024 * 1024 : url.pathname.startsWith('/api/confession/media') ? 11 * 1024 * 1024 : url.pathname.startsWith('/api/eventverse/') ? 220000 : url.pathname.startsWith('/api/member/profile') ? 1100000 : url.pathname === '/api/announcement' ? 6500000 : 100000)) throw Error('Payload too large');
         chunks.push(c);
       }
 
@@ -1862,29 +1862,29 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
-  // ANNOUNCEMENTS
-  if (
-    route === '/api/announcement' &&
-    req.method === 'POST'
-  ) {
-    if (
-      !required(b.title, 120) ||
-      !required(b.body, 20000)
-    ) {
-      return bad(res, 'Headline is required (max 120 characters); announcement must be 1–20,000 characters.');
+  // ANNOUNCEMENTS — optional poster uploaded to a dedicated public Storage bucket.
+  if (route === '/api/announcement' && req.method === 'POST') {
+    if (!admin) return bad(res, 'God Admin authentication required', 403);
+    if (!required(b.title, 120) || !required(b.body, 20000)) return bad(res, 'Headline and announcement message are required.');
+    let posterUrl = '';
+    if (b.posterData) {
+      if (typeof b.posterData !== 'string') return bad(res, 'Invalid poster image');
+      const match = b.posterData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) return bad(res, 'Poster must be JPG, PNG or WEBP');
+      const data = Buffer.from(match[2], 'base64');
+      if (!data.length || data.length > 4 * 1024 * 1024) return bad(res, 'Poster must be 4 MB or smaller');
+      const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[match[1]], bucket='ffgc2k26-announcement-posters';
+      const sh={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+      const config={public:true,file_size_limit:4*1024*1024,allowed_mime_types:['image/jpeg','image/png','image/webp']};
+      const created=await fetch(SUPABASE_URL+'/storage/v1/bucket',{method:'POST',headers:sh,body:JSON.stringify({id:bucket,name:bucket,...config})});
+      if(!created.ok){const detail=await created.text().catch(()=> '');let parsed={};try{parsed=JSON.parse(detail)}catch{}const exists=created.status===409||parsed.statusCode==='409'||parsed.code==='BucketAlreadyExists'||/already exists|duplicate/i.test(detail);if(!exists)return bad(res,'Poster storage setup failed');}
+      const objectPath=new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.'+ext;
+      const uploaded=await fetch(SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+objectPath,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':match[1],'x-upsert':'false'},body:data});
+      if(!uploaded.ok)return bad(res,'Poster upload failed: '+(await uploaded.text().catch(()=> '')).slice(0,120));
+      posterUrl=SUPABASE_URL+'/storage/v1/object/public/'+bucket+'/'+objectPath;
     }
-
-    db.announcements.unshift({
-      id: crypto.randomUUID(),
-      title: b.title.trim(),
-      body: b.body.trim(),
-      at: new Date().toISOString()
-    });
-
-    log('Announcement published', b.title);
-    await save();
-
-    return send(res, 200, { ok: true });
+    db.announcements.unshift({id:crypto.randomUUID(),title:b.title.trim(),body:b.body.trim(),...(posterUrl?{posterUrl}:{}),at:new Date().toISOString()});
+    log('Announcement published',b.title);await save();return send(res,200,{ok:true});
   }
 
   // ANNOUNCEMENT MANAGEMENT — admin only, preserves existing records.
