@@ -271,7 +271,7 @@ function safeProfile(m, detailed=false) {
     id:m.id,name:m.name,rank,points:Number(m.points)||0,photo:pr.photo||'',banner:pr.banner||'',theme:pr.theme||'royal',
     taskStats:{played,won,winRate:Math.max(0,Math.min(100,Number.isFinite(Number(taskStats.winRate))?Number(taskStats.winRate):(played?Math.round((won/played)*1000)/10:0)))},
     bio:pr.bio||'',joiningDate:pr.joiningDate||'',title:pr.title||'',position:pr.position||'',team:team?.name||'',captain:team?.captainId===m.id,
-    achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),visibility:pr.visibility==='private'?'private':'members',
+    achievements:(pr.achievements||[]).filter(x=>x.public),records:(pr.records||[]).filter(x=>x.public),rankAchievements:pr.rankAchievements||{},visibility:pr.visibility==='private'?'private':'members',
     isVip:pr.vipEligible===true,vipSince:pr.vipSince||'',featuredVip:pr.vipFeatured===true,
     performance,eventStats:{eventsJoined:Math.max(0,Number(evStats.eventsJoined)||0),tasksSubmitted:Math.max(0,Number(evStats.tasksSubmitted)||0),tasksEvaluated:Math.max(0,Number(evStats.tasksEvaluated)||0)}
   };
@@ -1606,6 +1606,11 @@ async function api(req, res, url) {
     } else if (b.action==='delete-record') {
       if (!['achievements','records'].includes(b.kind)) return bad(res,'Invalid record type');
       m.profile[b.kind]=(m.profile[b.kind]||[]).filter(x=>x.id!==b.recordId);
+    } else if (b.action==='rank-achievements') {
+      const keys=['juniorAdmin','seniorAdmin','executiveAdmin','chiefAdmin','supremeAdmin','godAdmin'];
+      const allowed=new Set(['locked','ongoing','success','failed']);
+      if (!b.rankAchievements || typeof b.rankAchievements!=='object' || Array.isArray(b.rankAchievements) || keys.some(k=>!allowed.has(b.rankAchievements[k]))) return bad(res,'Invalid admin rank achievement status');
+      m.profile.rankAchievements=Object.fromEntries(keys.map(k=>[k,b.rankAchievements[k]]));
     } else if (b.action==='vip-settings') {
       if (typeof b.vipEligible!=='boolean' || typeof b.featured!=='boolean') return bad(res,'Invalid VIP settings');
       if (b.featured && !b.vipEligible) return bad(res,'Only an eligible VIP can be featured');
