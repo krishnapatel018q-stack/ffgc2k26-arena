@@ -373,13 +373,12 @@
             required
           >
 
-          <textarea
-            name="body"
-            placeholder="Announcement (up to 20,000 characters)"
-            maxlength="20000"
-            required
-          ></textarea>
-
+          <textarea name="body" placeholder="Announcement (up to 20,000 characters)" maxlength="20000" required></textarea>
+          <label class="newsPosterPicker">Attach poster (optional)
+            <input id="newsPoster" name="poster" type="file" accept="image/jpeg,image/png,image/webp">
+            <span id="newsPosterName" class="muted">No poster selected · JPG, PNG or WEBP · Max 4 MB</span>
+          </label>
+          <img id="newsPosterPreview" class="newsPosterPreview hidden" alt="Selected announcement poster preview">
           <button>Publish</button>
         </form>
       </div>
@@ -665,6 +664,7 @@
   <small>BUILT FOR THE COMPETITION</small>
 </footer>
 
+<div id="announcementPosterViewer" class="announcementPosterViewer hidden" aria-hidden="true"><button type="button" id="announcementPosterClose" class="announcementPosterClose" aria-label="Close poster">✕</button><img id="announcementPosterFull" alt="Full-size announcement poster"></div>
 <div id="toast" role="status"></div>
 
 <!-- FFGC EVENTVERSE -->
