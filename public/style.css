@@ -323,3 +323,14 @@
 .admin-rank-achievement-controls label{display:block;min-width:0;color:#e5dcc9;font-size:13px;font-weight:650;letter-spacing:0}
 .admin-rank-achievement-controls select{width:100%;margin-top:7px;min-height:44px;border-color:#514632;background:#11110f;color:#f1e8d5;font-size:14px;letter-spacing:0}
 @media(max-width:560px){.arena-rank-achievement-grid{grid-template-columns:1fr;gap:10px}.arena-rank-achievement{min-height:78px;padding:15px 15px}.arena-rank-card-top strong{font-size:15px}.arena-rank-status{min-width:84px;padding:7px 9px;font-size:9px}.admin-rank-achievement-controls{grid-template-columns:1fr}}
+
+/* Announcement poster attachment */
+.newsPosterPicker{display:grid;gap:8px;padding:13px;border:1px dashed #79643b;border-radius:11px;background:#c49b3510;color:#e6d5a9;font-weight:750}
+.newsPosterPicker input{padding:9px;background:#101321}
+.newsPosterPreview{display:block;width:100%;max-height:280px;object-fit:contain;border:1px solid #65512e;border-radius:12px;background:#090b12}
+.ffgcAnnPosterButton{display:block;width:100%;padding:0;margin-top:18px;border:1px solid #79643b;border-radius:13px;overflow:hidden;background:#090b12}
+.ffgcAnnPoster{display:block;width:100%;max-height:520px;object-fit:contain}
+.announcementPosterViewer{position:fixed;inset:0;z-index:1000;background:#020308f5;display:flex;align-items:center;justify-content:center;padding:22px}
+.announcementPosterViewer.hidden{display:none}
+.announcementPosterViewer img{max-width:100%;max-height:100%;object-fit:contain}
+.announcementPosterClose{position:absolute;top:18px;right:18px;border-radius:50%;width:44px;height:44px;padding:0;background:#171827;border:1px solid #8c7445}
