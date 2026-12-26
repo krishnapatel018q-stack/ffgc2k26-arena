@@ -301,3 +301,17 @@
 .rank-footnote{margin:17px 3px 0;color:#75879a;font-size:9px;line-height:1.6}
 @media(max-width:680px){.rank-leadership-grid{grid-template-columns:1fr}.rank-leader{padding:11px 13px}.rank-hero{padding:27px 2px 18px;align-items:flex-end}.rank-hero h2{font-size:clamp(36px,11vw,54px);letter-spacing:-2px}.rank-total{min-width:82px;padding:11px}.rank-total strong{font-size:24px}.rank-toolbar{align-items:stretch;flex-direction:column}.rank-search{max-width:none}.rank-order-note{align-self:flex-end}.rank-category{padding:12px;margin:13px 0}.rank-category-head{align-items:flex-start}.rank-category-head h3{font-size:20px}.rank-category-head>b{font-size:7px;padding:7px}.rank-row{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:11px 9px}.rank-position strong{font-size:13px}.rank-performance{display:none}.rank-points strong{font-size:13px}.rank-member-name{font-size:12px}.rank-member-meta{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.rank-row{transition:none}}
+
+/* Admin rank achievements — FFGC profile */
+.arena-rank-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 22px}
+.arena-rank-achievement{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:13px;border:1px solid #655333;border-radius:12px;background:linear-gradient(145deg,#171717,#0b0b0b);color:#f4ead5}
+.arena-rank-achievement strong{font-size:12px;overflow-wrap:anywhere}
+.arena-rank-status{flex:0 0 auto;padding:5px 8px;border:1px solid #514b3d;border-radius:30px;font-size:8px;font-weight:900;letter-spacing:1px;color:#a9a29a}
+.arena-rank-status.is-success{border-color:#397b5c;color:#8ce0ad;background:#10291d}
+.arena-rank-status.is-ongoing{border-color:#8a713e;color:#e5c77e;background:#2b2110}
+.arena-rank-status.is-failed{border-color:#754343;color:#e5a0a0;background:#2b1515}
+.arena-rank-status.is-locked{color:#999;border-color:#484848;background:#171717}
+.admin-rank-achievement-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.admin-rank-achievement-controls label{display:block;min-width:0}
+.admin-rank-achievement-controls select{width:100%;margin-top:6px}
+@media(max-width:560px){.arena-rank-achievement-grid,.admin-rank-achievement-controls{grid-template-columns:1fr}}
