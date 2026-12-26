@@ -302,22 +302,24 @@
 @media(max-width:680px){.rank-leadership-grid{grid-template-columns:1fr}.rank-leader{padding:11px 13px}.rank-hero{padding:27px 2px 18px;align-items:flex-end}.rank-hero h2{font-size:clamp(36px,11vw,54px);letter-spacing:-2px}.rank-total{min-width:82px;padding:11px}.rank-total strong{font-size:24px}.rank-toolbar{align-items:stretch;flex-direction:column}.rank-search{max-width:none}.rank-order-note{align-self:flex-end}.rank-category{padding:12px;margin:13px 0}.rank-category-head{align-items:flex-start}.rank-category-head h3{font-size:20px}.rank-category-head>b{font-size:7px;padding:7px}.rank-row{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:11px 9px}.rank-position strong{font-size:13px}.rank-performance{display:none}.rank-points strong{font-size:13px}.rank-member-name{font-size:12px}.rank-member-meta{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.rank-row{transition:none}}
 
-/* Admin rank achievements — premium obsidian & gold */
-.arena-rank-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0 24px}
-.arena-rank-achievement{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:15px;min-width:0;min-height:104px;padding:15px;overflow:hidden;border:1px solid #51452d;border-radius:14px;background:radial-gradient(ellipse at 95% 0%,rgba(191,151,75,.13),transparent 48%),linear-gradient(145deg,#1b1a17 0%,#0c0c0c 78%);color:#f2e8d3;box-shadow:inset 0 1px 0 rgba(255,226,166,.07),0 7px 18px rgba(0,0,0,.2);transition:border-color .2s,transform .2s}
-.arena-rank-achievement:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#d6b56f,#66502a);opacity:.7}
-.arena-rank-achievement.is-achieved{border-color:#9a7a3e;background:radial-gradient(ellipse at 100% 0%,rgba(218,178,94,.2),transparent 55%),linear-gradient(145deg,#282216,#10100e 78%);box-shadow:inset 0 1px 0 rgba(255,226,166,.12),0 8px 22px rgba(120,88,35,.12)}
-.arena-rank-card-top{display:flex;align-items:center;gap:10px;min-width:0}
-.arena-rank-card-top strong{font-size:13px;font-weight:800;letter-spacing:.15px;overflow-wrap:anywhere}
-.arena-rank-index{display:grid;place-items:center;flex:0 0 29px;height:29px;border:1px solid #665536;border-radius:9px;background:#17140f;color:#d7b66f;font-size:9px;font-weight:900;letter-spacing:1px}
-.arena-rank-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.arena-rank-status{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #514b3d;border-radius:7px;font-size:8px;font-weight:900;letter-spacing:1px;color:#aaa294;background:#171614}
-.arena-rank-status.is-success{border-color:#a4874c;color:#f0d18d;background:linear-gradient(120deg,#3a2d15,#211b10)}
-.arena-rank-status.is-ongoing{border-color:#8a713e;color:#e5c77e;background:#2b2110}
-.arena-rank-status.is-failed{border-color:#754343;color:#e5a0a0;background:#2b1515}
-.arena-rank-status.is-locked{color:#999;border-color:#484848;background:#171717}
-.arena-rank-unlocked{color:#d6b56f;font-size:8px;font-weight:900;letter-spacing:1.1px}
-.admin-rank-achievement-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.admin-rank-achievement-controls label{display:block;min-width:0}
-.admin-rank-achievement-controls select{width:100%;margin-top:6px}
-@media(max-width:560px){.arena-rank-achievement-grid,.admin-rank-achievement-controls{grid-template-columns:1fr}}
+/* ADMIN RANK ACHIEVEMENTS — clean editorial black & antique gold */
+.arena-rank-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 26px}
+.arena-rank-achievement{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;min-height:88px;padding:18px 19px;overflow:hidden;border:1px solid #39352c;border-radius:13px;background:linear-gradient(135deg,#171715 0%,#10100f 100%);color:#f3eee3;box-shadow:0 5px 16px #0003;transition:border-color .18s,background .18s}
+.arena-rank-achievement:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 3px 3px 0;background:#8a754b}
+.arena-rank-achievement.is-achieved{border-color:#8f7544;background:linear-gradient(120deg,#211b10 0%,#12110e 78%)}
+.arena-rank-achievement.is-achieved:before{background:#e0bd72}
+.arena-rank-card-top{display:flex;align-items:center;gap:13px;min-width:0}
+.arena-rank-index{display:grid;place-items:center;flex:0 0 36px;height:36px;border:1px solid #4c4434;border-radius:9px;background:#201d17;color:#d8bd83;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:750;letter-spacing:0}
+.arena-rank-title-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+.arena-rank-title-wrap small{color:#a9956c;font-size:9px;font-weight:700;letter-spacing:1.15px;line-height:1.2}
+.arena-rank-card-top strong{color:#f4efe5;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;font-weight:750;letter-spacing:0;line-height:1.25;overflow-wrap:anywhere}
+.arena-rank-card-bottom{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
+.arena-rank-status{display:inline-flex;align-items:center;justify-content:center;min-width:92px;padding:8px 11px;border:1px solid #4a463d;border-radius:7px;background:#1c1b18;color:#c3bcae;font-family:Inter,system-ui,sans-serif;font-size:10px;font-weight:750;letter-spacing:.35px;line-height:1.1;white-space:nowrap}
+.arena-rank-status.is-success{border-color:#9a7b42;background:#332713;color:#f0d28e}
+.arena-rank-status.is-ongoing{border-color:#80683c;background:#282012;color:#e6c77e}
+.arena-rank-status.is-failed{border-color:#714545;background:#281717;color:#e2a2a2}
+.arena-rank-status.is-locked{border-color:#454545;background:#191919;color:#aaa}
+.admin-rank-achievement-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.admin-rank-achievement-controls label{display:block;min-width:0;color:#e5dcc9;font-size:13px;font-weight:650;letter-spacing:0}
+.admin-rank-achievement-controls select{width:100%;margin-top:7px;min-height:44px;border-color:#514632;background:#11110f;color:#f1e8d5;font-size:14px;letter-spacing:0}
+@media(max-width:560px){.arena-rank-achievement-grid{grid-template-columns:1fr;gap:10px}.arena-rank-achievement{min-height:78px;padding:15px 15px}.arena-rank-card-top strong{font-size:15px}.arena-rank-status{min-width:84px;padding:7px 9px;font-size:9px}.admin-rank-achievement-controls{grid-template-columns:1fr}}
