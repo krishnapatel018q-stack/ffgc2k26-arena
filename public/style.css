@@ -341,23 +341,5 @@
 .arena-current-rank-tag{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border:1px solid #279b65;border-radius:999px;background:rgba(25,135,84,.12);color:#62d99a;font-family:Inter,system-ui,sans-serif;font-size:8px;font-weight:800;letter-spacing:.7px;line-height:1.1;white-space:nowrap;box-shadow:inset 0 0 8px rgba(39,155,101,.08)}
 
 
-/* FFGC ADMIN RANKS — full emerald outline on every rank card */
-.arena-rank-achievement{
-  border:1px solid rgba(46,190,116,.72)!important;
-  background:linear-gradient(135deg,rgba(12,34,25,.96) 0%,rgba(12,18,16,.98) 58%,rgba(9,14,12,.99) 100%)!important;
-  box-shadow:0 0 0 1px rgba(30,135,80,.13),0 7px 22px rgba(0,0,0,.28),inset 0 0 22px rgba(24,120,70,.07)!important;
-  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
-}
-.arena-rank-achievement:before{background:linear-gradient(180deg,#69e6a1,#16864d)!important;width:3px}
-.arena-rank-achievement:hover{border-color:#63e69a!important;box-shadow:0 0 0 1px rgba(68,220,133,.2),0 0 18px rgba(35,180,100,.13),0 9px 24px rgba(0,0,0,.3)!important}
-.arena-rank-achievement.is-achieved{border-color:rgba(46,190,116,.82)!important;background:linear-gradient(135deg,rgba(15,43,30,.98) 0%,rgba(11,20,15,.99) 78%)!important}
-.arena-rank-index{border-color:rgba(54,190,116,.58)!important;background:rgba(18,65,42,.48)!important;color:#8af0b2!important;box-shadow:inset 0 0 12px rgba(45,190,110,.1)}
-.arena-rank-title-wrap small{color:#72d99c!important}
-.arena-rank-card-top strong{color:#f0fff5!important}
-.arena-rank-status{border-color:rgba(46,150,92,.55)!important;background:rgba(14,35,24,.8)!important;color:#c4e8d1!important}
-.arena-rank-status.is-success{border-color:#43c77b!important;background:rgba(20,92,52,.34)!important;color:#8ff0b4!important}
-.arena-rank-status.is-ongoing{border-color:#379d68!important;background:rgba(17,67,42,.32)!important;color:#83dca8!important}
-.arena-rank-status.is-failed{border-color:rgba(180,90,80,.7)!important}
-.arena-rank-status.is-locked{border-color:rgba(46,130,82,.42)!important;color:#9eb9a7!important}
+/* Green styling applies ONLY to the current-rank marker. */
 .arena-current-rank-tag{border-color:#39c77b!important;background:rgba(27,145,79,.2)!important;color:#8af0b2!important;box-shadow:0 0 10px rgba(45,190,110,.13),inset 0 0 8px rgba(39,155,101,.1)!important}
-@media(max-width:560px){.arena-rank-achievement{border-width:1px!important;box-shadow:0 0 0 1px rgba(30,135,80,.12),0 5px 15px rgba(0,0,0,.25),inset 0 0 16px rgba(24,120,70,.06)!important}}
