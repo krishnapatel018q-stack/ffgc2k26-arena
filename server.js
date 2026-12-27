@@ -396,6 +396,7 @@ function publicData(admin, req) {
     teams: locked ? [] : db.teams.map(teamView).sort((a,b)=>b.competitionPoints-a.competitionPoints),
     spotlight: locked ? [] : db.spotlight.filter(x=>!x.expires || new Date(x.expires).getTime()>Date.now()).sort((a,b)=>a.order-b.order).map(x=>({id:x.id,title:x.title,description:x.description,theme:x.theme,member:safeProfile(db.members.find(m=>m.id===x.memberId)||{id:'',name:'Former member',points:0,profile:{}},false)})),
     publicProfiles: locked ? [] : db.members.filter(m=>(m.profile?.visibility||'public')==='public').map(m=>safeProfile(m,false)),
+    publicAdminRanks: locked ? [] : db.members.filter(m=>!!m.profile?.currentAdminRank).map(m=>({id:m.id,currentAdminRank:m.profile.currentAdminRank})),
     admin
   };
 }
