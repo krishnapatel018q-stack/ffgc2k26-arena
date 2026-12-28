@@ -25,8 +25,7 @@
 #eventverseOverlay{position:fixed;inset:0;z-index:2147483001;background:#080b12;color:#f4f1e8;display:none;flex-direction:column;overflow:auto}
 #eventverseOverlay.is-open{display:flex}body.eventverse-open{overflow:hidden}
 </style>
-<link rel="stylesheet" href="/god-admin3.css?v=ffgc-control-deck-20261228c">
-<link rel="stylesheet" href="/holo.css?v=ffgc-holo-cinematic-20261228a">
+<link rel="stylesheet" href="/god-admin3.css?v=god-admin-holo-v3-20261228">
 </head>
 
 <body>
@@ -264,8 +263,8 @@
 
   <div class="sectionHeading">
     <div>
-      <small>PRIVATE / AUTHORIZED ACCESS</small>
-      <h2>👑 Control Center</h2>
+      <small>FFGC2K26 / SECURE ADMINISTRATOR ACCESS</small>
+      <h2>✦ GOD ADMIN <span class="ga-heading-mark">CONTROL DECK</span></h2>
     </div>
 
     <button class="ghost" id="logout">
@@ -455,10 +454,10 @@
 
     </div>
 
-    <h3 class="adminSub">📢 Announcement Controls</h3>
+    <h3 class="adminSub" data-ga-target="communications">📢 Announcement Controls</h3>
     <div id="adminAnnouncements" class="adminList"></div>
 
-    <h3 class="adminSub">
+    <h3 class="adminSub" data-ga-target="communications">
       🛡️ FFGC2K26 SUPPORT — PRIVATE INBOX
     </h3>
 
@@ -492,7 +491,7 @@
       </div>
     </div>
 
-    <h3 class="adminSub">
+    <h3 class="adminSub" data-ga-target="members">
       👤 Member Profile 2.0 Control
     </h3>
 
@@ -506,7 +505,7 @@
       <div id="profileEditor"></div>
     </div>
 
-    <h3 class="adminSub">⚔️ Team Control Center</h3>
+    <h3 class="adminSub" data-ga-target="members">⚔️ Team Control Center</h3>
 
     <div class="adminCard">
       <form id="teamCreateForm" class="form">
@@ -522,7 +521,7 @@
 
     <div id="teamAdminList" class="adminList"></div>
 
-    <h3 class="adminSub">🌟 Hall of Spotlight</h3>
+    <h3 class="adminSub" data-ga-target="spotlight">🌟 Hall of Spotlight</h3>
 
     <div class="adminCard">
       <form id="spotlightForm" class="form">
@@ -583,7 +582,7 @@
 
     <div id="spotlightAdminList" class="adminList"></div>
 
-    <h3 class="adminSub">
+    <h3 class="adminSub" data-ga-target="voting">
       ⚖️ Decision Chamber Control
     </h3>
 
@@ -592,16 +591,16 @@
       id="chamberAdmin"
     ></div>
 
-    <h3 class="adminSub">♟ Arcade Scorecard Control</h3>
+    <h3 class="adminSub" data-ga-target="arcade">♟ Arcade Scorecard Control</h3>
     <div class="adminCard" id="arcadeAdminControl">
       <p class="muted">Edit each member's played, wins, losses and draws. Arcade points and winning percentage are calculated automatically.</p>
       <div id="arcadeAdminScores">Loading Arcade scorecards…</div>
     </div>
 
-    <h3 class="adminSub">Members &amp; Points</h3>
+    <h3 class="adminSub" data-ga-target="members">Members &amp; Points</h3>
     <div id="adminMembers" class="adminList"></div>
 
-    <h3 class="adminSub">
+    <h3 class="adminSub" data-ga-target="voting">
       🔴 Elimination Poll Control
     </h3>
 
@@ -614,14 +613,14 @@
       </p>
     </div>
 
-    <h3 class="adminSub">♛ Featured VIP Support Requests</h3>
+    <h3 class="adminSub" data-ga-target="requests">♛ Featured VIP Support Requests</h3>
     <div class="adminCard" id="fvipAdminRequests"><p class="muted">Loading Featured VIP requests…</p></div>
 
-    <h3 class="adminSub">Poll Controls</h3>
+    <h3 class="adminSub" data-ga-target="voting">Poll Controls</h3>
     <div class="adminCard"><h4>♛ Featured VIP Poll Requests</h4><div id="fvipAdminPollRequests"><p class="muted">Loading poll requests…</p></div></div>
     <div id="adminPolls" class="adminList"></div>
 
-    <h3 class="adminSub">
+    <h3 class="adminSub" data-ga-target="voting">
       👑 Nomination Control Center
     </h3>
 
@@ -635,7 +634,7 @@
       class="adminList"
     ></div>
 
-    <h3 class="adminSub">📅 Daily Check-In Penalties</h3>
+    <h3 class="adminSub" data-ga-target="checkin">📅 Daily Check-In Penalties</h3>
     <div class="adminCard">
       <p class="muted">Members who missed a check-in appear here from the following day. No points are deducted automatically.</p>
       <button type="button" id="refreshCheckIns" class="ghost">Refresh Pending List</button>
@@ -649,10 +648,10 @@
       <div id="checkInHistory" class="adminList"></div>
     </div>
 
-    <h3 class="adminSub">Task Controls</h3>
+    <h3 class="adminSub" data-ga-target="tasks">Task Controls</h3>
     <div id="adminTasks" class="adminList"></div>
 
-    <h3 class="adminSub">Activity History</h3>
+    <h3 class="adminSub" data-ga-target="activity">Activity History</h3>
     <div id="history" class="adminList"></div>
 
   </div>
@@ -676,8 +675,7 @@
 
 <!-- MAIN APPLICATION SCRIPTS -->
 
-<script src="/holo.js?v=ffgc-holo-cinematic-20261228a"></script>
-<script src="/app.js?v=activity-history-checkin-fix-20261220b"></script><script src="/fvip-support.js?v=20261220c"></script><script src="/god-admin3.js?v=ffgc-control-deck-20261228c"></script>
+<script src="/app.js?v=activity-history-checkin-fix-20261220b"></script><script src="/fvip-support.js?v=20261220c"></script><script src="/god-admin3.js?v=god-admin-holo-v3-20261228"></script>
 <script src="/chess.min.js?v=chess-selfhost-20261209a"></script>
 <script src="/arcade.js?v=room-setup-countdown-20261217"></script>
 <script src="/chamber.js"></script>
