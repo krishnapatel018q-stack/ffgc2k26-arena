@@ -39,19 +39,23 @@ const content={};
 modules.forEach((item,index)=>{
  const [key,icon,label,description]=item;
  const number=String(index+1).padStart(2,'0');
- const button=document.createElement('button');
- button.type='button';
- button.className='fx-nav-item'+(index===0?' is-active':'');
- button.dataset.gaPage=key;
- button.innerHTML='<span class="fx-nav-icon">'+icon+'</span><span>'+label+'</span><small>'+number+'</small>';
- nav.appendChild(button);
+ // These three navigation buttons are intentionally removed from both
+ // desktop and mobile navigation. Their content panels remain intact.
+ if(!['checkin','tasks','activity'].includes(key)){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='fx-nav-item'+(index===0?' is-active':'');
+  button.dataset.gaPage=key;
+  button.innerHTML='<span class="fx-nav-icon">'+icon+'</span><span>'+label+'</span><small>'+number+'</small>';
+  nav.appendChild(button);
 
- const mobileButton=document.createElement('button');
- mobileButton.type='button';
- mobileButton.className='fx-mobile-item'+(index===0?' is-active':'');
- mobileButton.dataset.gaPage=key;
- mobileButton.textContent=label;
- mobile.appendChild(mobileButton);
+  const mobileButton=document.createElement('button');
+  mobileButton.type='button';
+  mobileButton.className='fx-mobile-item'+(index===0?' is-active':'');
+  mobileButton.dataset.gaPage=key;
+  mobileButton.textContent=label;
+  mobile.appendChild(mobileButton);
+ }
 
  const panel=document.createElement('section');
  panel.className='fx-page'+(index===0?' is-active':'');
@@ -155,25 +159,10 @@ function activate(key){
  shell.querySelectorAll('[data-ga-page]').forEach(button=>button.classList.toggle('is-active',button.dataset.gaPage===key));
  shell.dataset.activePage=key;
 }
-// Delete and recreate the three navigation controls with direct, fixed routes.
-function resetNavButton(oldButton,key,label,kind){
- const fresh=oldButton.cloneNode(true);
- fresh.dataset.gaPage=key;
- if(kind==='desktop')fresh.innerHTML='<span class="fx-nav-icon">'+({checkin:'✓',tasks:'▤',activity:'≋'}[key])+'</span><span>'+label+'</span><small>'+({checkin:'07',tasks:'04',activity:'13'}[key])+'</small>';
- else fresh.textContent=label;
- oldButton.replaceWith(fresh);
- fresh.addEventListener('click',()=>activate(key));
-}
-[['checkin','Daily Check-In'],['tasks','Tasks'],['activity','Activity History']].forEach(([key,label])=>{
- const desktop=nav.querySelector('[data-ga-page="'+key+'"]');
- const compact=mobile.querySelector('[data-ga-page="'+key+'"]');
- if(desktop)resetNavButton(desktop,key,label,'desktop');
- if(compact)resetNavButton(compact,key,label,'mobile');
-});
-shell.querySelectorAll('.fx-nav-item:not([data-ga-page="checkin"]):not([data-ga-page="tasks"]):not([data-ga-page="activity"]),.fx-mobile-item:not([data-ga-page="checkin"]):not([data-ga-page="tasks"]):not([data-ga-page="activity"])').forEach(button=>{
+// Remaining navigation buttons each route directly to their own panel.
+shell.querySelectorAll('.fx-nav-item,.fx-mobile-item').forEach(button=>{
  button.addEventListener('click',()=>activate(button.dataset.gaPage));
 });
-shell.querySelectorAll('[data-ga-quick]').forEach(button=>button.addEventListener('click',()=>activate(button.dataset.gaQuick)));
 const search=shell.querySelector('#gaQuickSearch');
 search.addEventListener('input',()=>{
  const query=search.value.trim().toLowerCase();
