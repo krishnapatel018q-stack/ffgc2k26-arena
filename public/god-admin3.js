@@ -95,7 +95,7 @@ const isolatedNodes=new Set();
 function resetModule(target,headingSelector,bodySelector,resolveBody,validate){
  const heading=dashboard.querySelector(headingSelector);
  const anchor=dashboard.querySelector(bodySelector);
- const body=resolveBody(anchor);
+ const body=anchor?resolveBody(anchor):null;
  if(!content[target]||!heading||!anchor||!body||!validate(body)){
   console.error('[God Admin] Reset validation failed:',target);
   return false;
