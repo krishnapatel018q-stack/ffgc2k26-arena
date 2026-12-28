@@ -88,12 +88,45 @@ move(dashboard.querySelector(':scope > .confession-launch-card'),'confession');
 move(dashboard.querySelector(':scope > #confessionAdminDedicated'),'confession');
 move(dashboard.querySelector(':scope > .eventverse-admin-launch'),'eventverse');
 
-// Place each section using its explicit data-ga-target. Traverse siblings
-// from each heading instead of assuming the heading is a direct dashboard child.
-// This keeps Check-In, Tasks and Activity History isolated in their own panels.
+// Route the three historically-confused modules by their exact DOM IDs.
+// Do not infer their content from sibling order: their data/render targets must
+// stay paired with their own heading and original node (IDs/listeners preserved).
+const isolatedTargets=new Set(['checkin','tasks','activity']);
+const isolatedNodes=new Set();
+function moveIsolatedSection(target, headingSelector, bodySelector, validateBody){
+ const heading=dashboard.querySelector(headingSelector);
+ const body=heading?.nextElementSibling;
+ if(!heading || !body || !body.matches(bodySelector) || !validateBody(body)){
+  console.error('[God Admin] Module structure check failed:',target);
+  return false;
+ }
+ const section=document.createElement('section');
+ section.className='fx-admin-section';
+ section.dataset.gaSection=target;
+ section.append(heading,body);
+ content[target].appendChild(section);
+ isolatedNodes.add(heading);
+ isolatedNodes.add(body);
+ return true;
+}
+const isolatedOk=[
+ moveIsolatedSection('checkin','h3.adminSub[data-ga-target="checkin"]','.adminCard',node=>
+  !!node.querySelector('#checkInTodayList') &&
+  !!node.querySelector('#checkInPendingList') &&
+  !!node.querySelector('#checkInHistory')),
+ moveIsolatedSection('tasks','h3.adminSub[data-ga-target="tasks"]','#adminTasks',node=>
+  node.id==='adminTasks'),
+ moveIsolatedSection('activity','h3.adminSub[data-ga-target="activity"]','#history',node=>
+  node.id==='history')
+];
+if(isolatedOk.some(ok=>!ok)){
+ console.error('[God Admin] One or more isolated modules could not be safely moved.');
+}
+// Other admin modules keep their existing data-ga-target grouping.
 const sectionHeadings=[...dashboard.querySelectorAll('h3.adminSub[data-ga-target]')];
 sectionHeadings.forEach(heading=>{
  const target=heading.dataset.gaTarget;
+ if(isolatedTargets.has(target)||isolatedNodes.has(heading))return;
  const section=document.createElement('section');
  section.className='fx-admin-section';
  section.dataset.gaSection=target;
