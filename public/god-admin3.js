@@ -88,28 +88,23 @@ move(dashboard.querySelector(':scope > .confession-launch-card'),'confession');
 move(dashboard.querySelector(':scope > #confessionAdminDedicated'),'confession');
 move(dashboard.querySelector(':scope > .eventverse-admin-launch'),'eventverse');
 
-// Each admin section has an explicit data-ga-target in index.html.
-// Group the heading with its following controls until the next section heading.
-let activeGroup=[];
-const groups=[];
-[...dashboard.children].filter(node=>node!==shell).forEach(node=>{
- if(node.matches('h3.adminSub[data-ga-target]')){
-  if(activeGroup.length)groups.push(activeGroup);
-  activeGroup=[node];
- }else if(activeGroup.length){
-  activeGroup.push(node);
- }
-});
-if(activeGroup.length)groups.push(activeGroup);
-
-groups.forEach(nodes=>{
- const heading=nodes[0];
+// Place each section using its explicit data-ga-target. Traverse siblings
+// from each heading instead of assuming the heading is a direct dashboard child.
+// This keeps Check-In, Tasks and Activity History isolated in their own panels.
+const sectionHeadings=[...dashboard.querySelectorAll('h3.adminSub[data-ga-target]')];
+sectionHeadings.forEach(heading=>{
  const target=heading.dataset.gaTarget;
  const section=document.createElement('section');
  section.className='fx-admin-section';
  section.dataset.gaSection=target;
- nodes.forEach(node=>section.appendChild(node));
- move(section,content[target]?target:'system');
+ let node=heading;
+ while(node && !(node!==heading && node.matches('h3.adminSub[data-ga-target]'))){
+  const next=node.nextElementSibling;
+  section.appendChild(node);
+  node=next;
+ }
+ if(content[target])content[target].appendChild(section);
+ else content.system.appendChild(section);
 });
 
 // Quick navigation is generated from the same module registry as the sidebar.
