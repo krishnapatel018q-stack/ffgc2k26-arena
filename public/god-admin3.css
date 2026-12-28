@@ -3,7 +3,7 @@
 #godAdminCommandCenter *{box-sizing:border-box}
 #godAdminCommandCenter:before{content:"";position:absolute;inset:-12px;z-index:-1;border-radius:30px;pointer-events:none;background:radial-gradient(ellipse at 12% 0%,#176b7930,transparent 34%),radial-gradient(ellipse at 90% 7%,#6553a52b,transparent 33%)}
 #godAdminCommandCenter .fx-admin-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 18px;border:1px solid #263b53;border-radius:17px;background:linear-gradient(105deg,#111d2d,#0c1420 65%,#15172a);box-shadow:0 15px 35px #0005}
-#godAdminCommandCenter .fx-brand{display:flex;align-items:center;gap:12px}.fx-brand-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #55d9d777;border-radius:13px;background:linear-gradient(145deg,#173f51,#1d2444);color:#b5ffff;font-size:23px;font-weight:950}
+#godAdminCommandCenter .fx-brand{display:flex;align-items:center;gap:12px}#godAdminCommandCenter .fx-brand-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #55d9d777;border-radius:13px;background:linear-gradient(145deg,#173f51,#1d2444);color:#b5ffff;font-size:23px;font-weight:950}
 #godAdminCommandCenter .fx-brand span{display:block;color:#7f9ab5;font-size:8px;font-weight:900;letter-spacing:2px}
 #godAdminCommandCenter .fx-brand strong{display:block;margin-top:4px;color:#f1f7ff;font-size:15px;letter-spacing:1.5px}
 #godAdminCommandCenter .fx-brand strong i{font-style:normal;color:#54e4df}
