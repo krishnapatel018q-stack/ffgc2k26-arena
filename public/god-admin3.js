@@ -231,7 +231,7 @@ async function refreshOverview(){
   ];
   const metricsRoot=shell.querySelector('#gaOverviewMetrics');
   if(metricsRoot)metricsRoot.innerHTML=metrics.map(item=>'<article><small>'+item[0]+'</small><strong>'+item[1].toLocaleString('en-IN')+'</strong><span>'+item[2]+'</span></article>').join('');
-  const history=(data.history||[]).slice(-5).reverse();
+  const history=(data.history||[]).slice(0,5);
   const activityRoot=shell.querySelector('#gaRecentActivity');
   if(activityRoot)activityRoot.innerHTML=history.map(item=>'<div class="fx-activity-row"><strong>'+escapeHtml(item.action||'Admin activity')+'</strong><span>'+escapeHtml(item.detail||'')+'</span><time>'+(item.at?new Date(item.at).toLocaleString():'Time unavailable')+'</time></div>').join('')||'<p class="fx-overview-empty">No administrative activity recorded yet.</p>';
   const mode=data.settings?.siteMode||'unknown';
