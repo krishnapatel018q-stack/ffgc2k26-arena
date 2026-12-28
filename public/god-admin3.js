@@ -88,40 +88,34 @@ move(dashboard.querySelector(':scope > .confession-launch-card'),'confession');
 move(dashboard.querySelector(':scope > #confessionAdminDedicated'),'confession');
 move(dashboard.querySelector(':scope > .eventverse-admin-launch'),'eventverse');
 
-// Route the three historically-confused modules by their exact DOM IDs.
-// Do not infer their content from sibling order: their data/render targets must
-// stay paired with their own heading and original node (IDs/listeners preserved).
+// COMPLETE RESET of the three affected module bodies. Locate content by IDs,
+// then move the original nodes (never clone renderer targets or listeners).
 const isolatedTargets=new Set(['checkin','tasks','activity']);
 const isolatedNodes=new Set();
-function moveIsolatedSection(target, headingSelector, bodySelector, validateBody){
+function resetModule(target,headingSelector,bodySelector,resolveBody,validate){
  const heading=dashboard.querySelector(headingSelector);
- const body=heading?.nextElementSibling;
- if(!heading || !body || !body.matches(bodySelector) || !validateBody(body)){
-  console.error('[God Admin] Module structure check failed:',target);
+ const anchor=dashboard.querySelector(bodySelector);
+ const body=resolveBody(anchor);
+ if(!content[target]||!heading||!anchor||!body||!validate(body)){
+  console.error('[God Admin] Reset validation failed:',target);
   return false;
  }
  const section=document.createElement('section');
  section.className='fx-admin-section';
  section.dataset.gaSection=target;
  section.append(heading,body);
- content[target].appendChild(section);
+ content[target].replaceChildren(section);
  isolatedNodes.add(heading);
  isolatedNodes.add(body);
  return true;
 }
 const isolatedOk=[
- moveIsolatedSection('checkin','h3.adminSub[data-ga-target="checkin"]','.adminCard',node=>
-  !!node.querySelector('#checkInTodayList') &&
-  !!node.querySelector('#checkInPendingList') &&
-  !!node.querySelector('#checkInHistory')),
- moveIsolatedSection('tasks','h3.adminSub[data-ga-target="tasks"]','#adminTasks',node=>
-  node.id==='adminTasks'),
- moveIsolatedSection('activity','h3.adminSub[data-ga-target="activity"]','#history',node=>
-  node.id==='history')
+ resetModule('checkin','h3.adminSub[data-ga-target="checkin"]','#checkInTodayList',node=>node.closest('.adminCard'),node=>
+  !!node.querySelector('#checkInTodayList')&&!!node.querySelector('#checkInPendingList')&&!!node.querySelector('#checkInHistory')),
+ resetModule('tasks','h3.adminSub[data-ga-target="tasks"]','#adminTasks',node=>node,node=>node.id==='adminTasks'),
+ resetModule('activity','h3.adminSub[data-ga-target="activity"]','#history',node=>node,node=>node.id==='history')
 ];
-if(isolatedOk.some(ok=>!ok)){
- console.error('[God Admin] One or more isolated modules could not be safely moved.');
-}
+if(isolatedOk.some(ok=>!ok))console.error('[God Admin] One or more module resets failed validation.');
 // Other admin modules keep their existing data-ga-target grouping.
 const sectionHeadings=[...dashboard.querySelectorAll('h3.adminSub[data-ga-target]')];
 sectionHeadings.forEach(heading=>{
@@ -162,11 +156,26 @@ function activate(key){
  shell.dataset.activePage=key;
 }
 shell.addEventListener('click',event=>{
- const button=event.target.closest('[data-ga-page],[data-ga-quick]');
- if(!button)return;
- activate(button.dataset.gaPage||button.dataset.gaQuick);
+ const// Delete and recreate the three navigation controls with direct, fixed routes.
+function resetNavButton(oldButton,key,label,kind){
+ const fresh=oldButton.cloneNode(true);
+ fresh.dataset.gaPage=key;
+ if(kind==='desktop')fresh.innerHTML='<span class="fx-nav-icon">'+({checkin:'✓',tasks:'▤',activity:'≋'}[key])+'</span><span>'+label+'</span><small>'+({checkin:'07',tasks:'04',activity:'13'}[key])+'</small>';
+ else fresh.textContent=label;
+ oldButton.replaceWith(fresh);
+ fresh.addEventListener('click',()=>activate(key));
+}
+[['checkin','Daily Check-In'],['tasks','Tasks'],['activity','Activity History']].forEach(([key,label])=>{
+ const desktop=nav.querySelector('[data-ga-page="'+key+'"]');
+ const compact=mobile.querySelector('[data-ga-page="'+key+'"]');
+ if(desktop)resetNavButton(desktop,key,label,'desktop');
+ if(compact)resetNavButton(compact,key,label,'mobile');
 });
-const search=shell.querySelector('#gaQuickSearch');
+shell.querySelectorAll('.fx-nav-item:not([data-ga-page="checkin"]):not([data-ga-page="tasks"]):not([data-ga-page="activity"]),.fx-mobile-item:not([data-ga-page="checkin"]):not([data-ga-page="tasks"]):not([data-ga-page="activity"])').forEach(button=>{
+ button.addEventListener('click',()=>activate(button.dataset.gaPage));
+});
+shell.querySelectorAll('[data-ga-quick]').forEach(button=>button.addEventListener('click',()=>activate(button.dataset.gaQuick)));
+ch');
 search.addEventListener('input',()=>{
  const query=search.value.trim().toLowerCase();
  shell.querySelectorAll('.fx-nav-item,.fx-mobile-item').forEach(button=>{
