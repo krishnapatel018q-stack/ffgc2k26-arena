@@ -108,3 +108,64 @@
 #godAdminCommandCenter .fx-page-heading h3{font-size:clamp(23px,3vw,31px)!important;letter-spacing:-.04em!important}
 #godAdminCommandCenter .fx-admin-section{background:rgba(16,27,49,.58)!important;border:1px solid rgba(111,190,255,.18)!important;border-radius:17px!important;padding:16px!important}
 @media(max-width:700px){#admin .adminGrid{grid-template-columns:1fr!important}#admin>.sectionHeading{padding:16px!important}#admin .adminGrid>.adminCard{padding:16px!important}#godAdminCommandCenter .fx-admin-intro{min-height:150px!important}}
+
+
+/* Holo Control Deck — structural navigation and module layout */
+#godAdminCommandCenter{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+#godAdminCommandCenter .fx-admin-topline{padding:17px 20px;border-radius:20px;background:linear-gradient(115deg,#101b35,#11152c 58%,#24183e);border-color:#4d4b82;box-shadow:0 18px 48px #02040caa}
+#godAdminCommandCenter .fx-brand-mark{width:48px;height:48px;border-radius:15px;border-color:#7b6cff;background:linear-gradient(145deg,#173c5b,#3a2261);color:#9ef6ff;box-shadow:0 0 25px #6a58ff55}
+#godAdminCommandCenter .fx-brand span{font-size:9px;letter-spacing:2.1px;color:#8ea6d1}
+#godAdminCommandCenter .fx-brand strong{font-size:16px;letter-spacing:1.6px}
+#godAdminCommandCenter .fx-brand strong i{color:#a88aff;font-style:normal}
+#godAdminCommandCenter .fx-admin-intro{min-height:205px;padding:30px 34px;border-radius:24px;border-color:#554b91;background:radial-gradient(ellipse at 82% 15%,#814aff3b,transparent 37%),radial-gradient(ellipse at 18% 100%,#19cce52a,transparent 42%),linear-gradient(115deg,#102b48,#171a3b 57%,#291b4b);box-shadow:0 25px 60px #0007,inset 0 1px #ffffff16}
+#godAdminCommandCenter .fx-admin-intro:after{opacity:.32;background-size:26px 26px}
+#godAdminCommandCenter .fx-eyebrow{font-size:10px;color:#75f0ff;letter-spacing:2.6px}
+#godAdminCommandCenter .fx-admin-intro h2{font-size:clamp(31px,5vw,52px);letter-spacing:-2px}
+#godAdminCommandCenter .fx-admin-intro h2 span{color:#b28aff}
+#godAdminCommandCenter .fx-admin-intro p{font-size:13px;color:#c1c9e6}
+#godAdminCommandCenter .fx-intro-orbit{width:132px;height:132px;border-color:#a58bff88;background:radial-gradient(circle,#a58bff30,transparent 70%);box-shadow:0 0 55px #9a69ff38,inset 0 0 30px #63eaff1c}
+#godAdminCommandCenter .fx-intro-orbit:before,#godAdminCommandCenter .fx-intro-orbit:after{border-color:#9e8cff75}
+#godAdminCommandCenter .fx-intro-orbit b{color:#e6ddff;text-shadow:0 0 28px #a88aff}
+#godAdminCommandCenter .fx-admin-layout{grid-template-columns:250px minmax(0,1fr);gap:16px}
+#godAdminCommandCenter .fx-sidebar{min-height:740px;border-radius:21px;padding:15px;background:linear-gradient(180deg,#111a33,#0b1022);border-color:#45416e}
+#godAdminCommandCenter .fx-sidebar-label{font-size:9px;color:#9a8bc9;letter-spacing:2.1px}
+#godAdminCommandCenter .fx-nav{gap:7px}
+#godAdminCommandCenter .fx-nav-item{min-height:48px;border-radius:13px;font-size:12px;color:#b5bfdc;padding:9px 11px}
+#godAdminCommandCenter .fx-nav-item.is-active{background:linear-gradient(105deg,#173d59,#30204f);border-color:#6c61ba;box-shadow:inset 3px 0 #6cecff,0 8px 24px #03051077;color:#fff}
+#godAdminCommandCenter .fx-nav-icon{width:30px;height:30px;flex-basis:30px;border-radius:10px;background:#18284a;border-color:#5a5790;color:#8defff}
+#godAdminCommandCenter .fx-nav-item small{color:#8e8ab7}
+#godAdminCommandCenter .fx-workspace{min-height:740px;padding:20px;border-radius:21px;background:linear-gradient(150deg,#0d152b,#0a1020 70%);border-color:#46416e}
+#godAdminCommandCenter .fx-page-heading{padding:4px 3px 18px;margin-bottom:20px;border-color:#39365e}
+#godAdminCommandCenter .fx-page-heading>div:first-child>span{color:#78edff;font-size:9px;letter-spacing:2.1px}
+#godAdminCommandCenter .fx-page-heading h3{font-size:clamp(23px,3vw,32px);letter-spacing:-1px}
+#godAdminCommandCenter .fx-page-heading p{font-size:12px;color:#a1accb}
+#godAdminCommandCenter .fx-page-code{color:#9586c9}
+#godAdminCommandCenter .fx-page-content{gap:18px}
+#godAdminCommandCenter .fx-admin-section{gap:13px;padding:18px;border:1px solid #34345f;border-radius:18px;background:linear-gradient(145deg,#141d38b8,#10152bb8);box-shadow:0 15px 36px #0003}
+#godAdminCommandCenter .fx-admin-section>.adminSub{font-size:14px;color:#dce5ff;letter-spacing:.035em}
+#godAdminCommandCenter .fx-page-content .adminCard{padding:19px;border-radius:17px;border-color:#45416f;background:linear-gradient(145deg,#1a2442,#11182e);box-shadow:0 14px 35px #02040b66,inset 0 1px #ffffff0a}
+#godAdminCommandCenter .fx-page-content .adminCard h3{font-size:16px;letter-spacing:-.2px}
+#godAdminCommandCenter .fx-page-content .adminCard button{min-height:42px;border-radius:11px}
+#godAdminCommandCenter .fx-page-content .adminList{display:grid;gap:9px}
+#godAdminCommandCenter .fx-quick-grid{display:grid;gap:12px;margin-bottom:18px}
+#godAdminCommandCenter .fx-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#dfe8ff;font-size:11px;font-weight:950;letter-spacing:1.8px}
+#godAdminCommandCenter .fx-quick-heading small{color:#8e8bb8;font-size:8px;letter-spacing:1.2px}
+#godAdminCommandCenter .fx-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#godAdminCommandCenter .fx-quick-card{display:grid;gap:9px;min-width:0;min-height:112px;padding:15px;text-align:left;border:1px solid #554b87;border-radius:16px;background:linear-gradient(145deg,#1d2143,#15142d 70%,#24163d);color:#f5f1ff;box-shadow:inset 0 1px #ffffff10,0 12px 28px #0004;transition:transform .22s,border-color .22s,box-shadow .22s}
+#godAdminCommandCenter .fx-quick-card:hover{transform:translateY(-3px);border-color:#80eaff;box-shadow:0 15px 35px #0006,0 0 24px #7c6bff22}
+#godAdminCommandCenter .fx-quick-card>span{font-size:23px;color:#a9f3ff}
+#godAdminCommandCenter .fx-quick-card strong{font-size:12px;line-height:1.3}
+#godAdminCommandCenter .fx-quick-card small{font-size:8px;font-weight:900;letter-spacing:1.2px;color:#a99ad8}
+#godAdminCommandCenter .fx-page-content .adminSub:after{height:2px;background:linear-gradient(90deg,#66eaff,#9876ff,transparent)}
+#godAdminCommandCenter .fx-page-content input,#godAdminCommandCenter .fx-page-content textarea,#godAdminCommandCenter .fx-page-content select{min-height:42px;border-radius:10px!important;color:#f3f4ff!important}
+#godAdminCommandCenter .fx-page-content button.primary,#godAdminCommandCenter .fx-page-content button[type=submit]{background:linear-gradient(110deg,#176e91,#6044a2)!important;border:1px solid #69dfff!important}
+#godAdminCommandCenter .fx-page-content button.ghost{background:#1c2747!important;border:1px solid #59548c!important;color:#e7e2ff!important}
+#godAdminCommandCenter .fx-page-content button.danger{background:linear-gradient(110deg,#54253f,#7e315b)!important;border:1px solid #b05b86!important}
+#godAdminCommandCenter .fx-page-content [hidden]{display:none!important}
+#godAdminCommandCenter .fx-admin-section[data-ga-section="spotlight"]{background:transparent;border-color:transparent;box-shadow:none;padding:0}
+#godAdminCommandCenter .fx-admin-section[data-ga-section="spotlight"]>.adminCard{background:initial!important;border:initial!important;border-radius:initial!important;box-shadow:initial!important;padding:initial!important}
+#godAdminCommandCenter .fx-admin-section[data-ga-section="spotlight"]>.adminCard:before{display:none!important}
+@media(max-width:900px){#godAdminCommandCenter .fx-admin-layout{grid-template-columns:205px minmax(0,1fr)}#godAdminCommandCenter .fx-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#godAdminCommandCenter .fx-admin-topline{padding:14px;gap:12px}#godAdminCommandCenter .fx-admin-intro{min-height:150px;padding:21px}#godAdminCommandCenter .fx-intro-orbit{width:76px;height:76px;flex:0 0 76px}#godAdminCommandCenter .fx-intro-orbit b{font-size:29px}#godAdminCommandCenter .fx-admin-layout{display:block}#godAdminCommandCenter .fx-sidebar{display:none}#godAdminCommandCenter .fx-workspace{min-height:0;padding:13px}#godAdminCommandCenter .fx-mobile-nav{display:flex;gap:7px;overflow-x:auto;padding:0 0 14px;margin-bottom:14px;scrollbar-width:thin}#godAdminCommandCenter .fx-mobile-item{flex:0 0 auto;padding:10px 13px;border:1px solid #45416e;border-radius:11px;background:#151b34;color:#bfc8e5;font-size:10px;font-weight:850;white-space:nowrap}#godAdminCommandCenter .fx-mobile-item.is-active{border-color:#79eaff;background:linear-gradient(105deg,#17465d,#39245e);color:white;box-shadow:0 0 18px #67eaff22}#godAdminCommandCenter .fx-page-heading{padding-bottom:14px}#godAdminCommandCenter .fx-page-code{display:none}#godAdminCommandCenter .fx-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#godAdminCommandCenter .fx-quick-card{min-height:104px;padding:13px}#godAdminCommandCenter .fx-admin-section{padding:13px}#godAdminCommandCenter .fx-page-content .adminCard{padding:15px}}
+@media(max-width:380px){#godAdminCommandCenter .fx-secure{font-size:7px}#godAdminCommandCenter .fx-brand strong{font-size:13px}#godAdminCommandCenter .fx-quick-actions{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#godAdminCommandCenter *{animation:none!important;transition:none!important}}
