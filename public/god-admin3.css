@@ -269,3 +269,9 @@
 }
 @media(max-width:360px){#godAdminCommandCenter .fx-overview-metrics{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#godAdminCommandCenter .fx-page{animation:none!important}}
+
+/* Keep the legacy Spotlight region outside the redesigned shell untouched. */
+#admin{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;color:inherit!important}
+#admin:before{display:none!important}
+#godAdminCommandCenter{position:relative;isolation:isolate;overflow:hidden;padding:0 0 2px;background:radial-gradient(ellipse at 4% 0%,rgba(55,180,218,.16),transparent 38%),radial-gradient(ellipse at 100% 18%,rgba(143,87,237,.17),transparent 35%),#070a16;border:1px solid rgba(107,187,255,.35);border-radius:26px;box-shadow:0 35px 100px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05);color:#f3f7ff}
+#godAdminCommandCenter:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.24;background-image:linear-gradient(rgba(114,182,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(114,182,255,.08) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
