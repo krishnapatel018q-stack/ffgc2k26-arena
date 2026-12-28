@@ -155,8 +155,7 @@ function activate(key){
  shell.querySelectorAll('[data-ga-page]').forEach(button=>button.classList.toggle('is-active',button.dataset.gaPage===key));
  shell.dataset.activePage=key;
 }
-shell.addEventListener('click',event=>{
- const// Delete and recreate the three navigation controls with direct, fixed routes.
+// Delete and recreate the three navigation controls with direct, fixed routes.
 function resetNavButton(oldButton,key,label,kind){
  const fresh=oldButton.cloneNode(true);
  fresh.dataset.gaPage=key;
@@ -175,7 +174,7 @@ shell.querySelectorAll('.fx-nav-item:not([data-ga-page="checkin"]):not([data-ga-
  button.addEventListener('click',()=>activate(button.dataset.gaPage));
 });
 shell.querySelectorAll('[data-ga-quick]').forEach(button=>button.addEventListener('click',()=>activate(button.dataset.gaQuick)));
-ch');
+const search=shell.querySelector('#gaQuickSearch');
 search.addEventListener('input',()=>{
  const query=search.value.trim().toLowerCase();
  shell.querySelectorAll('.fx-nav-item,.fx-mobile-item').forEach(button=>{
