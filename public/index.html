@@ -382,11 +382,17 @@
           <button>Publish</button>
         </form>
         <div class="vip-headline-admin">
-          <h4>VIP Lounge Headlines</h4>
-          <p class="muted">Add short one-liners for the continuously scrolling VIP Lounge LED ticker.</p>
+          <h4>Scrolling Headlines</h4>
+          <p class="muted">Choose whether each headline appears in the VIP Lounge only or on Home for everyone as well.</p>
           <form id="vipHeadlineForm" class="form">
-            <input name="text" maxlength="180" placeholder="Enter VIP Lounge one-liner..." required>
-            <button type="submit">Publish VIP Headline</button>
+            <input name="text" maxlength="180" placeholder="Enter headline one-liner..." required>
+            <label>Headline audience
+              <select name="audience">
+                <option value="vip">VIP Lounge only</option>
+                <option value="everyone">Everyone · Home + VIP Lounge</option>
+              </select>
+            </label>
+            <button type="submit">Publish Headline</button>
           </form>
           <div id="vipHeadlineAdminList" class="vip-headline-admin-list"><p class="muted">Loading VIP headlines…</p></div>
         </div>
