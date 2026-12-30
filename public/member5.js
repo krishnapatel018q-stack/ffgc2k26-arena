@@ -113,8 +113,18 @@
     if (!ticker || !track) return;
     const active = (Array.isArray(headlines) ? headlines : []).filter(x => x && typeof x.text === 'string' && x.text.trim());
     if (!active.length) { ticker.hidden = true; track.innerHTML = ''; return; }
-    const copy = active.map(x => '<span>' + escapeHTML(x.text) + '</span><b>✦</b>').join('');
-    track.innerHTML = '<div class="vip-headline-copy">' + copy + '</div><div class="vip-headline-copy" aria-hidden="true">' + copy + '</div>';
+    const content = active.map(x => '<span>' + escapeHTML(x.text) + '</span><b>✦</b>').join('');
+    track.innerHTML = '<div class="vip-headline-copy">' + content + '</div>';
+    const firstCopy = track.firstElementChild;
+    const viewportWidth = track.parentElement?.clientWidth || 320;
+    let fillPasses = 0;
+    while (firstCopy.scrollWidth < viewportWidth * 1.15 && fillPasses < 16) {
+      firstCopy.insertAdjacentHTML('beforeend', content);
+      fillPasses++;
+    }
+    const secondCopy = firstCopy.cloneNode(true);
+    secondCopy.setAttribute('aria-hidden', 'true');
+    track.appendChild(secondCopy);
     const length = active.reduce((sum,x) => sum + x.text.length, 0);
     track.style.setProperty('--vip-headline-duration', Math.max(18, Math.min(70, 18 + length * 0.16)) + 's');
     ticker.hidden = false;
