@@ -126,7 +126,7 @@
     secondCopy.setAttribute('aria-hidden', 'true');
     track.appendChild(secondCopy);
     const length = active.reduce((sum,x) => sum + x.text.length, 0);
-    track.style.setProperty('--vip-headline-duration', Math.max(75, Math.min(240, firstCopy.scrollWidth / 12)) + 's');
+    track.style.setProperty('--vip-headline-duration', Math.max(150, Math.min(360, firstCopy.scrollWidth / 7.5)) + 's');
     ticker.hidden = false;
   }
 
