@@ -49,6 +49,18 @@
     style.textContent = [
       ".vip-lounge-panel{background:linear-gradient(145deg,#151515,#0b0b0b)!important;border:1px solid #6b5732!important;color:#f4efe5!important}",
       ".vip-lounge-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}",
+      ".vip-headline-ticker{display:flex;align-items:center;gap:12px;min-height:42px;margin:0 0 20px;padding:0 12px;overflow:hidden;border:1px solid #735b2d;border-radius:9px;background:linear-gradient(90deg,#090909,#17130b 48%,#090909);box-shadow:inset 0 0 18px #c59a3b12}",
+      ".vip-headline-ticker[hidden]{display:none!important}",
+      ".vip-headline-live{flex:0 0 auto;display:flex;align-items:center;gap:6px;color:#e5c477;font-size:9px;font-weight:950;letter-spacing:1.5px}",
+      ".vip-headline-live i{width:6px;height:6px;border-radius:50%;background:#63d68a;box-shadow:0 0 9px #63d68a;animation:vipHeadlinePulse 1.4s ease-in-out infinite}",
+      ".vip-headline-window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}",
+      ".vip-headline-track{display:flex;width:max-content;align-items:center;animation:vipHeadlineScroll var(--vip-headline-duration,26s) linear infinite;will-change:transform}",
+      ".vip-headline-copy{display:flex;flex:0 0 auto;align-items:center;gap:30px;padding-right:30px;white-space:nowrap;color:#f1d58f;font-size:12px;font-weight:800;letter-spacing:.45px;text-shadow:0 0 10px #d3a64b33}",
+      ".vip-headline-copy b{color:#9f7a39;font-size:10px}",
+      ".vip-headline-ticker:hover .vip-headline-track{animation-play-state:paused}",
+      "@keyframes vipHeadlineScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}",
+      "@keyframes vipHeadlinePulse{50%{opacity:.35;box-shadow:0 0 2px #63d68a}}",
+      "@media(prefers-reduced-motion:reduce){.vip-headline-track,.vip-headline-live i{animation:none!important}}",
       ".vip-lounge-intro small,.vip-lounge-kicker{color:#d7b875;letter-spacing:2px;font-size:10px;font-weight:800}",
       ".vip-lounge-intro h2{font-size:clamp(27px,4vw,42px);margin:8px 0;color:#ead6a8}",
       ".vip-lounge-intro p{color:#bcb3a2;margin:0;font-size:13px}",
@@ -95,6 +107,19 @@
       '<small class="vip-card-since">VIP SINCE · ' + escapeHTML(since) + '</small></div>';
   }
 
+  function renderVipHeadlines(headlines) {
+    const ticker = $("vipHeadlineTicker");
+    const track = $("vipHeadlineTrack");
+    if (!ticker || !track) return;
+    const active = (Array.isArray(headlines) ? headlines : []).filter(x => x && typeof x.text === 'string' && x.text.trim());
+    if (!active.length) { ticker.hidden = true; track.innerHTML = ''; return; }
+    const copy = active.map(x => '<span>' + escapeHTML(x.text) + '</span><b>✦</b>').join('');
+    track.innerHTML = '<div class="vip-headline-copy">' + copy + '</div><div class="vip-headline-copy" aria-hidden="true">' + copy + '</div>';
+    const length = active.reduce((sum,x) => sum + x.text.length, 0);
+    track.style.setProperty('--vip-headline-duration', Math.max(18, Math.min(70, 18 + length * 0.16)) + 's');
+    ticker.hidden = false;
+  }
+
   function renderVipDirectory() {
     const grid = $("vipDirectoryGrid");
     const featuredHost = $("vipFeatured");
@@ -129,6 +154,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "VIP Lounge could not be loaded");
       vipProfilesCache = Array.isArray(data.profiles) ? data.profiles : [];
+      renderVipHeadlines(data.headlines || []);
       renderVipDirectory();
     } catch (error) {
       grid.innerHTML = '<div class="vip-empty">' + escapeHTML(error.message || "VIP Lounge is temporarily unavailable.") + '</div>';
@@ -1332,7 +1358,7 @@
     shell.append(sidebar, work);
     work.append(top, area);
     area.append(home, heading, main);
-    const vipSection = create("section", "panel v5-section vip-lounge-panel", '<div class="vip-lounge-intro"><div><small>FFGC / EXCLUSIVE MEMBERSHIP</small><h2>VIP LOUNGE</h2><p>The prestige circle of FFGC.</p></div><strong id="vipDirectoryCount" class="vip-lounge-kicker">MEMBER DIRECTORY</strong></div><label class="vip-lounge-search"><input id="vipDirectorySearch" type="search" placeholder="Search VIP members..." aria-label="Search VIP members"></label><div id="vipFeatured"></div><div id="vipDirectoryGrid" class="vip-directory-grid"><div class="vip-empty">Open the VIP Lounge to load members.</div></div>');
+    const vipSection = create("section", "panel v5-section vip-lounge-panel", '<div id="vipHeadlineTicker" class="vip-headline-ticker" aria-label="VIP Lounge live headlines" hidden><span class="vip-headline-live"><i></i> LIVE</span><div class="vip-headline-window"><div id="vipHeadlineTrack" class="vip-headline-track"></div></div></div><div class="vip-lounge-intro"><div><small>FFGC / EXCLUSIVE MEMBERSHIP</small><h2>VIP LOUNGE</h2><p>The prestige circle of FFGC.</p></div><strong id="vipDirectoryCount" class="vip-lounge-kicker">MEMBER DIRECTORY</strong></div><label class="vip-lounge-search"><input id="vipDirectorySearch" type="search" placeholder="Search VIP members..." aria-label="Search VIP members"></label><div id="vipFeatured"></div><div id="vipDirectoryGrid" class="vip-directory-grid"><div class="vip-empty">Open the VIP Lounge to load members.</div></div>');
     vipSection.id = "vipLounge";
     area.appendChild(vipSection);
     vipSection.querySelector("#vipDirectorySearch")?.addEventListener("input", renderVipDirectory);
