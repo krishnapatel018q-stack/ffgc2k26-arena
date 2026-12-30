@@ -1431,6 +1431,46 @@ async function api(req, res, url) {
     return send(res,200,{profile:safeProfile(m,false)});
   }
 
+  // VIP Lounge headlines — persistent, God Admin managed, member-visible.
+  if (route === '/api/vip/headlines') {
+    db.vipHeadlines ||= [];
+    if (req.method === 'GET') {
+      const viewer = memberSession(req);
+      if (!admin && !viewer) return bad(res, 'Member login required', 401);
+      const headlines = db.vipHeadlines.filter(x => admin || x.active !== false);
+      return send(res, 200, { headlines });
+    }
+    if (req.method === 'POST') {
+      if (!admin) return bad(res, 'God Admin authentication required', 403);
+      const action = String(b.action || '');
+      if (action === 'create') {
+        if (!required(b.text, 180)) return bad(res, 'Enter a headline (maximum 180 characters)');
+        const item = { id: crypto.randomUUID(), text: b.text.trim(), active: true, createdAt: new Date().toISOString() };
+        db.vipHeadlines.push(item);
+        log('VIP Lounge headline published', item.text);
+        await save();
+        return send(res, 200, { ok: true, headline: item });
+      }
+      const item = db.vipHeadlines.find(x => x.id === b.id);
+      if (!item) return bad(res, 'VIP headline not found', 404);
+      if (action === 'edit') {
+        if (!required(b.text, 180)) return bad(res, 'Enter a headline (maximum 180 characters)');
+        item.text = b.text.trim();
+        item.updatedAt = new Date().toISOString();
+        log('VIP Lounge headline edited', item.text);
+      } else if (action === 'toggle') {
+        item.active = item.active === false;
+        log('VIP Lounge headline ' + (item.active ? 'enabled' : 'disabled'), item.text);
+      } else if (action === 'delete') {
+        db.vipHeadlines = db.vipHeadlines.filter(x => x.id !== item.id);
+        log('VIP Lounge headline deleted', item.text);
+      } else return bad(res, 'Unknown VIP headline action');
+      await save();
+      return send(res, 200, { ok: true });
+    }
+    return bad(res, 'Method not allowed', 405);
+  }
+
   // VIP Lounge is member-only; private profiles stay private even when VIP-enabled.
   if (route === '/api/vip/lounge' && req.method === 'GET') {
     const viewer=memberSession(req);
@@ -1439,7 +1479,9 @@ async function api(req, res, url) {
       .filter(m=>m.profile?.vipEligible===true && m.profile?.visibility!=='private')
       .map(m=>({id:m.id,name:m.name,photo:m.profile?.photo||'',bio:m.profile?.bio||'',vipSince:m.profile?.vipSince||'',featured:m.profile?.vipFeatured===true}))
       .sort((a,b)=>Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name));
-    return send(res,200,{profiles});
+    db.vipHeadlines ||= [];
+    const headlines = db.vipHeadlines.filter(x => x.active !== false).map(x => ({id:x.id,text:x.text}));
+    return send(res,200,{profiles,headlines});
   }
 
   // PRIVATE SUPPORT: server-enforced per-message 24-hour retention.
