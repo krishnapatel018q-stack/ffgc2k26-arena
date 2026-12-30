@@ -1445,7 +1445,8 @@ async function api(req, res, url) {
       const action = String(b.action || '');
       if (action === 'create') {
         if (!required(b.text, 180)) return bad(res, 'Enter a headline (maximum 180 characters)');
-        const item = { id: crypto.randomUUID(), text: b.text.trim(), active: true, createdAt: new Date().toISOString() };
+        const audience = b.audience === 'everyone' ? 'everyone' : 'vip';
+        const item = { id: crypto.randomUUID(), text: b.text.trim(), audience, active: true, createdAt: new Date().toISOString() };
         db.vipHeadlines.push(item);
         log('VIP Lounge headline published', item.text);
         await save();
@@ -1456,6 +1457,10 @@ async function api(req, res, url) {
       if (action === 'edit') {
         if (!required(b.text, 180)) return bad(res, 'Enter a headline (maximum 180 characters)');
         item.text = b.text.trim();
+        if (b.audience !== undefined) {
+          if (!['vip', 'everyone'].includes(b.audience)) return bad(res, 'Invalid headline audience');
+          item.audience = b.audience;
+        } else item.audience ||= 'vip';
         item.updatedAt = new Date().toISOString();
         log('VIP Lounge headline edited', item.text);
       } else if (action === 'toggle') {
@@ -1480,7 +1485,7 @@ async function api(req, res, url) {
       .map(m=>({id:m.id,name:m.name,photo:m.profile?.photo||'',bio:m.profile?.bio||'',vipSince:m.profile?.vipSince||'',featured:m.profile?.vipFeatured===true}))
       .sort((a,b)=>Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name));
     db.vipHeadlines ||= [];
-    const headlines = db.vipHeadlines.filter(x => x.active !== false).map(x => ({id:x.id,text:x.text}));
+    const headlines = db.vipHeadlines.filter(x => x.active !== false).map(x => ({id:x.id,text:x.text,audience:x.audience || 'vip'}));
     return send(res,200,{profiles,headlines});
   }
 
