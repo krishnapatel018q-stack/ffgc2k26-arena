@@ -1414,6 +1414,9 @@
       spotlightHome.classList.remove("v5-route-hidden");
       spotlightHome.classList.add("ffgc-home-spotlight");
       home.insertBefore(spotlightHome, home.firstChild);
+      // Keep the Everyone headline ticker directly above Hall of Spotlight.
+      const homeTicker = $("homeHeadlineTicker");
+      if (homeTicker) home.insertBefore(homeTicker, spotlightHome);
     }
 
     const sections = [
