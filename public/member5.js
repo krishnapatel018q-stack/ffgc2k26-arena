@@ -151,7 +151,7 @@
 
   async function loadEveryoneHeadlines() {
     const ticker = $("homeHeadlineTicker");
-    if (!ticker || !member) return;
+    if (!ticker) return;
     try {
       const response = await fetch("/api/vip/headlines", {credentials:"same-origin",cache:"no-store"});
       const data = await response.json();
@@ -1175,6 +1175,7 @@
     if (home) home.hidden = key !== "home";
     if (heading) heading.hidden = key === "home";
     if (key === "vip") loadVipLounge();
+    if (key === "home") loadEveryoneHeadlines();
 
     const route = routes.find(item => item[0] === key);
     const label = route?.[2] || "Home";
@@ -1583,6 +1584,7 @@
     openRoute(legacy[hash] || hash || "home");
 
     syncMember(false);
+    loadEveryoneHeadlines();
   }
 
   if (document.readyState === "loading") {
