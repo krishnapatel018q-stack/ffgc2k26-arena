@@ -50,6 +50,7 @@
       ".vip-lounge-panel{background:linear-gradient(145deg,#151515,#0b0b0b)!important;border:1px solid #6b5732!important;color:#f4efe5!important}",
       ".vip-lounge-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}",
       ".vip-headline-ticker{display:flex;align-items:center;gap:12px;min-height:42px;margin:0 0 20px;padding:0 12px;overflow:hidden;border:1px solid #735b2d;border-radius:9px;background:linear-gradient(90deg,#090909,#17130b 48%,#090909);box-shadow:inset 0 0 18px #c59a3b12}",
+      ".home-headline-ticker{margin-top:18px;margin-bottom:24px}",
       ".vip-headline-ticker[hidden]{display:none!important}",
       ".vip-headline-live{flex:0 0 auto;display:flex;align-items:center;gap:6px;color:#e5c477;font-size:9px;font-weight:950;letter-spacing:1.5px}",
       ".vip-headline-live i{width:6px;height:6px;border-radius:50%;background:#63d68a;box-shadow:0 0 9px #63d68a;animation:vipHeadlinePulse 1.4s ease-in-out infinite}",
@@ -107,9 +108,9 @@
       '<small class="vip-card-since">VIP SINCE · ' + escapeHTML(since) + '</small></div>';
   }
 
-  function renderVipHeadlines(headlines) {
-    const ticker = $("vipHeadlineTicker");
-    const track = $("vipHeadlineTrack");
+  function renderVipHeadlines(headlines, tickerId = "vipHeadlineTicker", trackId = "vipHeadlineTrack") {
+    const ticker = $(tickerId);
+    const track = $(trackId);
     if (!ticker || !track) return;
     const active = (Array.isArray(headlines) ? headlines : []).filter(x => x && typeof x.text === 'string' && x.text.trim());
     if (!active.length) { ticker.hidden = true; track.innerHTML = ''; return; }
@@ -146,6 +147,19 @@
     grid.innerHTML = others.map(p => vipCardMarkup(p, false)).join("") ||
       (!featured.length ? '<div class="vip-empty">No VIP members have been added yet.</div>' :
       (query ? '<div class="vip-empty">No other VIP members match this search.</div>' : ""));
+  }
+
+  async function loadEveryoneHeadlines() {
+    const ticker = $("homeHeadlineTicker");
+    if (!ticker || !member) return;
+    try {
+      const response = await fetch("/api/vip/headlines", {credentials:"same-origin",cache:"no-store"});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Headlines unavailable");
+      renderVipHeadlines((data.headlines || []).filter(x => (x.audience || "vip") === "everyone"), "homeHeadlineTicker", "homeHeadlineTrack");
+    } catch (error) {
+      console.warn("Home headlines unavailable:", error);
+    }
   }
 
   async function loadVipLounge() {
@@ -1110,6 +1124,8 @@
         $("v5LoginNotice").hidden = true;
       }
 
+      loadEveryoneHeadlines();
+
       if (welcome && (!previousName || previousName !== profile.name)) {
         showWelcome(profile.name);
         openRoute("home");
@@ -1285,6 +1301,7 @@
         <span aria-hidden="true">✦</span>
         <h1 id="home6Greeting">Welcome back.</h1>
       </div>
+      <div id="homeHeadlineTicker" class="vip-headline-ticker home-headline-ticker" aria-label="FFGC live headlines for everyone" hidden><span class="vip-headline-live"><i></i> LIVE</span><div class="vip-headline-window"><div id="homeHeadlineTrack" class="vip-headline-track"></div></div></div>
       <div class="v5-feature-heading home5-feature-heading">
         <small>✦ QUICK ACCESS / MEMBER DESTINATIONS</small>
         <h2>ENTER THE ARENA</h2>
