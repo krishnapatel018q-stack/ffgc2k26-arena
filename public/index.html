@@ -374,6 +374,10 @@
           >
 
           <textarea name="body" placeholder="Announcement (up to 20,000 characters)" maxlength="20000" required></textarea>
+          <label class="newsSchedulePicker">Schedule announcement (optional)
+            <input id="newsScheduleAt" name="scheduleAt" type="datetime-local">
+            <span class="muted">Leave blank to publish immediately.</span>
+          </label>
           <label class="newsPosterPicker">Attach poster (optional)
             <input id="newsPoster" name="poster" type="file" accept="image/jpeg,image/png,image/webp">
             <span id="newsPosterName" class="muted">No poster selected · JPG, PNG or WEBP · Max 4 MB</span>
