@@ -373,7 +373,7 @@ function publicData(admin, req) {
     locked,
     leaderboard: locked ? [] : ranked().map(entry => { const member=db.members.find(m=>m.id===entry.id); const profile=member?.profile||{}; return {...entry,membershipTier:profile.vipEligible===true?(profile.vipFeatured===true?'featured':'vip'):'normal'}; }),
     tasks: locked ? [] : db.tasks,
-    announcements: locked ? [] : (db.announcements || []).filter(a => !a.hidden).sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned)),
+    announcements: locked ? [] : (db.announcements || []).filter(a => !a.hidden && a.status !== 'scheduled').sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned)),
     polls: locked ? [] : db.polls
       .filter(p => p.status !== 'draft')
       .map(p => ({
@@ -1933,17 +1933,26 @@ async function api(req, res, url) {
       if(!uploaded.ok)return bad(res,'Poster upload failed: '+(await uploaded.text().catch(()=> '')).slice(0,120));
       posterUrl=SUPABASE_URL+'/storage/v1/object/public/'+bucket+'/'+objectPath;
     }
-    db.announcements.unshift({id:crypto.randomUUID(),title:b.title.trim(),body:b.body.trim(),...(posterUrl?{posterUrl}:{}),at:new Date().toISOString()});
-    log('Announcement published',b.title);await save();return send(res,200,{ok:true});
+    const scheduledAt = b.scheduleAt ? new Date(b.scheduleAt) : null;
+    if (b.scheduleAt && (!scheduledAt || !Number.isFinite(scheduledAt.getTime()) || scheduledAt.getTime() <= Date.now())) return bad(res, 'Choose a future date and time for scheduling.');
+    const item = {id:crypto.randomUUID(),title:b.title.trim(),body:b.body.trim(),...(posterUrl?{posterUrl}:{}),at:scheduledAt?null:new Date().toISOString(),status:scheduledAt?'scheduled':'published',...(scheduledAt?{scheduledAt:scheduledAt.toISOString()}:{})};
+    db.announcements.unshift(item);
+    log(scheduledAt?'Announcement scheduled':'Announcement published',b.title+' '+(scheduledAt?'for '+scheduledAt.toISOString():''));
+    await save();return send(res,200,{ok:true,scheduled:!!scheduledAt});
   }
 
   // ANNOUNCEMENT MANAGEMENT — admin only, preserves existing records.
   if (route === '/api/announcement/manage' && req.method === 'POST') {
+    if (!admin) return bad(res, 'God Admin authentication required', 403);
     const list = db.announcements || (db.announcements = []);
     const index = list.findIndex(a => a.id === b.id);
     if (index < 0) return bad(res, 'Announcement not found', 404);
     const a = list[index];
-    if (b.action === 'delete') {
+    if (b.action === 'cancel') {
+      if (a.status !== 'scheduled') return bad(res, 'Only scheduled announcements can be cancelled');
+      list.splice(index, 1);
+      log('Scheduled announcement cancelled', a.title);
+    } else if (b.action === 'delete') {
       list.splice(index, 1);
       log('Announcement deleted', a.title);
     } else if (b.action === 'edit') {
@@ -2222,6 +2231,21 @@ async function api(req, res, url) {
   return bad(res, 'Unknown endpoint', 404);
 }
 
+function publishScheduledAnnouncements() {
+  const now = Date.now();
+  let changed = false;
+  for (const item of (db.announcements || [])) {
+    if (item.status === 'scheduled' && new Date(item.scheduledAt).getTime() <= now) {
+      item.status = 'published';
+      item.at = new Date(now).toISOString();
+      delete item.scheduledAt;
+      log('Scheduled announcement published', item.title);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 // Close auctions independently of visits to the Auction House page.
 // Repair previously closed auctions missing inventory or spotlight entries.
 function settleAuctions() {
@@ -2424,7 +2448,8 @@ const server = http.createServer((req, res) => {
 setInterval(() => {
   const run = async () => {
     const auctionChanged = settleAuctions();
-    if (auctionChanged) await save();
+    const announcementsChanged = publishScheduledAnnouncements();
+    if (auctionChanged || announcementsChanged) await save();
   };
 
   requestQueue = requestQueue
