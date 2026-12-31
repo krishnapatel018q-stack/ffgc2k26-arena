@@ -343,3 +343,27 @@
 
 /* Green styling applies ONLY to the current-rank marker. */
 .arena-current-rank-tag{border-color:#39c77b!important;background:rgba(27,145,79,.2)!important;color:#8af0b2!important;box-shadow:0 0 10px rgba(45,190,110,.13),inset 0 0 8px rgba(39,155,101,.1)!important}
+
+/* Scheduled announcement countdown — isolated to the News section */
+#newsCountdowns{display:grid;gap:14px;margin:0 0 16px}
+.newsCountdownCard{position:relative;overflow:hidden;padding:clamp(18px,3vw,28px);border:1px solid #9c824b;border-radius:18px;background:radial-gradient(ellipse at 50% -30%,#8e6c2d55,transparent 65%),linear-gradient(145deg,#171713,#0b0d12 72%);box-shadow:0 14px 38px #0008,inset 0 1px #e6c87924;isolation:isolate}
+.newsCountdownCard:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,#e6c879aa,transparent 35%,#9c824b66 70%,#e6c879aa);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:newsBorderGlow 5s ease-in-out infinite}
+.newsCountdownSweep{position:absolute;z-index:-1;top:-70%;left:-35%;width:45%;height:240%;background:linear-gradient(90deg,transparent,#e6c8790d,transparent);transform:rotate(24deg);animation:newsSweep 7s ease-in-out infinite}
+.newsCountdownTop,.newsCountdownFooter{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.newsCountdownLive,.newsCountdownLock,.newsCountdownFooter{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#d9c38b}
+.newsCountdownLive{display:flex;align-items:center;gap:8px}
+.newsCountdownLive i{width:7px;height:7px;border-radius:50%;background:#e5c36d;box-shadow:0 0 12px #e5c36d;animation:newsPulse 1.8s ease-in-out infinite}
+.newsCountdownLock{color:#a9a18c}
+.newsCountdownCard h3{margin:22px 0 8px;text-align:center;font-size:clamp(17px,3.6vw,25px);letter-spacing:1.8px;color:#fff3cf}
+.newsCountdownCard>p{margin:0 auto 20px;max-width:540px;text-align:center;color:#bdb7a6;font-size:12px;line-height:1.6}
+.newsCountdownUnits{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,18px);margin:12px 0 20px}
+.newsCountdownUnits>div{min-width:clamp(48px,11vw,78px);padding:12px 6px;border:1px solid #77633b88;border-radius:11px;background:linear-gradient(160deg,#292315,#11120f);text-align:center;box-shadow:inset 0 1px #fff2}
+.newsCountdownUnits strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(23px,5vw,36px);line-height:1.05;color:#f1d58b;text-shadow:0 0 18px #d9b65b55;animation:newsNumberIn .35s ease}
+.newsCountdownUnits small{display:block;margin-top:7px;font-size:8px;letter-spacing:1.2px;color:#a99a73}
+.newsCountdownUnits>b{color:#a18b5b;font-size:20px;margin-top:-14px}
+.newsCountdownFooter{padding-top:13px;border-top:1px solid #78623a55;color:#a99b79;font-size:8px;letter-spacing:1px}
+@keyframes newsPulse{50%{opacity:.45;box-shadow:0 0 3px #e5c36d}}
+@keyframes newsSweep{0%,20%{left:-45%}70%,100%{left:120%}}
+@keyframes newsBorderGlow{50%{opacity:.45}}
+@keyframes newsNumberIn{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.newsCountdownCard:before,.newsCountdownSweep,.newsCountdownLive i,.newsCountdownUnits strong{animation:none!important}}
