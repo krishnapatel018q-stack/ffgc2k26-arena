@@ -1,6 +1,9 @@
 /* Temporary New Year 2K27 intro: session-scoped, with canvas fireworks. */
 (async function(){
  const overlay=document.getElementById('ffgcNewYearIntro');
+ const now=new Date();
+ const newYearThemeActive=now.getFullYear()===2027&&now.getMonth()===0&&now.getDate()>=1&&now.getDate()<=7;
+ if(newYearThemeActive){document.body.classList.add('ffgc-newyear-theme');const ribbon=document.createElement('div');ribbon.className='ny-theme-ribbon';ribbon.textContent='✦ FFGC · NEW YEAR 2K27 · A NEW ERA BEGINS ✦';const header=document.querySelector('body > header');if(header)header.insertAdjacentElement('afterend',ribbon);}
  if(!overlay)return;
  let seen=false;
  try{seen=sessionStorage.getItem('ffgc_newyear_2k27_seen')==='1';}catch(_){}
