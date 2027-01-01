@@ -25,7 +25,7 @@ const shell=document.createElement('div');
 shell.id='godAdminCommandCenter';
 shell.innerHTML=
  '<header class="fx-admin-topline">'+
-  '<div class="fx-brand"><div class="fx-brand-mark">F</div><div><span>FFGC2K26 / AUTHORIZED WORKSPACE</span><strong>GOD ADMIN <i>HOLO CONTROL DECK</i></strong></div></div>'+
+  '<div class="fx-brand"><div class="fx-brand-mark">F</div><div><span>FFGC2K27 / AUTHORIZED WORKSPACE</span><strong>GOD ADMIN <i>HOLO CONTROL DECK</i></strong></div></div>'+
   '<div class="fx-top-actions"><label class="fx-search"><span>⌕</span><input id="gaQuickSearch" type="search" placeholder="Search modules and controls..." autocomplete="off"></label><span class="fx-secure"><i></i> SECURE SESSION</span></div>'+
  '</header>'+
  '<section class="fx-admin-intro"><div><span class="fx-eyebrow">FFGC COMMAND NETWORK / ADMINISTRATOR</span><h2>Control the Arena<span>.</span></h2><p>One secure workspace for every FFGC operation.</p></div><div class="fx-intro-orbit"><span></span><b>F</b></div></section>'+
@@ -191,7 +191,7 @@ function startWelcome(){
  welcomeStarted=true;
  const welcome=document.createElement('div');
  welcome.className='fx-admin-welcome';
- welcome.innerHTML='<div class="fx-welcome-orbit"><span>F</span></div><small>FFGC2K26 / AUTHORIZED</small><strong>GOD ADMIN</strong><em>CONTROL DECK ONLINE</em><button type="button">ENTER COMMAND DECK ↗</button>';
+ welcome.innerHTML='<div class="fx-welcome-orbit"><span>F</span></div><small>FFGC2K27 / AUTHORIZED</small><strong>GOD ADMIN</strong><em>CONTROL DECK ONLINE</em><button type="button">ENTER COMMAND DECK ↗</button>';
  shell.prepend(welcome);
  const close=()=>{welcome.classList.add('is-leaving');setTimeout(()=>welcome.remove(),420);};
  welcome.querySelector('button').addEventListener('click',close,{once:true});
