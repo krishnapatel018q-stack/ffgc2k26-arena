@@ -6,9 +6,9 @@
 #ffgcNewYearIntro .ny-content{position:relative;z-index:2;width:min(92vw,760px);text-align:center;padding:28px 16px}
 #ffgcNewYearIntro .ny-kicker{font:700 10px/1.5 system-ui,sans-serif;letter-spacing:.34em;color:#c9a45d;text-transform:uppercase;margin-bottom:26px}
 #ffgcNewYearIntro .ny-scene{position:absolute;left:0;right:0;top:50%;opacity:0;transform:translateY(calc(-50% + 22px));pointer-events:none}
-#ffgcNewYearIntro .ny-scene-one{animation:nySceneOne 5.9s ease both}
-#ffgcNewYearIntro .ny-scene-two{animation:nySceneTwo 5.9s ease both}
-#ffgcNewYearIntro .ny-scene-three{animation:nySceneThree 5.9s ease both}
+#ffgcNewYearIntro .ny-scene-one{animation:nySceneOne 12s ease both}
+#ffgcNewYearIntro .ny-scene-two{animation:nySceneTwo 12s ease both}
+#ffgcNewYearIntro .ny-scene-three{animation:nySceneThree 12s ease both}
 #ffgcNewYearIntro .ny-small{display:block;font:600 clamp(10px,2vw,13px)/1.5 system-ui,sans-serif;letter-spacing:.32em;color:#d8bd83;margin-bottom:13px}
 #ffgcNewYearIntro .ny-main{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(38px,9vw,88px);font-weight:700;line-height:.98;letter-spacing:-.045em;text-shadow:0 0 28px rgba(226,177,83,.25),0 5px 30px #000}
 #ffgcNewYearIntro .ny-main em{font-style:normal;color:#f3d28b}
@@ -24,7 +24,7 @@
 #ffgcNewYearIntro .ny-spark:nth-child(2){left:82%;top:20%;animation-delay:-1.1s}
 #ffgcNewYearIntro .ny-spark:nth-child(3){left:21%;top:75%;animation-delay:-1.7s}
 #ffgcNewYearIntro .ny-spark:nth-child(4){left:88%;top:72%;animation-delay:-.8s}
-#ffgcNewYearIntro.is-leaving{animation:nyExit .65s ease forwards}
+#ffgcNewYearIntro.is-leaving{animation:nyExit .85s ease forwards}
 @keyframes nyAura{to{transform:scale(1.14);opacity:.65}}
 @keyframes nySpark{0%,100%{opacity:.12;transform:scale(.5) translateY(0)}50%{opacity:1;transform:scale(1.4) translateY(-15px)}}
 @keyframes nySceneOne{0%,5%{opacity:0;transform:translateY(calc(-50% + 25px)) scale(.96)}12%,29%{opacity:1;transform:translateY(-50%) scale(1)}36%,100%{opacity:0;transform:translateY(calc(-50% - 18px)) scale(1.03)}}
@@ -35,6 +35,6 @@
 @media(prefers-reduced-motion:reduce){#ffgcNewYearIntro *,#ffgcNewYearIntro{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 
 #ffgcNewYearIntro .ny-scene-three .ny-transition{position:relative;isolation:isolate}
-#ffgcNewYearIntro .ny-scene-three .ny-new{display:inline-block;animation:nyNewGlow .8s ease-in-out infinite alternate,nyPop .8s cubic-bezier(.2,.8,.2,1) both}
+#ffgcNewYearIntro .ny-scene-three .ny-new{display:inline-block;animation:nyNewGlow 1.5s ease-in-out infinite alternate,nyPop 1.5s cubic-bezier(.2,.8,.2,1) both}
 #ffgcNewYearIntro .ny-kicker{position:relative;z-index:3}
 @keyframes nyPop{0%{opacity:0;transform:scale(.45) rotate(-8deg);filter:blur(12px)}70%{transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
