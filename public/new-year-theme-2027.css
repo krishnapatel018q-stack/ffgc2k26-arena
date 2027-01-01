@@ -1,0 +1,68 @@
+/* Temporary FFGC New Year 2K27 theme. Automatically inactive from 8 Jan 2027. */
+body.ffgc-newyear-theme{
+  --ny-gold:#d7b16b;--ny-gold-bright:#f5d99a;--ny-gold-soft:rgba(215,177,107,.16);
+  background-color:#080807!important;
+  background-image:radial-gradient(ellipse at 50% -12%,rgba(173,119,42,.17),transparent 48%),radial-gradient(ellipse at 100% 60%,rgba(128,84,30,.07),transparent 42%)!important;
+}
+body.ffgc-newyear-theme header,
+body.ffgc-newyear-theme .hero,
+body.ffgc-newyear-theme section,
+body.ffgc-newyear-theme .panel,
+body.ffgc-newyear-theme .card,
+body.ffgc-newyear-theme .modal,
+body.ffgc-newyear-theme .overlay-card{
+  border-color:rgba(215,177,107,.22)!important;
+}
+body.ffgc-newyear-theme header{
+  box-shadow:0 1px 0 rgba(232,194,119,.18),0 8px 35px rgba(0,0,0,.28)!important;
+}
+body.ffgc-newyear-theme .logo,
+body.ffgc-newyear-theme .logo span,
+body.ffgc-newyear-theme h1 em,
+body.ffgc-newyear-theme .eyebrow,
+body.ffgc-newyear-theme .home3-topline,
+body.ffgc-newyear-theme .home3-trustline{
+  color:#e4c17e!important;
+}
+body.ffgc-newyear-theme button,
+body.ffgc-newyear-theme .primary,
+body.ffgc-newyear-theme .secondary,
+body.ffgc-newyear-theme a.primary,
+body.ffgc-newyear-theme .btn{
+  border-color:rgba(215,177,107,.48)!important;
+}
+body.ffgc-newyear-theme .primary,
+body.ffgc-newyear-theme a.primary{
+  background:linear-gradient(135deg,#8e672c,#d7b16b 52%,#9b7437)!important;
+  color:#130f08!important;
+  box-shadow:0 5px 24px rgba(193,145,61,.18)!important;
+}
+body.ffgc-newyear-theme .home3-grid-glow,
+body.ffgc-newyear-theme .home3-emblem-ring{
+  filter:drop-shadow(0 0 18px rgba(214,171,91,.18));
+}
+body.ffgc-newyear-theme .home3-emblem-core{
+  border-color:rgba(220,184,111,.42)!important;
+}
+body.ffgc-newyear-theme .home3-emblem-core strong{
+  color:#e8c77f!important;
+}
+body.ffgc-newyear-theme .hero,
+body.ffgc-newyear-theme main>section{
+  background-image:linear-gradient(135deg,rgba(196,151,71,.035),transparent 55%)!important;
+}
+body.ffgc-newyear-theme .ny-theme-ribbon{
+  display:block;
+  text-align:center;
+  padding:8px 12px;
+  margin:0 auto 14px;
+  color:#d9ba7a;
+  font:600 9px/1.4 system-ui,sans-serif;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  border-bottom:1px solid rgba(215,177,107,.2);
+  background:linear-gradient(90deg,transparent,rgba(178,128,48,.09),transparent);
+}
+@media(prefers-reduced-motion:no-preference){
+ body.ffgc-newyear-theme header,body.ffgc-newyear-theme .primary{transition:border-color .35s ease,box-shadow .35s ease,background .35s ease}
+}
