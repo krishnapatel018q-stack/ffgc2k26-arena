@@ -2341,7 +2341,8 @@ const allowedFiles = new Set([
   'elimination.js',
   'elimination.css',
   'new-year-2027.css',
-  'new-year-2027.js'
+  'new-year-2027.js',
+  'new-year-theme-2027.css'
 ]);
 
 let requestQueue = Promise.resolve();
