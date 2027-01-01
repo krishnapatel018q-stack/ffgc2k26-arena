@@ -1244,7 +1244,7 @@
       "v5-sidebar",
       `
       <div class="v5-brand">
-        ✦ FFGC<span>2K26</span>
+        ✦ FFGC<span>2K27</span>
         <small>ROYALE ARENA / SEASON 2026</small>
       </div>
 
@@ -1314,7 +1314,7 @@
       "div",
       "v5-page-heading",
       `
-      <small>✦ FFGC2K26 / MEMBER EXPERIENCE</small>
+      <small>✦ FFGC2K27 / MEMBER EXPERIENCE</small>
       <h1></h1>
       <p>YOUR ARENA · YOUR IDENTITY · YOUR LEGACY</p>
       `
