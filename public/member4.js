@@ -34,12 +34,12 @@ function init(){
  const main=document.querySelector('main'),hero=main?.querySelector(':scope > .hero');if(!main||!hero)return;
  document.body.classList.add('member-4');
  const shell=create('div','member-app-shell');shell.id='memberAppShell';
- const side=create('aside','member-side');side.innerHTML='<div class="member-brand">✦ FFGC<span>2K26</span><small>THE OFFICIAL ARENA</small></div><div class="member-side-label">EXPLORE ARENA</div>';
+ const side=create('aside','member-side');side.innerHTML='<div class="member-brand">✦ FFGC<span>2K27</span><small>THE OFFICIAL ARENA</small></div><div class="member-side-label">EXPLORE ARENA</div>';
  const links=create('div','member-side-links');
  const top=create('div','member-top');top.innerHTML='<div><small>✦ OBSIDIAN ROYALE 4.0</small><strong id="memberPageTitle">Home</strong></div><div class="member-top-status"><i></i> ARENA LIVE</div>';
  const content=create('div','member-content');
- const intro=create('div','member-intro');intro.id='memberSectionIntro';intro.hidden=true;intro.innerHTML='<small>FFGC2K26 / MEMBER ARENA</small><h1></h1><p></p>';
- const home=create('section','member-home');home.id='memberHome';home.innerHTML='<div class="member-welcome"><span class="member-kicker">✦ WELCOME TO THE NEXT ERA</span><h2>YOUR ARENA.<br><em>YOUR LEGACY.</em></h2><p>Rise through the rankings, compete in events, and build your legacy in FFGC2K26.</p><div class="member-welcome-actions"><button data-member-route="leaderboard">Explore Rankings ↗</button><button data-member-route="events">Enter Events →</button></div></div><div class="member-home-heading"><small>QUICK ACCESS</small><h3>Explore the Arena</h3></div><div class="member-quick-grid"></div>';
+ const intro=create('div','member-intro');intro.id='memberSectionIntro';intro.hidden=true;intro.innerHTML='<small>FFGC2K27 / MEMBER ARENA</small><h1></h1><p></p>';
+ const home=create('section','member-home');home.id='memberHome';home.innerHTML='<div class="member-welcome"><span class="member-kicker">✦ WELCOME TO THE NEXT ERA</span><h2>YOUR ARENA.<br><em>YOUR LEGACY.</em></h2><p>Rise through the rankings, compete in events, and build your legacy in FFGC2K27.</p><div class="member-welcome-actions"><button data-member-route="leaderboard">Explore Rankings ↗</button><button data-member-route="events">Enter Events →</button></div></div><div class="member-home-heading"><small>QUICK ACCESS</small><h3>Explore the Arena</h3></div><div class="member-quick-grid"></div>';
  const bottom=create('nav','member-bottom');bottom.setAttribute('aria-label','Member navigation');
  for(const [key,icon,label] of routes){
   const button=create('button','member-nav-item');button.type='button';button.dataset.memberRoute=key;button.innerHTML='<span>'+icon+'</span><span>'+label+'</span>';links.append(button);
