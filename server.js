@@ -2339,7 +2339,9 @@ const allowedFiles = new Set([
 
   // Elimination Arena
   'elimination.js',
-  'elimination.css'
+  'elimination.css',
+  'new-year-2027.css',
+  'new-year-2027.js'
 ]);
 
 let requestQueue = Promise.resolve();
