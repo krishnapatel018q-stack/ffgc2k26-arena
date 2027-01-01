@@ -1,68 +1,139 @@
-/* Temporary FFGC New Year 2K27 theme. Automatically inactive from 8 Jan 2027. */
+/* FFGC 2K27 — temporary royal celebration skin. Auto-disabled by new-year-2027.js after Jan 7, 2027. */
 body.ffgc-newyear-theme{
-  --ny-gold:#d7b16b;--ny-gold-bright:#f5d99a;--ny-gold-soft:rgba(215,177,107,.16);
-  background-color:#080807!important;
-  background-image:radial-gradient(ellipse at 50% -12%,rgba(173,119,42,.17),transparent 48%),radial-gradient(ellipse at 100% 60%,rgba(128,84,30,.07),transparent 42%)!important;
+  --ny-gold:#e5c17a;--ny-bright:#fff0c6;--ny-muted:#aa874d;--ny-line:rgba(222,184,105,.25);
+  background-color:#070706!important;
+  background-image:
+    radial-gradient(ellipse at 50% -8%,rgba(193,143,55,.22),transparent 42%),
+    radial-gradient(ellipse at 4% 28%,rgba(133,93,34,.12),transparent 26%),
+    radial-gradient(ellipse at 96% 58%,rgba(133,93,34,.10),transparent 27%),
+    linear-gradient(180deg,#090908 0%,#080807 48%,#0b0906 100%)!important;
+  background-attachment:fixed!important;
 }
-body.ffgc-newyear-theme header,
-body.ffgc-newyear-theme .hero,
-body.ffgc-newyear-theme section,
-body.ffgc-newyear-theme .panel,
-body.ffgc-newyear-theme .card,
-body.ffgc-newyear-theme .modal,
-body.ffgc-newyear-theme .overlay-card{
-  border-color:rgba(215,177,107,.22)!important;
+body.ffgc-newyear-theme:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34;
+  background-image:
+   radial-gradient(1.5px 1.5px at 8% 18%,#f4d99b 98%,transparent),
+   radial-gradient(1px 1px at 23% 72%,#d6ad61 98%,transparent),
+   radial-gradient(1.5px 1.5px at 77% 22%,#f4d99b 98%,transparent),
+   radial-gradient(1px 1px at 91% 68%,#d6ad61 98%,transparent),
+   radial-gradient(1px 1px at 62% 86%,#f4d99b 98%,transparent);
+  background-size:310px 270px;animation:nyStarDrift 28s linear infinite;
 }
-body.ffgc-newyear-theme header{
-  box-shadow:0 1px 0 rgba(232,194,119,.18),0 8px 35px rgba(0,0,0,.28)!important;
+@keyframes nyStarDrift{to{background-position:310px 270px}}
+body.ffgc-newyear-theme>header,
+body.ffgc-newyear-theme>main,
+body.ffgc-newyear-theme>#lock,
+body.ffgc-newyear-theme>#publicContent{position:relative;z-index:1}
+body.ffgc-newyear-theme>header{
+  background:linear-gradient(105deg,rgba(10,9,7,.97),rgba(28,21,11,.96),rgba(10,9,7,.97))!important;
+  border-bottom:1px solid rgba(224,185,104,.38)!important;
+  box-shadow:0 8px 34px rgba(0,0,0,.42),0 1px 0 rgba(255,226,166,.12)!important;
 }
-body.ffgc-newyear-theme .logo,
-body.ffgc-newyear-theme .logo span,
-body.ffgc-newyear-theme h1 em,
-body.ffgc-newyear-theme .eyebrow,
-body.ffgc-newyear-theme .home3-topline,
-body.ffgc-newyear-theme .home3-trustline{
-  color:#e4c17e!important;
-}
-body.ffgc-newyear-theme button,
-body.ffgc-newyear-theme .primary,
-body.ffgc-newyear-theme .secondary,
-body.ffgc-newyear-theme a.primary,
-body.ffgc-newyear-theme .btn{
-  border-color:rgba(215,177,107,.48)!important;
-}
-body.ffgc-newyear-theme .primary,
-body.ffgc-newyear-theme a.primary{
-  background:linear-gradient(135deg,#8e672c,#d7b16b 52%,#9b7437)!important;
-  color:#130f08!important;
-  box-shadow:0 5px 24px rgba(193,145,61,.18)!important;
-}
-body.ffgc-newyear-theme .home3-grid-glow,
-body.ffgc-newyear-theme .home3-emblem-ring{
-  filter:drop-shadow(0 0 18px rgba(214,171,91,.18));
-}
-body.ffgc-newyear-theme .home3-emblem-core{
-  border-color:rgba(220,184,111,.42)!important;
-}
-body.ffgc-newyear-theme .home3-emblem-core strong{
-  color:#e8c77f!important;
-}
-body.ffgc-newyear-theme .hero,
-body.ffgc-newyear-theme main>section{
-  background-image:linear-gradient(135deg,rgba(196,151,71,.035),transparent 55%)!important;
-}
+body.ffgc-newyear-theme .logo{color:#f3dfad!important;text-shadow:0 0 22px rgba(228,188,106,.28)}
+body.ffgc-newyear-theme .logo span{color:#c99c50!important}
 body.ffgc-newyear-theme .ny-theme-ribbon{
-  display:block;
-  text-align:center;
-  padding:8px 12px;
-  margin:0 auto 14px;
-  color:#d9ba7a;
-  font:600 9px/1.4 system-ui,sans-serif;
-  letter-spacing:.24em;
-  text-transform:uppercase;
-  border-bottom:1px solid rgba(215,177,107,.2);
-  background:linear-gradient(90deg,transparent,rgba(178,128,48,.09),transparent);
+  position:relative;z-index:2;overflow:hidden;display:block;text-align:center;
+  padding:10px 12px;margin:0 auto 16px;color:#f1d69b;
+  font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;
+  border-top:1px solid rgba(224,185,104,.1);border-bottom:1px solid rgba(224,185,104,.28);
+  background:linear-gradient(90deg,transparent,rgba(178,128,48,.17),rgba(255,225,163,.08),rgba(178,128,48,.17),transparent);
+  text-shadow:0 0 16px rgba(239,199,117,.28);
+}
+body.ffgc-newyear-theme .ny-theme-ribbon:before,
+body.ffgc-newyear-theme .ny-theme-ribbon:after{content:"✦";color:#ffe8b1;margin:0 14px;opacity:.8}
+body.ffgc-newyear-theme .home3-hero{
+  isolation:isolate;overflow:hidden;
+  border:1px solid rgba(222,184,105,.35)!important;
+  background:
+   radial-gradient(ellipse at 76% 42%,rgba(183,131,48,.20),transparent 35%),
+   radial-gradient(ellipse at 10% 100%,rgba(143,97,32,.14),transparent 38%),
+   linear-gradient(135deg,rgba(30,23,13,.96),rgba(8,8,7,.98) 55%,rgba(24,18,10,.96))!important;
+  box-shadow:0 22px 70px rgba(0,0,0,.44),inset 0 0 80px rgba(204,155,69,.045)!important;
+}
+body.ffgc-newyear-theme .home3-hero:after{
+  content:"2027";position:absolute;z-index:-1;right:4%;top:7%;font:900 clamp(100px,22vw,280px)/.9 Georgia,serif;
+  letter-spacing:-.09em;color:rgba(231,194,119,.045);pointer-events:none;
+  text-shadow:0 0 55px rgba(224,181,94,.07)
+}
+body.ffgc-newyear-theme .home3-topline{color:#d9bb7d!important;border-bottom-color:rgba(222,184,105,.18)!important}
+body.ffgc-newyear-theme .home3-copy .eyebrow{color:#e8c77f!important;letter-spacing:.22em}
+body.ffgc-newyear-theme .home3-copy h1 em{color:#e9c77d!important;text-shadow:0 0 34px rgba(219,174,88,.2)}
+body.ffgc-newyear-theme .home3-copy p{color:#d2c7b1!important}
+body.ffgc-newyear-theme .home3-primary,
+body.ffgc-newyear-theme a.primary,
+body.ffgc-newyear-theme button.primary{
+  background:linear-gradient(115deg,#8e672e 0%,#f0d18b 48%,#b4863d 100%)!important;
+  color:#171108!important;border:1px solid rgba(255,230,174,.55)!important;
+  box-shadow:0 8px 26px rgba(173,124,44,.24),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+body.ffgc-newyear-theme .home3-secondary,
+body.ffgc-newyear-theme button.ghost,
+body.ffgc-newyear-theme .secondary{
+  border-color:rgba(218,179,101,.38)!important;color:#ead5a6!important;
+  background:rgba(19,15,9,.48)!important
+}
+body.ffgc-newyear-theme .home3-emblem-ring{filter:drop-shadow(0 0 26px rgba(226,185,101,.25))}
+body.ffgc-newyear-theme .home3-emblem-core{
+  border-color:rgba(232,196,121,.68)!important;
+  background:radial-gradient(circle at 50% 35%,rgba(117,83,34,.28),rgba(8,8,7,.96) 68%)!important;
+  box-shadow:0 0 42px rgba(190,140,54,.12),inset 0 0 32px rgba(219,174,88,.09)!important
+}
+body.ffgc-newyear-theme .home3-emblem-core strong,
+body.ffgc-newyear-theme .home3-emblem-core small,
+body.ffgc-newyear-theme .home3-emblem-core span,
+body.ffgc-newyear-theme .home3-emblem-core i{color:#ebcb87!important}
+body.ffgc-newyear-theme .home3-emblem-orbit{border-color:rgba(226,186,104,.25)!important}
+body.ffgc-newyear-theme .home3-trustline,
+body.ffgc-newyear-theme .home3-scroll-cue{color:#c6a76c!important}
+body.ffgc-newyear-theme .home3-stats>div,
+body.ffgc-newyear-theme .home3-stats>.stat{
+  border-color:rgba(220,180,98,.2)!important;
+  background:linear-gradient(145deg,rgba(42,31,15,.7),rgba(10,10,8,.88))!important;
+  box-shadow:inset 0 1px 0 rgba(255,231,181,.06),0 12px 28px rgba(0,0,0,.2)!important
+}
+body.ffgc-newyear-theme main>section:not(.home3-hero),
+body.ffgc-newyear-theme #publicContent>section,
+body.ffgc-newyear-theme #spotlightSection{
+  border-color:rgba(217,178,99,.25)!important;
+  background-image:linear-gradient(135deg,rgba(185,135,48,.045),transparent 42%)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,226,165,.035)!important
+}
+body.ffgc-newyear-theme .sectionHeading small,
+body.ffgc-newyear-theme .r3-list-heading small,
+body.ffgc-newyear-theme .arcade-kicker{color:#c7a568!important;letter-spacing:.17em}
+body.ffgc-newyear-theme .sectionHeading h2,
+body.ffgc-newyear-theme .r3-list-heading h3,
+body.ffgc-newyear-theme .arcade-hero h2{color:#f0dfb9!important}
+body.ffgc-newyear-theme .sectionHeading{border-bottom-color:rgba(217,178,99,.18)!important}
+body.ffgc-newyear-theme .panel .card,
+body.ffgc-newyear-theme .panel .adminCard,
+body.ffgc-newyear-theme .r3-member-card,
+body.ffgc-newyear-theme .spotlight-card{
+  border-color:rgba(217,178,99,.2)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,232,183,.035)!important
+}
+body.ffgc-newyear-theme .r3-member-card:hover,
+body.ffgc-newyear-theme .panel .card:hover{
+  border-color:rgba(235,199,126,.48)!important;box-shadow:0 14px 34px rgba(0,0,0,.3),0 0 22px rgba(194,145,57,.09)!important
+}
+body.ffgc-newyear-theme .arcade-hero{
+  border-color:rgba(225,185,104,.32)!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(176,126,44,.2),transparent 62%),linear-gradient(135deg,#171209,#090908 65%,#1c150b)!important
+}
+body.ffgc-newyear-theme input,
+body.ffgc-newyear-theme textarea,
+body.ffgc-newyear-theme select{
+  border-color:rgba(211,171,91,.22)!important
 }
 @media(prefers-reduced-motion:no-preference){
- body.ffgc-newyear-theme header,body.ffgc-newyear-theme .primary{transition:border-color .35s ease,box-shadow .35s ease,background .35s ease}
+ body.ffgc-newyear-theme .home3-emblem-ring{animation:nyEmblemPulse 6s ease-in-out infinite alternate}
+ body.ffgc-newyear-theme .home3-emblem-orbit.orbit-a{animation:nyOrbitA 28s linear infinite}
+ body.ffgc-newyear-theme .home3-emblem-orbit.orbit-b{animation:nyOrbitB 34s linear infinite}
+}
+@keyframes nyEmblemPulse{from{filter:drop-shadow(0 0 12px rgba(226,185,101,.12))}to{filter:drop-shadow(0 0 30px rgba(226,185,101,.34))}}
+@keyframes nyOrbitA{to{transform:rotate(360deg)}}
+@keyframes nyOrbitB{to{transform:rotate(-360deg)}}
+@media(max-width:700px){
+ body.ffgc-newyear-theme .ny-theme-ribbon{font-size:9px;letter-spacing:.16em;padding:9px 6px}
+ body.ffgc-newyear-theme .home3-hero:after{right:-4%;top:12%;font-size:130px}
 }
