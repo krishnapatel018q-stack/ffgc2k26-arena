@@ -1245,7 +1245,7 @@
       `
       <div class="v5-brand">
         ✦ FFGC<span>2K27</span>
-        <small>ROYALE ARENA / SEASON 2026</small>
+        <small>ROYALE ARENA / SEASON 2027</small>
       </div>
 
       <p class="v5-side-label">NAVIGATION</p>
@@ -1281,7 +1281,7 @@
 
     home.innerHTML = `
       <div class="home4-identity">
-        <div class="home4-identity-kicker"><i></i> FFGC MEMBER IDENTITY <span>SEASON 2026</span></div>
+        <div class="home4-identity-kicker"><i></i> FFGC MEMBER IDENTITY <span>SEASON 2027</span></div>
       </div>
       <div id="v5Player" class="v5-player home4-player" hidden>
         <div class="v5-avatar home4-avatar" id="v5PlayerAvatar">✦</div>
