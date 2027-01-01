@@ -13,25 +13,25 @@
   function drawWave(){ const w=$('radioWave'); if(!w||w.childElementCount)return; w.innerHTML=Array.from({length:48},(_,i)=>`<i style="--h:${18+((i*17+11)%68)}%"></i>`).join(''); }
   function render(){
     const list=$('radioTrackList'); if(!list)return;
-    if(!tracks.length){list.innerHTML='<div class="radio-empty"><b>NO BROADCASTS YET</b><span>New FFGC2K26 voice broadcasts will appear here.</span></div>';return;}
-    list.innerHTML=tracks.map((t,i)=>`<button class="radio-track ${i===current?'is-active':''}" data-radio-track="${i}" type="button"><span class="radio-track-index">${String(i+1).padStart(2,'0')}</span><span class="radio-track-copy"><b>${esc(t.title)}</b><small>${esc(t.description||'Official FFGC2K26 broadcast')}</small></span><span class="radio-track-duration">${fmt(t.duration)}</span><span class="radio-track-play">${i===current&&audio()?.paused===false?'Ⅱ':'▶'}</span></button>`).join('');
+    if(!tracks.length){list.innerHTML='<div class="radio-empty"><b>NO BROADCASTS YET</b><span>New FFGC2K27 voice broadcasts will appear here.</span></div>';return;}
+    list.innerHTML=tracks.map((t,i)=>`<button class="radio-track ${i===current?'is-active':''}" data-radio-track="${i}" type="button"><span class="radio-track-index">${String(i+1).padStart(2,'0')}</span><span class="radio-track-copy"><b>${esc(t.title)}</b><small>${esc(t.description||'Official FFGC2K27 broadcast')}</small></span><span class="radio-track-duration">${fmt(t.duration)}</span><span class="radio-track-play">${i===current&&audio()?.paused===false?'Ⅱ':'▶'}</span></button>`).join('');
   }
   function radioContentVisible(visible){
     ['radioPlayerCard','radioLibraryHead','radioTrackList','radioFootnote'].forEach(id=>{const el=$(id);if(el)el.hidden=!visible;});
   }
-  function showGate(message='Enter your FFGC2K26 Private ID to unlock the Radio.') {
+  function showGate(message='Enter your FFGC2K27 Private ID to unlock the Radio.') {
     const station=$('radioStation'); if(!station)return;
     radioContentVisible(false);
     let gate=$('radioAccessGate');
     if(!gate){
       gate=document.createElement('section');gate.id='radioAccessGate';gate.className='radio-access-gate';
-      gate.innerHTML=`<div class="radio-gate-mark">◉</div><p class="radio-gate-kicker">RESTRICTED MEMBER CHANNEL</p><h3>PRIVATE ACCESS REQUIRED</h3><p class="radio-gate-copy">FFGC2K26 Radio is exclusively available to the 16 members issued an official Private ID.</p><form id="radioAccessForm"><label for="radioPrivateId">YOUR PRIVATE ID</label><input id="radioPrivateId" name="privateId" type="password" autocomplete="current-password" placeholder="Enter your Private ID" required maxlength=100><button type="submit">VERIFY &amp; ENTER RADIO</button><p id="radioGateMessage" role="status"></p></form><small>UNAUTHORIZED ACCESS IS NOT PERMITTED.</small>`;
+      gate.innerHTML=`<div class="radio-gate-mark">◉</div><p class="radio-gate-kicker">RESTRICTED MEMBER CHANNEL</p><h3>PRIVATE ACCESS REQUIRED</h3><p class="radio-gate-copy">FFGC2K27 Radio is exclusively available to the 16 members issued an official Private ID.</p><form id="radioAccessForm"><label for="radioPrivateId">YOUR PRIVATE ID</label><input id="radioPrivateId" name="privateId" type="password" autocomplete="current-password" placeholder="Enter your Private ID" required maxlength=100><button type="submit">VERIFY &amp; ENTER RADIO</button><p id="radioGateMessage" role="status"></p></form><small>UNAUTHORIZED ACCESS IS NOT PERMITTED.</small>`;
       station.insertBefore(gate,station.children[1]||null);
       $('radioAccessForm').addEventListener('submit',async e=>{
         e.preventDefault();const input=$('radioPrivateId'),btn=e.currentTarget.querySelector('button'),msg=$('radioGateMessage');
         const code=input.value.trim();if(!code)return;btn.disabled=true;btn.textContent='VERIFYING…';msg.textContent='Checking member credentials…';
         try{await api('/api/radio/access',{method:'POST',body:JSON.stringify({code})});radioAuthorized=true;gate.remove();radioContentVisible(true);await refresh();}
-        catch(err){msg.textContent=err.message==='Invalid private member ID'?'Access denied. This Private ID is not authorized for FFGC2K26 Radio.':err.message;input.select();}
+        catch(err){msg.textContent=err.message==='Invalid private member ID'?'Access denied. This Private ID is not authorized for FFGC2K27 Radio.':err.message;input.select();}
         finally{if(btn.isConnected){btn.disabled=false;btn.textContent='VERIFY & ENTER RADIO';}}
       });
     }
@@ -50,7 +50,7 @@
   }
   function setTrack(i,autoplay=true){
     if(!tracks.length)return; i=(i+tracks.length)%tracks.length; current=i; const t=tracks[i];
-    $('radioCurrentTitle').textContent=t.title; $('radioCurrentDesc').textContent=t.description||'Official FFGC2K26 broadcast';
+    $('radioCurrentTitle').textContent=t.title; $('radioCurrentDesc').textContent=t.description||'Official FFGC2K27 broadcast';
     audio().pause(); audio().removeAttribute('src'); audio().load(); audio().src=t.audioUrl; audio().preload='metadata'; audio().playbackRate=Number($('radioSpeed')?.value||1); audio().load(); render();
     if(autoplay) audio().play().then(()=>{ $('radioPlay').textContent='Ⅱ';status('Now playing · '+t.title);api('/api/radio/play',{method:'POST',body:JSON.stringify({id:t.id})}).catch(()=>{});}).catch(err=>status('Playback failed: '+(err.message||'check audio format or storage access')));
     else {$('radioPlay').textContent='▶';status('Ready · '+t.title);}
