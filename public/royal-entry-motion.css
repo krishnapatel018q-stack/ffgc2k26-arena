@@ -1,0 +1,18 @@
+/* FFGC Royal Entry + restrained section transitions */
+#ffgcRoyalLoader{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;background:radial-gradient(ellipse at 50% 42%,#302313 0%,#100d09 42%,#050505 100%);color:#f2d58e;transition:opacity .65s ease,visibility .65s ease}
+#ffgcRoyalLoader.is-gone{opacity:0;visibility:hidden;pointer-events:none}
+.ffgc-loader-orbit{width:82px;height:82px;border:1px solid #b99550;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 35px #c79b4433,inset 0 0 24px #c79b4422;animation:ffgcOrbitPulse 2.3s ease-in-out infinite}
+.ffgc-loader-orbit:before,.ffgc-loader-orbit:after{content:"";position:absolute;inset:-8px;border:1px solid #c9a45a66;border-radius:50%;transform:rotateX(67deg) rotate(0deg);animation:ffgcRingSpin 5s linear infinite}
+.ffgc-loader-orbit:after{inset:-15px;transform:rotateX(67deg) rotate(60deg);animation-direction:reverse}
+.ffgc-loader-orbit span{font:900 42px Georgia,serif;text-shadow:0 0 20px #d7ad5c88}
+.ffgc-loader-brand{font-size:24px;font-weight:950;letter-spacing:3px;color:#fff5d9}.ffgc-loader-brand span{color:#d7b66d}
+.ffgc-loader-sub{font-size:9px;letter-spacing:3.2px;color:#bca36e}
+.ffgc-loader-track{width:150px;height:2px;background:#5d4828;margin-top:13px;overflow:hidden}
+.ffgc-loader-track i{display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#f4d58a,transparent);animation:ffgcLoaderRun 1.35s ease-in-out infinite}
+.ffgc-loader-status{font-size:8px;letter-spacing:2px;color:#8f805e;margin-top:2px}
+@keyframes ffgcLoaderRun{from{transform:translateX(-120%)}to{transform:translateX(340%)}}
+@keyframes ffgcOrbitPulse{50%{box-shadow:0 0 48px #c79b4455,inset 0 0 32px #c79b4433;transform:scale(1.035)}}
+@keyframes ffgcRingSpin{to{rotate:360deg}}
+body.ffgc-motion-ready main>.panel,body.ffgc-motion-ready #publicContent>.panel{opacity:0;transform:translateY(13px);transition:opacity .55s ease,transform .55s ease}
+body.ffgc-motion-ready .ffgc-section-visible{opacity:1!important;transform:translateY(0)!important}
+@media(prefers-reduced-motion:reduce){#ffgcRoyalLoader,.ffgc-loader-orbit,.ffgc-loader-orbit:before,.ffgc-loader-orbit:after,.ffgc-loader-track i,body.ffgc-motion-ready main>.panel,body.ffgc-motion-ready #publicContent>.panel{animation:none!important;transition:none!important}body.ffgc-motion-ready main>.panel,body.ffgc-motion-ready #publicContent>.panel{opacity:1;transform:none}}
