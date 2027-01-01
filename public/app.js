@@ -129,7 +129,7 @@ async function loadMember(){
   let d=await call('/api/member/me');
   $('#memberLoginForm').classList.add('hidden');$('#memberProfileView').classList.remove('hidden');$('#supportMember').classList.remove('hidden');loadSupportMember();
   let p=d.profile;
-  $('#memberProfileView').innerHTML=`<section class="ffgc-member-welcome" aria-label="Personal welcome"><div class="ffgc-member-welcome-mark">✦</div><div class="ffgc-member-welcome-copy"><small>FFGC2K27 · PRIVATE MEMBER ACCESS</small><h2>WELCOME BACK, <span>${esc(p.name||'MEMBER')}</span></h2><p>Your arena is ready. Your legacy continues here.</p></div><div class="ffgc-member-welcome-seal">F<span>2K26</span></div></section>`+profileMarkup(p,true)+
+  $('#memberProfileView').innerHTML=`<section class="ffgc-member-welcome" aria-label="Personal welcome"><div class="ffgc-member-welcome-mark">✦</div><div class="ffgc-member-welcome-copy"><small>FFGC2K27 · PRIVATE MEMBER ACCESS</small><h2>WELCOME BACK, <span>${esc(p.name||'MEMBER')}</span></h2><p>Your arena is ready. Your legacy continues here.</p></div><div class="ffgc-member-welcome-seal">F<span>2K27</span></div></section>`+profileMarkup(p,true)+
    '<div class="profileActions"><button id="memberLogout" class="ghost">Log out</button></div>';
   applyProfile30Entrance($('#memberProfileView .profile20-card'));
   const checkIn=await call('/api/checkin/member');
